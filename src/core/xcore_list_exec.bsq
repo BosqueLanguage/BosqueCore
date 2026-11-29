@@ -36,11 +36,6 @@ namespace ListOps {
 
     function s_list_append<T>(l1: List<T>, l2: List<T>): List<T> = @list_append;
 
-    function s_list_concat_cstrs(l: List<CString>): CString = @list_concat_cstrs;
-    function s_list_join_cstrs(sep: CString, l: List<CString>): CString = @list_join_cstrs;
-    function s_list_concat_strs(l: List<String>): String = @list_concat_strs;
-    function s_list_join_strs(sep: String, l: List<String>): String = @list_join_strs;
-
     function s_list_contains<T: keytype>(l: List<T>, v: T): Bool = @list_contains;
     recursive? function s_list_find_cond<T>(l: List<T>, p: recursive? pred(T) -> Bool, out? res: T): Bool = @list_find_cond;
     recursive? function s_list_find_index_cond<T>(l: List<T>, p: recursive? pred(T) -> Bool, out? res: Nat): Bool = @list_find_index_cond;

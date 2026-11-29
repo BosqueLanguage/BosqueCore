@@ -1367,59 +1367,6 @@ namespace ᐸRuntimeᐳ
             }
         }
 
-        template<typename T, typename StrList>
-        static T concatStrs(const StrList& ll)
-        {
-            T curr{};
-
-            for(auto ii = ll.begin(); ii != ll.end(); ++ii) {
-                auto il = *ii;
-                
-                if(!il.empty()) {
-                    if(curr.empty()) {
-                        curr = il;
-                    }
-                    else {
-                        curr = curr.append(il);
-                    }
-                }
-            }
-
-            return curr;
-        }
-
-        template<typename T, typename StrList>
-        static T joinStrs(const T& sep, const StrList& ll)
-        {
-            T curr{};
-
-            bool first = true;
-            for(auto ii = ll.begin(); ii != ll.end(); ++ii) {
-                auto il = *ii;
-                
-                if(!first) {
-                    if(curr.empty()) {
-                        curr = sep;
-                    }
-                    else {
-                        curr = curr.append(sep);
-                    }
-                }
-                first = false;
-
-                if(!il.empty()) {
-                    if(curr.empty()) {
-                        curr = il;
-                    }
-                    else {
-                        curr = curr.append(il);
-                    }
-                }
-            }
-
-            return curr;
-        }
-
         template<typename Iter>
         static std::pair<Iter, Iter> wstrimHelper(bool dotrim, Iter start, Iter end)
         {

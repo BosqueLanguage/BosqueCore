@@ -266,7 +266,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_concat_strs(strings);
+            return xxxx;
         }
     }
 
@@ -275,7 +275,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_concat_strs(strings);
+            return xxxx;
         }
     }
 
@@ -286,7 +286,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_join_strs(separator, strings);
+            return xxxx;
         }
     }
 
@@ -297,7 +297,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_join_strs(separator, strings);
+            return xxxx;
         }
     }
 
@@ -417,7 +417,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_concat_cstrs(strings);
+            return xxxx;
         }
     }
 
@@ -426,7 +426,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_concat_cstrs(strings);
+            return xxxx;
         }
     }
 
@@ -437,7 +437,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_join_cstrs(separator, strings);
+            return xxxx;
         }
     }
 
@@ -448,7 +448,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_join_cstrs(separator, strings);
+            return xxxx;
         }
     }
 

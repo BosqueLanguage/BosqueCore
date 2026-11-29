@@ -1619,18 +1619,6 @@ class CPPEmitter {
         else if(body.builtin === "list_append") {
             bstr = "l1.append(l2)";
         }
-        else if(body.builtin === "list_concat_cstrs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::concatStrs<CString>(l)`;
-        }
-        else if(body.builtin === "list_join_cstrs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::joinStrs<CString>(sep, l)`;
-        }
-        else if(body.builtin === "list_concat_strs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::concatStrs<String>(l)`;
-        }
-        else if(body.builtin === "list_join_strs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::joinStrs<String>(sep, l)`;
-        }
         else if(body.builtin === "list_contains") {
             bstr = "l.contains(v)";
         }

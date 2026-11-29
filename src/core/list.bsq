@@ -456,6 +456,8 @@ __internal entity List<T> {
         }
     }
 
+    %%union, merge, and meld -- function versions belong in the Set/Map entities respectively
+
     function concat(...lists: List<List<T>>): List<T> {
         if(ListOps::s_list_empty<List<T>>(lists)) {
             return List<T>{};
@@ -491,6 +493,8 @@ __internal entity List<T> {
             return ListOps::s_list_mapreducefunidx[recursive?]<T, List<U>>(this, f, fn(l1: List<U>, l2: List<U>): List<U> => ListOps::s_list_append<U>(l1, l2), List<U>{});
         }
     }
+
+    %%unionmap, mergemap, and meldmap
 
 #endif %% STRIPPED_CORE 
 }
