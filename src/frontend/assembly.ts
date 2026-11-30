@@ -29,7 +29,7 @@ enum TemplateTermDeclExtraTag {
     StrPos = "strpos",
     CStrPos = "cstrpos",
     Refable = "refable",
-    Mergeable = "mergeable"
+    Meldable = "meldable"
 }
 
 const AllTemplateTermDeclExtraTags = [
@@ -38,7 +38,7 @@ const AllTemplateTermDeclExtraTags = [
     TemplateTermDeclExtraTag.StrPos,
     TemplateTermDeclExtraTag.CStrPos,
     TemplateTermDeclExtraTag.Refable,
-    TemplateTermDeclExtraTag.Mergeable
+    TemplateTermDeclExtraTag.Meldable
 ];
 
 class TemplateTermDecl {
@@ -649,8 +649,13 @@ abstract class AbstractNominalTypeDecl extends AbstractDecl {
         return (this instanceof EntityTypeDecl) || (this instanceof DatatypeMemberEntityTypeDecl) || (this instanceof ConceptTypeDecl) || (this instanceof DatatypeTypeDecl) || (this instanceof AbstractCollectionTypeDecl);
     }
 
-    isMergeableRestricted(): boolean {
-        assert(false); //TODO: this requires checking the presence of a merge operator
+    isMeldableRestricted(): boolean {
+        if(!(this instanceof AbstractNominalTypeDecl)) {
+            return false;
+        }
+
+        //TODO: we also need to check that the signature is appropriate
+        return this.methods.find((m) => m.name === "meld") !== undefined;
     }
 
     emitTerms(): string {

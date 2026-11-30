@@ -644,8 +644,8 @@ class TypeChecker {
                         return false;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return false;
                     }
                 }
@@ -873,8 +873,8 @@ class TypeChecker {
                             return undefined;
                         }
                     }
-                    if(cc.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                        if(this.checkError(sinfo, !this.relations.isMergeableType(trefine, this.constraints), `Template argument ${cc.t.name} is not a mergeable type`)) {
+                    if(cc.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                        if(this.checkError(sinfo, !this.relations.isMeldableType(trefine, this.constraints), `Template argument ${cc.t.name} is not a meldable type`)) {
                             return undefined;
                         }
                     }
@@ -926,8 +926,8 @@ class TypeChecker {
                         return undefined;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return undefined;
                     }
                 }
@@ -982,8 +982,8 @@ class TypeChecker {
                         return undefined;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return undefined;
                     }
                 }

@@ -14,6 +14,10 @@ namespace SetOps {
 
     function s_set_remove<T: keytype>(s: Set<T>, k: T): Set<T> = @set_remove;
     function s_set_remove_ref<T: keytype>(ref s: Set<T>, k: T) = @set_remove_ref;
+
+    function s_set_union<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_union;
+    function s_set_intersection<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_intersection;
+    function s_set_difference<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_difference;
 }
 #else
 #endif %% EXEC_LIBS

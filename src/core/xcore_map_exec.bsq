@@ -18,6 +18,13 @@ namespace MapOps {
 
     function s_map_remove<K: keytype, V>(m: Map<K, V>, k: K): Map<K, V> = @map_remove;
     function s_map_remove_ref<K: keytype, V>(ref m: Map<K, V>, k: K) = @map_remove_ref;
+
+    function s_map_disjointunion<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_union;
+    function s_map_merge<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_merge;
+    function s_map_meld<K: keytype, V: meldable>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_meld;
+
+    function s_map_intersection<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_intersection;
+    function s_map_keydifference<K: keytype, V>(m: Map<K, V>, ks: Set<K>): Map<K, V> = @map_difference;
 }
 #else
 #endif %% EXEC_LIBS
