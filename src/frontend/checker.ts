@@ -5361,6 +5361,10 @@ class TypeChecker {
             const env = TypeEnvironment.createInitialStdEnv(fdecl.resultType, infertype, fdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true)));
             this.checkBodyImplementation(env, fdecl.body, fdecl.params);
 
+            if(fdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
+
             if(fdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
             }
@@ -5390,6 +5394,10 @@ class TypeChecker {
             const infertype = this.relations.convertTypeSignatureToTypeInferCtx(fdecl.resultType);
             const env = TypeEnvironment.createInitialStdEnv(fdecl.resultType, infertype, fdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true)));
             this.checkBodyImplementation(env, fdecl.body, fdecl.params);
+
+            if(fdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
 
             if(fdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
@@ -5421,6 +5429,10 @@ class TypeChecker {
             const env = TypeEnvironment.createInitialStdEnv(mdecl.resultType, infertype, [thisvinfo, ...mdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true))]);
             this.checkBodyImplementation(env, mdecl.body, mdecl.params);
 
+            if(mdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
+            
             if(mdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
             }
@@ -5473,6 +5485,10 @@ class TypeChecker {
             const infertype = this.relations.convertTypeSignatureToTypeInferCtx(adecl.resultType);
             const env = TypeEnvironment.createInitialStdEnv(adecl.resultType, infertype, [thisvinfo, ...adecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true))]);
             this.checkBodyImplementation(env, adecl.body, adecl.params);
+
+            if(adecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
 
             if(adecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();

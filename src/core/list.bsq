@@ -140,6 +140,22 @@ __internal entity List<T> {
         return ListOps::s_list_deleteback_ref<T>(ref this);
     }
 
+    ref method popFront(): T 
+        requires !this.empty();
+    {
+        var res = ListOps::s_list_front<T>(this);
+        ListOps::s_list_deletefront_ref<T>(ref this);
+        return res;
+    }
+
+    ref method popBack(): T 
+        requires !this.empty();
+    {
+        var res = ListOps::s_list_back<T>(this);
+        ListOps::s_list_deleteback_ref<T>(ref this);
+        return res;
+    }
+
     method append(other: List<T>): List<T> {
         if(ListOps::s_list_empty<T>(this)) {
             return other;

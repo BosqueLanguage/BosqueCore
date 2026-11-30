@@ -285,8 +285,12 @@ __internal __typedeclable __keycomparable __strpos entity String {
         if(ListOps::s_list_empty<String>(strings)) {
             return "";
         }
+        elif(strings.singleton()) {
+            return strings.single();
+        }
         else {
-            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(separator).append(b), "");
+            let init = ref strings.popFront();
+            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(separator).append(b), init);
         }
     }
 
@@ -297,7 +301,8 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(separator).append(b), "");
+            let init = ref strings.popFront();
+            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(separator).append(b), init);
         }
     }
 
