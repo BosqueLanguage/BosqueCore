@@ -5940,7 +5940,7 @@ class Parser {
         return provides;
     }
 
-    private parseConstMember(constMembers: ConstMemberDecl[] | undefined, allMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
+    private parseConstMember(constMembers: ConstMemberDecl[] | undefined, allTypeScopedMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
         assert(isParsePhase_Enabled(this.currentPhase, ParsePhase_CompleteParsing));
 
         const sinfo = this.peekToken().getSourceInfo();
@@ -5958,10 +5958,10 @@ class Parser {
         if(constMembers === undefined) {
             this.recordErrorGeneral(sinfo, "Cannot have a const member on this type");
         }
-        if(allMemberNames.has(sname)) {
+        if(allTypeScopedMemberNames.has(sname)) {
             this.recordErrorGeneral(sinfo, `Duplicate const member ${sname}`);
         }
-        allMemberNames.add(sname);
+        allTypeScopedMemberNames.add(sname);
 
         if(constMembers !== undefined) {
             constMembers.push(new ConstMemberDecl(this.env.currentFile, sinfo, attributes, sname, stype, value));
@@ -5970,7 +5970,7 @@ class Parser {
         this.ensureAndConsumeTokenIf(SYM_semicolon, "const member");
     }
 
-    private parseMemberFunction(memberFunctions: TypeFunctionDecl[] | undefined, allMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
+    private parseMemberFunction(memberFunctions: TypeFunctionDecl[] | undefined, allTypeScopedMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
         assert(isParsePhase_Enabled(this.currentPhase, ParsePhase_CompleteParsing));
 
         const sinfo = this.peekToken().getSourceInfo();
@@ -5983,7 +5983,7 @@ class Parser {
             return;
         } 
         
-        if(memberFunctions !== undefined && allMemberNames.has(fdecl.name)) {
+        if(memberFunctions !== undefined && allTypeScopedMemberNames.has(fdecl.name)) {
             const ffdecl = memberFunctions.find((mf) => Assembly.checkFunctionSigMatch(mf, fdecl));
             const fndecl = memberFunctions.find((mf) => mf.name === fdecl.name);
 
@@ -5994,14 +5994,14 @@ class Parser {
                 this.recordErrorGeneral(sinfo, `Duplicate member ${fdecl.name} with same signature`);
             }
         }
-        allMemberNames.add(fdecl.name);
+        allTypeScopedMemberNames.add(fdecl.name);
 
         if(memberFunctions !== undefined) {
             memberFunctions.push(fdecl);
         }
     }
 
-    private parseMemberField(memberFields: MemberFieldDecl[] | undefined, allMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
+    private parseMemberField(memberFields: MemberFieldDecl[] | undefined, allInstanceScopedMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
         assert(isParsePhase_Enabled(this.currentPhase, ParsePhase_CompleteParsing));
 
         const sinfo = this.peekToken().getSourceInfo();
@@ -6021,10 +6021,10 @@ class Parser {
         if(memberFields === undefined) {
             this.recordErrorGeneral(sinfo, "Cannot have a field member on this type");
         }
-        if(allMemberNames.has(fname)) {
+        if(allInstanceScopedMemberNames.has(fname)) {
             this.recordErrorGeneral(sinfo, `Duplicate field member ${fname}`);
         }
-        allMemberNames.add(fname);
+        allInstanceScopedMemberNames.add(fname);
 
         if(memberFields !== undefined) {
             memberFields.push(new MemberFieldDecl(this.env.currentFile, sinfo, attributes, fname, ftype, ivalue, false));
@@ -6033,7 +6033,7 @@ class Parser {
         this.ensureAndConsumeTokenIf(SYM_semicolon, "member field");
     }
 
-    private parseMemberMethod(memberMethods: MethodDecl[] | undefined, allMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
+    private parseMemberMethod(memberMethods: MethodDecl[] | undefined, allInstanceScopedMemberNames: Set<string>, attributes: DeclarationAttibute[], typeTerms: Set<string>) {
         assert(isParsePhase_Enabled(this.currentPhase, ParsePhase_CompleteParsing));
 
         const sinfo = this.peekToken().getSourceInfo();
@@ -6046,7 +6046,7 @@ class Parser {
             return;
         } 
         
-        if(memberMethods !== undefined && allMemberNames.has(mdecl.name)) {
+        if(memberMethods !== undefined && allInstanceScopedMemberNames.has(mdecl.name)) {
             const mfdecl = memberMethods.find((mf) => Assembly.checkMethodSigMatch(mf, mdecl));
             const mndecl = memberMethods.find((mf) => mf.name === mdecl.name);
 
@@ -6057,14 +6057,14 @@ class Parser {
                 this.recordErrorGeneral(sinfo, `Duplicate member ${mdecl.name} with same signature`);
             }
         }
-        allMemberNames.add(mdecl.name);
+        allInstanceScopedMemberNames.add(mdecl.name);
 
         if(memberMethods !== undefined) {
             memberMethods.push(mdecl);
         }
     }
 
-    private parseTaskMemberAction(taskMemberAction: TaskActionDecl[] | undefined, allMemberNames: Set<string>, attributes: DeclarationAttibute[], taskmain: string) {
+    private parseTaskMemberAction(taskMemberAction: TaskActionDecl[] | undefined, allInstanceScopedMemberNames: Set<string>, attributes: DeclarationAttibute[], taskmain: string) {
         assert(isParsePhase_Enabled(this.currentPhase, ParsePhase_CompleteParsing));
 
         const sinfo = this.peekToken().getSourceInfo();
@@ -6077,10 +6077,10 @@ class Parser {
             return;
         } 
         
-        if(allMemberNames.has(adecl.name)) {
+        if(allInstanceScopedMemberNames.has(adecl.name)) {
             this.recordErrorGeneral(sinfo, `Duplicate const member ${adecl.name}`);
         }
-        allMemberNames.add(adecl.name);
+        allInstanceScopedMemberNames.add(adecl.name);
 
         if(taskMemberAction !== undefined) {
             taskMemberAction.push(adecl);
@@ -6136,7 +6136,8 @@ class Parser {
         constMembers: ConstMemberDecl[] | undefined, functionMembers: TypeFunctionDecl[] | undefined, 
         memberFields: MemberFieldDecl[] | undefined, memberMethods: MethodDecl[] | undefined, 
         taskMemberAction: TaskActionDecl[] | undefined) {
-        let allMemberNames = new Set<string>();
+        let allTypeScopedMemberNames = new Set<string>();
+        let allInstanceScopedMemberNames = new Set<string>();
 
         const rpos = this.scanMatchingParens(SYM_lbrace, SYM_rbrace);
         this.prepStateStackForNested("oop-members", rpos);
@@ -6152,13 +6153,13 @@ class Parser {
 
             const sinfo = this.peekToken().getSourceInfo();
             if (this.testToken(KW_field)) {
-                this.parseMemberField(memberFields, allMemberNames, attributes, typeTerms);
+                this.parseMemberField(memberFields, allInstanceScopedMemberNames, attributes, typeTerms);
             }
             else if (this.testToken(KW_invariant) || this.testToken(KW_validate)) {
                 this.parseInvariantsInto(invariants, validates, typeTerms);
             }
             else if (this.testToken(KW_const)) {
-                this.parseConstMember(constMembers, allMemberNames, attributes, typeTerms);
+                this.parseConstMember(constMembers, allTypeScopedMemberNames, attributes, typeTerms);
             }
             else if (this.testToken(KW_invariant) || this.testToken(KW_validate)) {
                 if(attributes.length !== 0) {
@@ -6168,16 +6169,16 @@ class Parser {
                 this.parseInvariantsInto(invariants, validates, typeTerms);
             }
             else if (this.testToken(KW_function) || this.testFollows(KW_recursive, KW_function) || this.testFollows(KW_recursive_q, KW_function)) {
-                this.parseMemberFunction(functionMembers, allMemberNames, attributes, typeTerms);
+                this.parseMemberFunction(functionMembers, allTypeScopedMemberNames, attributes, typeTerms);
             }
             else if(this.testToken(KW_ref) || this.testFollows(KW_recursive, KW_ref) || this.testFollows(KW_recursive_q, KW_ref)) {
-                this.parseMemberMethod(memberMethods, allMemberNames, attributes, typeTerms);
+                this.parseMemberMethod(memberMethods, allInstanceScopedMemberNames, attributes, typeTerms);
             }
             else if(this.testToken(KW_method) || this.testFollows(KW_recursive, KW_method) || this.testFollows(KW_recursive_q, KW_method)) {
-                this.parseMemberMethod(memberMethods, allMemberNames, attributes, typeTerms);
+                this.parseMemberMethod(memberMethods, allInstanceScopedMemberNames, attributes, typeTerms);
             }
             else if(this.testToken(KW_action)) {
-                this.parseTaskMemberAction(taskMemberAction, allMemberNames, attributes, "start");
+                this.parseTaskMemberAction(taskMemberAction, allInstanceScopedMemberNames, attributes, "start");
             }
             else if(this.testToken(KW_entity)) {
                 if(specialConcept === undefined) {

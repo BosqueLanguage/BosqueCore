@@ -110,5 +110,175 @@ __internal entity Map<K: keytype, V> {
         return MapOps::s_map_remove_ref<K, V>(ref this, k);
     }
 
+    ref method reset() {
+        MapOps::s_map_resetref<K, V>(ref this);
+    }
+
+    method keys(): Set<K> {
+        if(this.empty()) {
+            return Set<K>{};
+        }
+        else {
+            return MapOps::s_map_keys<K, V>(this);
+        }
+    }
+
+    method values(): List<V> {
+        if(this.empty()) {
+            return List<V>{};
+        }
+        else {
+            return MapOps::s_map_values<K, V>(this);
+        }
+    }
+
+    method entries(): List<MapEntry<K, V>> {
+        if(this.empty()) {
+            return List<MapEntry<K, V>>{};
+        }
+        else {
+            return MapOps::s_map_entries<K, V>(this);
+        }
+    }
+
+    ref method union(m2: Map<K, V>) {
+        if(!MapOps::s_map_empty<K, V>(m2)) {
+            MapOps::s_map_disjointunionref<K, V>(ref this, m2);
+        }
+    }
+
+    function union(...maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    function unionAll(maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    method update(m2: Map<K, V>): Map<K, V> {
+        if(MapOps::s_map_empty<K, V>(this)) {
+            return m2;
+        }
+        elif(MapOps::s_map_empty<K, V>(m2)) {
+            return this;
+        }
+        else {
+            return MapOps::s_map_update<K, V>(this, m2);
+        }
+    }
+
+    ref method update(m2: Map<K, V>) {
+        if(!MapOps::s_map_empty<K, V>(m2)) {
+            MapOps::s_map_updateref<K, V>(ref this, m2);
+        }
+    }
+
+    ref method merge(m2: Map<K, V>) {
+        if(!MapOps::s_map_empty<K, V>(m2)) {
+            MapOps::s_map_mergeref<K, V>(ref this, m2);
+        }
+    }
+
+    function merge(...maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    function mergeAll(maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    ref method {when V: meldable} meld(m2: Map<K, V>) {
+        if(!MapOps::s_map_empty<K, V>(m2)) {
+            MapOps::s_map_meldref<K, V>(ref this, m2);
+        }
+    }
+
+    function {when V: meldable} meld(...maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    function {when V: meldable} meldAll(maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    ref method intersection(m2: Map<K, V>) {
+        if(MapOps::s_map_empty<K, V>(this) | MapOps::s_map_empty<K, V>(m2)) {
+            MapOps::s_map_resetref<K, V>(ref this);
+        }
+        else {
+            return MapOps::s_map_intersectionref<K, V>(ref this, m2);
+        }
+    }
+
+    function intersection(...maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_intersection<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    function intersectionAll(maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_intersection<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    method difference(ks: Set<K>): Map<K, V> {
+        if(MapOps::s_map_empty<K, V>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            if(SetOps::s_set_empty<K>(ks)) {
+                return this;
+            }
+            else {
+                return MapOps::s_map_keydifference<K, V>(this, ks);
+            }
+        }
+    }
+
+    ref method difference(ks: Set<K>) {
+        if(!MapOps::s_map_empty<K, V>(this)) {
+            if(!SetOps::s_set_empty<K>(ks)) {
+                MapOps::s_map_keydifferenceref<K, V>(ref this, ks);
+            }
+        }
+    }
+
 #endif %% STRIPPED_CORE
 }

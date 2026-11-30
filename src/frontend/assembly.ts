@@ -4,8 +4,6 @@ import { Expression, BodyImplementation, ExpressionTag, AccessNamespaceConstantE
 
 import { BuildLevel, CodeFileInfo, CodeFormatter, SourceInfo } from "./build_decls.js";
 
-import assert from "node:assert";
-
 const s_p62bit_safe = 4611686018427387903n;
 const s_p124bit_safe = s_p62bit_safe * s_p62bit_safe; 
 
