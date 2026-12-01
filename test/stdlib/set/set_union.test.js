@@ -4,6 +4,11 @@ import { runTestSet } from "../../../bin/test/stdlib/stdlib_nf.js";
 import { describe, it, run } from "node:test";
 
 describe ("Set -- union", () => {
+    it("should union", function () {
+        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{}.union(Set<Int>{z}); }', [['10i', 'Set<Int>{ 10i }']], []);
+        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{1i, 4i, 5i}.union(Set<Int>{z, z, z}); }', [['1i', 'Set<Int>{ 1i, 4i, 5i }'], ['11i', 'Set<Int>{ 1i, 4i, 5i, 11i }'], ['2i', 'Set<Int>{ 1i, 2i, 4i, 5i }']], []);
+    });
+
     it("should ref union", function () {
         runTestSet('public function main(z: Int): Set<Int> { var s = Set<Int>{}; ref s.union(Set<Int>{z}); return s; }', [['10i', 'Set<Int>{ 10i }']], []);
         runTestSet('public function main(z: Int): Set<Int> { var s = Set<Int>{1i, 4i, 5i}; ref s.union(Set<Int>{z, z, z}); return s; }', [['1i', 'Set<Int>{ 1i, 4i, 5i }'], ['11i', 'Set<Int>{ 1i, 4i, 5i, 11i }'], ['2i', 'Set<Int>{ 1i, 2i, 4i, 5i }']], []);

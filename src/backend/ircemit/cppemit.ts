@@ -1766,21 +1766,23 @@ class CPPEmitter {
             bstr = `s = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
         }
         else if(body.builtin === "set_union") {
-            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}::setunion(s1, s2)`;
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setunion(s1, s2)`;
         }
         else if(body.builtin === "set_intersection") {
-            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}::setintersection(s1, s2)`;
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setintersection(s1, s2)`;
         }
         else if(body.builtin === "set_difference") {
-            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}::setdifference(s1, s2)`;
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setdifference(s1, s2)`;
         }
-
-/*
-    function s_set_union_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_union_ref;
-    function s_set_intersection_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_intersection_ref;
-    function s_set_difference_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_difference_ref;
-         */
-
+        else if(body.builtin === "set_union_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setunion(s1, s2)`;
+        }
+        else if(body.builtin === "set_intersection_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setintersection(s1, s2)`;
+        }
+        else if(body.builtin === "set_difference_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setdifference(s1, s2)`;
+        }
         else if(body.builtin === "map_empty") {
             bstr = "ᐸRuntimeᐳ::XBool::from(m.empty())";
         }

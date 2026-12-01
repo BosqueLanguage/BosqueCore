@@ -10,7 +10,7 @@ describe ("Set -- difference", () => {
     });
 
     it("should difference", function () {
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::difference(Set<Int>{3i, 4i, 5i}, Set<Int>{z, z}); }', [['10i', 'Set<Int>{ 3i, 4i, 5i }'], ['3i', 'Set<Int>{ 4i, 5i }']], []);
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::difference(Set<Int>{1i, 4i, 5i}, Set<Int>{5i, z, 1i}); }', [['1i', 'Set<Int>{ 4i }'], ['4i', 'Set<Int>{ }']], []);
+        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{3i, 4i, 5i}.difference(Set<Int>{z, z}); }', [['10i', 'Set<Int>{ 3i, 4i, 5i }'], ['3i', 'Set<Int>{ 4i, 5i }']], []);
+        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{1i, 4i, 5i}.difference(Set<Int>{5i, z, 1i}); }', [['1i', 'Set<Int>{ 4i }'], ['4i', 'Set<Int>{ }']], []);
     });
 });
