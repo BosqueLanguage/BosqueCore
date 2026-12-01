@@ -6,7 +6,9 @@ import { describe, it } from "node:test";
 describe ("Set -- construct empty and isEmpty", () => {
     it("should create simple set", function () {
         runTestSet('public function main(z: Int): Bool { return Set<Int>{}.empty(); }', [['0i', 'true']], []); 
-        runTestSet('public function main(z: Int): Bool { return Set<Int>{1i}.empty(); }', [['0i', 'false']], []); 
+        runTestSet('public function main(z: Int): Bool { return Set<Int>{1i}.empty(); }', [['0i', 'false']], []);
+        
+        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{z, z, z}; }', [['0i', 'Set<Int>{ 0i }']], []);
     });
 });
 

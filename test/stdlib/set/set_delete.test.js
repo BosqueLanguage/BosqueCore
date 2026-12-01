@@ -22,4 +22,8 @@ describe ("Set -- remove/clear", () => {
         runTestSet('public function main(i: Int): Set<Int> { return Set<Int>{1i, 2i, 4i}.remove(2i).clear(i); }', [['2i', 'Set<Int>{ 1i, 4i }'], ['1i', 'Set<Int>{ 4i }'], ['11i', 'Set<Int>{ 1i, 4i }']], []);
         runTestSet('public function main(i: Int): Set<Int> { return Set<Int>{1i, 2i, 0i, 9i}.remove(i).clear(2i); }', [['0i', 'Set<Int>{ 1i, 9i }'], ['1i', 'Set<Int>{ 0i, 9i }'], ['2i', 'Set<Int>{ 0i, 1i, 9i }']], ['2i']);
     });
+
+    it("should reset operations", function () {
+        runTestSet('public function main(v: Int): Set<Int> { var s = Set<Int>{1i, v, 3i}; ref s.reset(); return s; }', [['1i', 'Set<Int>{ }']], []);
+    });
 });
