@@ -536,8 +536,13 @@ __internal entity List<T> {
         if(ListOps::s_list_empty<List<T>>(lists)) {
             return List<T>{};
         }
+        elif(ListOps::s_list_size<List<T>>(lists) == 1n) {
+            return ListOps::s_list_front<List<T>>(lists);
+        }
         else {
-            return ListOps::s_list_combinefun<List<T>>(lists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), List<T>{});
+            let init = ListOps::s_list_front<List<T>>(lists);
+            let rlists = ListOps::s_list_deletefront<List<T>>(lists);
+            return ListOps::s_list_combinefun<List<T>>(rlists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), init);
         }
     }
 
@@ -545,8 +550,13 @@ __internal entity List<T> {
         if(ListOps::s_list_empty<List<T>>(lists)) {
             return List<T>{};
         }
+        elif(ListOps::s_list_size<List<T>>(lists) == 1n) {
+            return ListOps::s_list_front<List<T>>(lists);
+        }
         else {
-            return ListOps::s_list_combinefun<List<T>>(lists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), List<T>{});
+            let init = ListOps::s_list_front<List<T>>(lists);
+            let rlists = ListOps::s_list_deletefront<List<T>>(lists);
+            return ListOps::s_list_combinefun<List<T>>(rlists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), init);
         }
     }
 

@@ -2985,7 +2985,7 @@ class TypeChecker {
             this.checkError(exp.sinfo, rrt === undefined, `Method ${exp.name} is not specifically resolvable from type ${resolvefrom.emit()}`);
 
             if(rrt !== undefined) {
-                resolvedrtype = rrt.member.resultType.remapTemplateBindings(rrt.typeinfo.mapping);
+                resolvedrtype = rrt.member.resultType.remapTemplateBindings(TemplateNameMapper.merge(rrt.typeinfo.mapping, imapper));
                 exp.resolvedImplType = rrt.typeinfo.tsig;
                 exp.resolvedMethodImpl = rrt.member;
             }
@@ -2993,7 +2993,7 @@ class TypeChecker {
         else {
             const smresolve = this.postfixInvokeStaticResolve(env, mresolve, exp.name, hastemplate, haslambda, pkinds, resolvefrom);
             if(smresolve !== undefined) {
-                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(smresolve.typeinfo.mapping);
+                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(TemplateNameMapper.merge(smresolve.typeinfo.mapping, imapper));
                 exp.resolvedImplType = smresolve.typeinfo.tsig;
                 exp.resolvedMethodImpl = smresolve.member;
             }
@@ -3008,7 +3008,7 @@ class TypeChecker {
         exp.byref = arginfo.byref;
 
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
-            exp.setType(resolvedrtype.remapTemplateBindings(fullmapper)), false, false,
+            exp.setType(resolvedrtype), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
             [...arginfo.setuncond],
             [...arginfo.inout, ...arginfo.byref],
@@ -3857,7 +3857,7 @@ class TypeChecker {
             this.checkError(exp.sinfo, rrt === undefined, `Method ${exp.name} is not specifically resolvable from type ${resolvefrom.emit()}`);
 
             if(rrt !== undefined) {
-                resolvedrtype = rrt.member.resultType;
+                resolvedrtype = rrt.member.resultType.remapTemplateBindings(fullmapper);
                 exp.resolvedImplType = rrt.typeinfo.tsig;
                 exp.resolvedMethodImpl = rrt.member;
             }
@@ -3865,7 +3865,7 @@ class TypeChecker {
         else {
             const smresolve = this.postfixInvokeStaticResolve(env, mresolve, exp.name, hastemplate, haslambda, pkinds, resolvefrom);
             if(smresolve !== undefined) {
-                resolvedrtype = smresolve.member.resultType;
+                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(fullmapper);
                 exp.resolvedImplType = smresolve.typeinfo.tsig;
                 exp.resolvedMethodImpl = smresolve.member;
             }
@@ -3882,7 +3882,7 @@ class TypeChecker {
         exp.byref = arginfo.byref;
 
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
-            exp.setType(resolvedrtype.remapTemplateBindings(fullmapper)), false, false,
+            exp.setType(resolvedrtype), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
             [...arginfo.setuncond],
             [...arginfo.inout, ...arginfo.byref],

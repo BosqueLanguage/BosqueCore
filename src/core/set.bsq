@@ -73,8 +73,13 @@ __internal entity Set<T: keytype> {
         if(ListOps::s_list_empty<Set<T>>(sets)) {
             return Set<T>{};
         }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Set<T>>(sets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), Set<T>{});
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), init);
         }
     }
 
@@ -82,8 +87,13 @@ __internal entity Set<T: keytype> {
         if(ListOps::s_list_empty<Set<T>>(sets)) {
             return Set<T>{};
         }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Set<T>>(sets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), Set<T>{});
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), init);
         }
     }
 
@@ -104,8 +114,13 @@ __internal entity Set<T: keytype> {
         if(ListOps::s_list_empty<Set<T>>(sets)) {
             return Set<T>{};
         }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Set<T>>(sets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), Set<T>{});
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), init);
         }
     }
 
@@ -113,8 +128,13 @@ __internal entity Set<T: keytype> {
         if(ListOps::s_list_empty<Set<T>>(sets)) {
             return Set<T>{};
         }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Set<T>>(sets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), Set<T>{});
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), init);
         }
     }
 

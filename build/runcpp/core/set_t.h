@@ -152,6 +152,80 @@ namespace ᐸRuntimeᐳ
         {
             return XSetT{this->uset.remove(v)};
         }
+
+        static XSetT setunion_iter(const XSetT& into, const XSetT& from)
+        {
+            XSetT result = into;
+            for(auto it = from.begin(); it != from.end(); ++it) {
+                result = result.insert(*it);
+            }
+            return result;
+        }
+
+        static XSetT setunion(const XSetT& s1, const XSetT& s2)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                if(s1.size() < s2.size()) {
+                    return setunion_iter(s2, s1);
+                }
+                else {
+                    return setunion_iter(s1, s2);
+                }
+            }
+        }
+
+        static XSetT setintersection(const XSetT& s1, const XSetT& s2)
+        {
+            if(s1.empty() || s2.empty()) {
+                return XSetT{};
+            }
+            else {
+                XSetT result{};
+                auto i1 = s1.begin();
+                auto i2 = s2.begin();
+
+                while(i1 != s1.end() && i2 != s2.end()) {
+                    if(*i1 < *i2) {
+                        ++i1;
+                    }
+                    else if(*i2 < *i1) {
+                        ++i2;
+                    }
+                    else {
+                        result = result.insert(*i1);
+                        ++i1;
+                        ++i2;
+                    }
+                }
+
+                return result;
+            }
+        }
+
+        static XSetT setdifference(const XSetT& s1, const XSetT& s2)
+        {
+            if(s1.empty()) {
+                return XSetT{};
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                XSetT result{};
+                for(auto it = s1.begin(); it != s1.end(); ++it) {
+                    if(!s2.has(*it)) {
+                        result = result.insert(*it);
+                    }
+                }
+                return result;
+            }
+        }
     };
 
     template<typename T, uint32_t TYPE_ID_SET_T>
