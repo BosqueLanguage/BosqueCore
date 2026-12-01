@@ -2570,8 +2570,6 @@ class TypeChecker {
 
         exp.monoinvid = this.invidCtr++;
 
-        exp.iimapper = imapper;
-
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
             exp.setType(fdecl.resultType.remapTemplateBindings(imapper)), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
@@ -2665,8 +2663,6 @@ class TypeChecker {
             const fullmapper = TemplateNameMapper.merge(fdecl.typeinfo.mapping, imapper);
             this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, fdecl.member);
             const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, fdecl.member.params, fullmapper);
-
-            exp.iimapper = fullmapper;
 
             exp.resolvedFunction = fdecl.member;
 
@@ -2982,8 +2978,6 @@ class TypeChecker {
         const fullmapper = TemplateNameMapper.merge(mresolve.typeinfo.mapping, imapper);
         this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, mresolve.member);
         const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, mresolve.member.params, fullmapper);
-
-        exp.iimapper = fullmapper;
 
         let resolvedrtype: TypeSignature = mresolve.member.resultType;
         if(exp.specificResolve !== undefined) {
@@ -3857,8 +3851,6 @@ class TypeChecker {
         this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, mresolve.member);
         const arginfo = this.checkArgumentList(exp.sinfo, env, false, exp.args.args, mresolve.member.params, fullmapper);
 
-        exp.iimapper = fullmapper;
-
         let resolvedrtype: TypeSignature = mresolve.member.resultType;
         if(exp.specificResolve !== undefined) {
             const rrt = this.relations.resolveTypeMethodImplementation(resolvefrom, exp.name, hastemplate, haslambda, pkinds, this.constraints);
@@ -3937,7 +3929,6 @@ class TypeChecker {
         this.checkError(exp.sinfo, exp.terms.length !== 0, `Action cannot have additional template arguments`);
         const imapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(selfvar.decltype as NominalTypeSignature);
 
-        exp.iimapper = imapper;
         exp.monoinvid = this.invidCtr++;
 
         const arginfo = this.checkArgumentList(exp.sinfo, env, false, exp.args.args, actiondecl.params, imapper);
@@ -4010,8 +4001,6 @@ class TypeChecker {
             return exp.setType(new ErrorTypeSignature(exp.sinfo, undefined));
         }
         
-        exp.iimapper = imapper;
-
         if(exp.args.length !== adecl.params.length) {
             this.reportError(exp.sinfo, `Argument count mismatch for api ${exp.ns.emit()}::${exp.api} -- expected ${adecl.params.length} arguments but got ${exp.args.length}`);
         }
@@ -4057,8 +4046,6 @@ class TypeChecker {
         if(imapper === undefined) {
             return exp.setType(new ErrorTypeSignature(exp.sinfo, undefined));
         }
-        
-        exp.iimapper = imapper;
         
         if(exp.args.length !== adecl.params.length) {
             this.reportError(exp.sinfo, `Argument count mismatch for agent ${exp.ns.emit()}::${exp.agent} -- expected ${adecl.params.length} arguments but got ${exp.args.length}`);

@@ -1762,6 +1762,19 @@ class CPPEmitter {
         else if(body.builtin === "set_remove_ref") {
             bstr = "s = s.remove(k)";
         }
+
+        /**
+         *function s_set_reset_ref<T: keytype>(ref s: Set<T>) = @set_reset_ref;
+
+    function s_set_union<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_union;
+    function s_set_intersection<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_intersection;
+    function s_set_difference<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_difference;
+
+    function s_set_union_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_union_ref;
+    function s_set_intersection_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_intersection_ref;
+    function s_set_difference_ref<T: keytype>(ref s1: Set<T>, s2: Set<T>) = @set_difference_ref;
+         */
+
         else if(body.builtin === "map_empty") {
             bstr = "ᐸRuntimeᐳ::XBool::from(m.empty())";
         }

@@ -1,6 +1,6 @@
 import assert from "node:assert";
 
-import { FullyQualifiedNamespace, AutoTypeSignature, RecursiveAnnotation, TypeSignature, LambdaTypeSignature, NominalTypeSignature, TemplateNameMapper } from "./type.js";
+import { FullyQualifiedNamespace, AutoTypeSignature, RecursiveAnnotation, TypeSignature, LambdaTypeSignature, NominalTypeSignature } from "./type.js";
 
 import { BuildLevel, CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TaskConfiguration, TypeFunctionDecl } from "./assembly.js";
@@ -992,8 +992,6 @@ class CallNamespaceFunctionExpression extends Expression {
     inout: string[] = [];
     byref: string[] = [];
 
-    iimapper: TemplateNameMapper | undefined = undefined;
-
     monoinvid: number | undefined = undefined;
 
     constructor(sinfo: SourceInfo, isImplicitNS: boolean, ns: FullyQualifiedNamespace, name: string, terms: TypeSignature[], rec: RecursiveAnnotation, args: ArgumentList) {
@@ -1039,8 +1037,6 @@ class CallTypeFunctionExpression extends Expression {
     setuncond: string[] = [];
     inout: string[] = [];
     byref: string[] = [];
-
-    iimapper: TemplateNameMapper | undefined = undefined;
 
     monoinvid: number | undefined = undefined;
 
@@ -1089,8 +1085,6 @@ class CallRefInvokeExpression extends Expression {
     setuncond: string[] = [];
     inout: string[] = [];
     byref: string[] = [];
-
-    iimapper: TemplateNameMapper | undefined = undefined;
 
     monoinvid: number | undefined = undefined;
     
@@ -1145,7 +1139,6 @@ class CallTaskActionExpression extends Expression {
     resolvedTaskDecl: TypeSignature | undefined = undefined;
     resolvedActionDecl: TaskActionDecl | undefined = undefined;
 
-    iimapper: TemplateNameMapper | undefined = undefined;
     monoinvid: number | undefined = undefined;
 
     shuffleinfo: [number, TypeSignature][] = [];
@@ -1412,8 +1405,6 @@ class PostfixInvoke extends PostfixOperation {
     setuncond: string[] = [];
     inout: string[] = [];
     byref: string[] = [];
-
-    iimapper: TemplateNameMapper | undefined = undefined;
 
     monoinvid: number | undefined = undefined;
 
@@ -2054,8 +2045,7 @@ class APIInvokeExpression extends Expression {
 
     monoinvid: number | undefined = undefined;
     resolvedAPI: APIDecl | undefined = undefined;
-    iimapper: TemplateNameMapper | undefined = undefined;
-
+    
     constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, api: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
         super(ExpressionTag.APIInvokeExpression, sinfo);
         this.ns = ns;
@@ -2087,7 +2077,6 @@ class AgentInvokeExpression extends Expression {
 
     monoinvid: number | undefined = undefined;
     resolvedAgent: AgentDecl | undefined = undefined;
-    iimapper: TemplateNameMapper | undefined = undefined;
 
     constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, agent: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
         super(ExpressionTag.AgentInvokeExpression, sinfo);
