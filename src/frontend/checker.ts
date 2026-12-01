@@ -644,8 +644,8 @@ class TypeChecker {
                         return false;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return false;
                     }
                 }
@@ -873,8 +873,8 @@ class TypeChecker {
                             return undefined;
                         }
                     }
-                    if(cc.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                        if(this.checkError(sinfo, !this.relations.isMergeableType(trefine, this.constraints), `Template argument ${cc.t.name} is not a mergeable type`)) {
+                    if(cc.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                        if(this.checkError(sinfo, !this.relations.isMeldableType(trefine, this.constraints), `Template argument ${cc.t.name} is not a meldable type`)) {
                             return undefined;
                         }
                     }
@@ -926,8 +926,8 @@ class TypeChecker {
                         return undefined;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return undefined;
                     }
                 }
@@ -982,8 +982,8 @@ class TypeChecker {
                         return undefined;
                     }
                 }
-                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Mergeable)) {
-                    if(this.checkError(sinfo, !this.relations.isMergeableType(targ, this.constraints), `Template argument ${tdecl.name} is not a mergeable type`)) {
+                if(tdecl.extraTags.includes(TemplateTermDeclExtraTag.Meldable)) {
+                    if(this.checkError(sinfo, !this.relations.isMeldableType(targ, this.constraints), `Template argument ${tdecl.name} is not a meldable type`)) {
                         return undefined;
                     }
                 }
@@ -1165,7 +1165,7 @@ class TypeChecker {
             if(argsuffle[i] === undefined) {
                 this.checkError(sinfo, nonrestparams[i].optDefaultValue === undefined, `Required argument ${nonrestparams[i].name} not provided`);
                 usingdeafults = true;
-                argsuffletype[i] = nonrestparams[i].type;
+                argsuffletype[i] = nonrestparams[i].type.remapTemplateBindings(imapper);
             }
             else {
                 const pp = nonrestparams[i];
@@ -2570,8 +2570,6 @@ class TypeChecker {
 
         exp.monoinvid = this.invidCtr++;
 
-        exp.iimapper = imapper;
-
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
             exp.setType(fdecl.resultType.remapTemplateBindings(imapper)), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
@@ -2665,8 +2663,6 @@ class TypeChecker {
             const fullmapper = TemplateNameMapper.merge(fdecl.typeinfo.mapping, imapper);
             this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, fdecl.member);
             const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, fdecl.member.params, fullmapper);
-
-            exp.iimapper = fullmapper;
 
             exp.resolvedFunction = fdecl.member;
 
@@ -2983,15 +2979,13 @@ class TypeChecker {
         this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, mresolve.member);
         const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, mresolve.member.params, fullmapper);
 
-        exp.iimapper = fullmapper;
-
-        let resolvedrtype: TypeSignature = mresolve.member.resultType;
+        let resolvedrtype: TypeSignature = mresolve.member.resultType.remapTemplateBindings(fullmapper);
         if(exp.specificResolve !== undefined) {
             const rrt = this.relations.resolveTypeMethodImplementation(resolvefrom, exp.name, hastemplate, haslambda, pkinds, this.constraints);
             this.checkError(exp.sinfo, rrt === undefined, `Method ${exp.name} is not specifically resolvable from type ${resolvefrom.emit()}`);
 
             if(rrt !== undefined) {
-                resolvedrtype = rrt.member.resultType.remapTemplateBindings(rrt.typeinfo.mapping);
+                resolvedrtype = rrt.member.resultType.remapTemplateBindings(TemplateNameMapper.merge(rrt.typeinfo.mapping, imapper));
                 exp.resolvedImplType = rrt.typeinfo.tsig;
                 exp.resolvedMethodImpl = rrt.member;
             }
@@ -2999,7 +2993,7 @@ class TypeChecker {
         else {
             const smresolve = this.postfixInvokeStaticResolve(env, mresolve, exp.name, hastemplate, haslambda, pkinds, resolvefrom);
             if(smresolve !== undefined) {
-                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(smresolve.typeinfo.mapping);
+                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(TemplateNameMapper.merge(smresolve.typeinfo.mapping, imapper));
                 exp.resolvedImplType = smresolve.typeinfo.tsig;
                 exp.resolvedMethodImpl = smresolve.member;
             }
@@ -3014,7 +3008,7 @@ class TypeChecker {
         exp.byref = arginfo.byref;
 
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
-            exp.setType(resolvedrtype.remapTemplateBindings(fullmapper)), false, false,
+            exp.setType(resolvedrtype), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
             [...arginfo.setuncond],
             [...arginfo.inout, ...arginfo.byref],
@@ -3857,15 +3851,13 @@ class TypeChecker {
         this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, mresolve.member);
         const arginfo = this.checkArgumentList(exp.sinfo, env, false, exp.args.args, mresolve.member.params, fullmapper);
 
-        exp.iimapper = fullmapper;
-
-        let resolvedrtype: TypeSignature = mresolve.member.resultType;
+        let resolvedrtype: TypeSignature = mresolve.member.resultType.remapTemplateBindings(fullmapper);
         if(exp.specificResolve !== undefined) {
             const rrt = this.relations.resolveTypeMethodImplementation(resolvefrom, exp.name, hastemplate, haslambda, pkinds, this.constraints);
             this.checkError(exp.sinfo, rrt === undefined, `Method ${exp.name} is not specifically resolvable from type ${resolvefrom.emit()}`);
 
             if(rrt !== undefined) {
-                resolvedrtype = rrt.member.resultType;
+                resolvedrtype = rrt.member.resultType.remapTemplateBindings(fullmapper);
                 exp.resolvedImplType = rrt.typeinfo.tsig;
                 exp.resolvedMethodImpl = rrt.member;
             }
@@ -3873,7 +3865,7 @@ class TypeChecker {
         else {
             const smresolve = this.postfixInvokeStaticResolve(env, mresolve, exp.name, hastemplate, haslambda, pkinds, resolvefrom);
             if(smresolve !== undefined) {
-                resolvedrtype = smresolve.member.resultType;
+                resolvedrtype = smresolve.member.resultType.remapTemplateBindings(fullmapper);
                 exp.resolvedImplType = smresolve.typeinfo.tsig;
                 exp.resolvedMethodImpl = smresolve.member;
             }
@@ -3890,7 +3882,7 @@ class TypeChecker {
         exp.byref = arginfo.byref;
 
         const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
-            exp.setType(resolvedrtype.remapTemplateBindings(fullmapper)), false, false,
+            exp.setType(resolvedrtype), false, false,
             { ttrue: [...arginfo.setcondout], tfalse: [] },
             [...arginfo.setuncond],
             [...arginfo.inout, ...arginfo.byref],
@@ -3937,7 +3929,6 @@ class TypeChecker {
         this.checkError(exp.sinfo, exp.terms.length !== 0, `Action cannot have additional template arguments`);
         const imapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(selfvar.decltype as NominalTypeSignature);
 
-        exp.iimapper = imapper;
         exp.monoinvid = this.invidCtr++;
 
         const arginfo = this.checkArgumentList(exp.sinfo, env, false, exp.args.args, actiondecl.params, imapper);
@@ -4010,8 +4001,6 @@ class TypeChecker {
             return exp.setType(new ErrorTypeSignature(exp.sinfo, undefined));
         }
         
-        exp.iimapper = imapper;
-
         if(exp.args.length !== adecl.params.length) {
             this.reportError(exp.sinfo, `Argument count mismatch for api ${exp.ns.emit()}::${exp.api} -- expected ${adecl.params.length} arguments but got ${exp.args.length}`);
         }
@@ -4057,8 +4046,6 @@ class TypeChecker {
         if(imapper === undefined) {
             return exp.setType(new ErrorTypeSignature(exp.sinfo, undefined));
         }
-        
-        exp.iimapper = imapper;
         
         if(exp.args.length !== adecl.params.length) {
             this.reportError(exp.sinfo, `Argument count mismatch for agent ${exp.ns.emit()}::${exp.agent} -- expected ${adecl.params.length} arguments but got ${exp.args.length}`);
@@ -5361,6 +5348,10 @@ class TypeChecker {
             const env = TypeEnvironment.createInitialStdEnv(fdecl.resultType, infertype, fdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true)));
             this.checkBodyImplementation(env, fdecl.body, fdecl.params);
 
+            if(fdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
+
             if(fdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
             }
@@ -5390,6 +5381,10 @@ class TypeChecker {
             const infertype = this.relations.convertTypeSignatureToTypeInferCtx(fdecl.resultType);
             const env = TypeEnvironment.createInitialStdEnv(fdecl.resultType, infertype, fdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true)));
             this.checkBodyImplementation(env, fdecl.body, fdecl.params);
+
+            if(fdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
 
             if(fdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
@@ -5421,6 +5416,10 @@ class TypeChecker {
             const env = TypeEnvironment.createInitialStdEnv(mdecl.resultType, infertype, [thisvinfo, ...mdecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true))]);
             this.checkBodyImplementation(env, mdecl.body, mdecl.params);
 
+            if(mdecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
+            
             if(mdecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();
             }
@@ -5473,6 +5472,10 @@ class TypeChecker {
             const infertype = this.relations.convertTypeSignatureToTypeInferCtx(adecl.resultType);
             const env = TypeEnvironment.createInitialStdEnv(adecl.resultType, infertype, [thisvinfo, ...adecl.params.map((p) => new VarInfo(p.name, p.type, p.pkind || "let", true))]);
             this.checkBodyImplementation(env, adecl.body, adecl.params);
+
+            if(adecl.termRestriction !== undefined) {
+                this.constraints.popConstraintScope();
+            }
 
             if(adecl.terms.length !== 0) {
                 this.constraints.popConstraintScope();

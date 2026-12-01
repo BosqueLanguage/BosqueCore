@@ -140,6 +140,22 @@ __internal entity List<T> {
         return ListOps::s_list_deleteback_ref<T>(ref this);
     }
 
+    ref method popFront(): T 
+        requires !this.empty();
+    {
+        var res = ListOps::s_list_front<T>(this);
+        ListOps::s_list_deletefront_ref<T>(ref this);
+        return res;
+    }
+
+    ref method popBack(): T 
+        requires !this.empty();
+    {
+        var res = ListOps::s_list_back<T>(this);
+        ListOps::s_list_deleteback_ref<T>(ref this);
+        return res;
+    }
+
     method append(other: List<T>): List<T> {
         if(ListOps::s_list_empty<T>(this)) {
             return other;
@@ -456,12 +472,77 @@ __internal entity List<T> {
         }
     }
 
+    %**
+    * Computes the union of all sets in the list.
+    **%
+    method {when T: Set<U>} union<U: keytype>(): Set<U> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Set<U>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Set<U>>(this, fn(s1: Set<U>, s2: Set<U>): Set<U> => SetOps::s_set_union<U>(s1, s2), Set<U>{});
+        }
+    }
+
+    %**
+    * Computes the disjoint union of all maps in the list. TODO: add debug precondition that all keys are indeed disjoint
+    **%
+    method {when T: Map<K, V>} disjointunion<K: keytype, V>(): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    %**
+    * Computes the update (left-to-right) based on all maps in the list. If there are duplicate keys then the value from the rightmost map is used.
+    **%
+    method {when T: Map<K, V>} update<K: keytype, V>(): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => m1.update(m2), Map<K, V>{});
+        }
+    }
+
+    %**
+    * Computes the merge based on all maps in the list. All conflicting keys must have equal values. TODO: add check on debug mode for conflicting keys with unequal values.
+    **%
+    method {when T: Map<K, V>} merge<K: keytype, V>(): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+    
+    %**
+    * Computes the meld based on all maps in the list. All conflicting keys must have meldable values (a meld operation that is associative and commutative). TODO: add check on debug mode for meld result ordering.
+    **%
+    method {when T: Map<K, V>} meld<K: keytype, V: meldable>(): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
     function concat(...lists: List<List<T>>): List<T> {
         if(ListOps::s_list_empty<List<T>>(lists)) {
             return List<T>{};
         }
+        elif(ListOps::s_list_size<List<T>>(lists) == 1n) {
+            return ListOps::s_list_front<List<T>>(lists);
+        }
         else {
-            return ListOps::s_list_combinefun<List<T>>(lists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), List<T>{});
+            let init = ListOps::s_list_front<List<T>>(lists);
+            let rlists = ListOps::s_list_deletefront<List<T>>(lists);
+            return ListOps::s_list_combinefun<List<T>>(rlists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), init);
         }
     }
 
@@ -469,8 +550,13 @@ __internal entity List<T> {
         if(ListOps::s_list_empty<List<T>>(lists)) {
             return List<T>{};
         }
+        elif(ListOps::s_list_size<List<T>>(lists) == 1n) {
+            return ListOps::s_list_front<List<T>>(lists);
+        }
         else {
-            return ListOps::s_list_combinefun<List<T>>(lists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), List<T>{});
+            let init = ListOps::s_list_front<List<T>>(lists);
+            let rlists = ListOps::s_list_deletefront<List<T>>(lists);
+            return ListOps::s_list_combinefun<List<T>>(rlists, fn(l1: List<T>, l2: List<T>): List<T> => ListOps::s_list_append<T>(l1, l2), init);
         }
     }
 
@@ -491,6 +577,8 @@ __internal entity List<T> {
             return ListOps::s_list_mapreducefunidx[recursive?]<T, List<U>>(this, f, fn(l1: List<U>, l2: List<U>): List<U> => ListOps::s_list_append<U>(l1, l2), List<U>{});
         }
     }
+
+    %%unionmap, mergemap, and meldmap
 
 #endif %% STRIPPED_CORE 
 }

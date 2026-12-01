@@ -1619,18 +1619,6 @@ class CPPEmitter {
         else if(body.builtin === "list_append") {
             bstr = "l1.append(l2)";
         }
-        else if(body.builtin === "list_concat_cstrs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::concatStrs<CString>(l)`;
-        }
-        else if(body.builtin === "list_join_cstrs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::joinStrs<CString>(sep, l)`;
-        }
-        else if(body.builtin === "list_concat_strs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::concatStrs<String>(l)`;
-        }
-        else if(body.builtin === "list_join_strs") {
-            bstr = `ᐸRuntimeᐳ::XListOps::joinStrs<String>(sep, l)`;
-        }
         else if(body.builtin === "list_contains") {
             bstr = "l.contains(v)";
         }
@@ -1773,6 +1761,27 @@ class CPPEmitter {
         }
         else if(body.builtin === "set_remove_ref") {
             bstr = "s = s.remove(k)";
+        }
+        else if(body.builtin === "set_reset_ref") {
+            bstr = `s = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
+        }
+        else if(body.builtin === "set_union") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setunion(s1, s2)`;
+        }
+        else if(body.builtin === "set_intersection") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setintersection(s1, s2)`;
+        }
+        else if(body.builtin === "set_difference") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setdifference(s1, s2)`;
+        }
+        else if(body.builtin === "set_union_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setunion(s1, s2)`;
+        }
+        else if(body.builtin === "set_intersection_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setintersection(s1, s2)`;
+        }
+        else if(body.builtin === "set_difference_ref") {
+            bstr = `s1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setdifference(s1, s2)`;
         }
         else if(body.builtin === "map_empty") {
             bstr = "ᐸRuntimeᐳ::XBool::from(m.empty())";

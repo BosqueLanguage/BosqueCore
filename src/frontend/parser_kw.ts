@@ -231,7 +231,7 @@ const TermRestrictions = [
     "strpos",
     "cstrpos",
     "refable",
-    "mergeable"
+    "meldable"
 ].sort((a, b) => { return (a.length !== b.length) ? (b.length - a.length) : ((a !== b) ? (a < b ? -1 : 1) : 0); });
 
 const TaskConfigs: string[] = [

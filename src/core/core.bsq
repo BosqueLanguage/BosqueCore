@@ -266,7 +266,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_concat_strs(strings);
+            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(b), "");
         }
     }
 
@@ -275,7 +275,7 @@ __internal __typedeclable __keycomparable __strpos entity String {
             return "";
         }
         else {
-            return ListOps::s_list_concat_strs(strings);
+            return ListOps::s_list_combinefun<String>(strings, fn(a: String, b: String): String => a.append(b), "");
         }
     }
 
@@ -285,8 +285,13 @@ __internal __typedeclable __keycomparable __strpos entity String {
         if(ListOps::s_list_empty<String>(strings)) {
             return "";
         }
+        elif(strings.singleton()) {
+            return strings.single();
+        }
         else {
-            return ListOps::s_list_join_strs(separator, strings);
+            let init = strings.front();
+            let rstrings = strings.deleteFront();
+            return ListOps::s_list_combinefun<String>(rstrings, fn(a: String, b: String): String => a.append(separator).append(b), init);
         }
     }
 
@@ -296,8 +301,13 @@ __internal __typedeclable __keycomparable __strpos entity String {
         if(ListOps::s_list_empty<String>(strings)) {
             return "";
         }
+        elif(strings.singleton()) {
+            return strings.single();
+        }
         else {
-            return ListOps::s_list_join_strs(separator, strings);
+            let init = strings.front();
+            let rstrings = strings.deleteFront();
+            return ListOps::s_list_combinefun<String>(rstrings, fn(a: String, b: String): String => a.append(separator).append(b), init);
         }
     }
 
@@ -417,7 +427,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_concat_cstrs(strings);
+            return ListOps::s_list_combinefun<CString>(strings, fn(a: CString, b: CString): CString => a.append(b), '');
         }
     }
 
@@ -426,7 +436,7 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
             return '';
         }
         else {
-            return ListOps::s_list_concat_cstrs(strings);
+            return ListOps::s_list_combinefun<CString>(strings, fn(a: CString, b: CString): CString => a.append(b), '');
         }
     }
 
@@ -436,8 +446,13 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
         if(ListOps::s_list_empty<CString>(strings)) {
             return '';
         }
+        elif(strings.singleton()) {
+            return strings.single();
+        }
         else {
-            return ListOps::s_list_join_cstrs(separator, strings);
+            let init = strings.front();
+            let rstrings = strings.deleteFront();
+            return ListOps::s_list_combinefun<CString>(rstrings, fn(a: CString, b: CString): CString => a.append(separator).append(b), init);
         }
     }
 
@@ -447,8 +462,13 @@ __internal __typedeclable __keycomparable __cstrpos entity CString {
         if(ListOps::s_list_empty<CString>(strings)) {
             return '';
         }
+        elif(strings.singleton()) {
+            return strings.single();
+        }
         else {
-            return ListOps::s_list_join_cstrs(separator, strings);
+            let init = strings.front();
+            let rstrings = strings.deleteFront();
+            return ListOps::s_list_combinefun<CString>(rstrings, fn(a: CString, b: CString): CString => a.append(separator).append(b), init);
         }
     }
 

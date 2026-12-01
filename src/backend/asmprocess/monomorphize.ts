@@ -418,14 +418,6 @@ class Monomorphizer {
         return linfos;
     }
 
-    private instantiateConstructorArgumentList(args: AbstractArgumentValue[]) {
-        args.forEach((arg) => {
-            if(arg instanceof StdArgumentValue) { 
-                this.instantiateExpression(arg.exp);
-            }
-        });
-    }
-
     private instantiateLiteralTypeDeclValueExpression(exp: LiteralTypeDeclValueExpression) {
         this.instantiateTypeSignature(exp.constype, this.currentMapping);
         this.instantiateExpression(exp.value);
@@ -490,6 +482,13 @@ class Monomorphizer {
     }
 
     private instantiateCollectionConstructor(decl: AbstractCollectionTypeDecl, t: NominalTypeSignature, args: AbstractArgumentValue[]) {
+        for(let i = 0; i < args.length; ++i) {
+            const arg = args[i];
+            if(arg instanceof StdArgumentValue) {
+                this.instantiateExpression(arg.exp);
+            }
+        }
+
         if(decl instanceof ListTypeDecl) {
             ; //Nothing additional to do for List
         }
@@ -523,11 +522,18 @@ class Monomorphizer {
             this.instantiateTypeSignature(exp.shuffleinfo[i][3], this.currentMapping);
         }
 
-        this.instantiateConstructorArgumentList(exp.args.args);
-
         const decl = exp.ctype.decl;
         if(decl instanceof AbstractCollectionTypeDecl) {
             this.instantiateCollectionConstructor(decl, exp.ctype, exp.args.args);
+        }
+        else {
+            for(let i = 0; i < exp.args.args.length; ++i) {
+                const sarg = exp.args.args[i];
+
+                if(sarg instanceof StdArgumentValue) {
+                    this.instantiateExpression(sarg.exp);
+                }
+            }
         }
     }
     
@@ -704,7 +710,7 @@ class Monomorphizer {
             const ikey = computeInvokeKeyForTypeFunction(enclosingType, fdecl, tterms, lambdas);
 
             this.callinstmap.set(exp.monoinvid as number, [ikey, ikey]);
-            this.instantiateTypeFunction(enclosingType, fdecl, exp.terms, lambdas);
+            this.instantiateTypeFunction(enclosingType, fdecl, tterms, lambdas);
         }
     }
 
@@ -785,16 +791,15 @@ class Monomorphizer {
             this.instantiateTypeSignature(exp.terms[i], this.currentMapping);
         }
 
-        const fullmapper = TemplateNameMapper.tryMerge(this.currentMapping, exp.iimapper);
         for(let i = 0; i < exp.shuffleinfo.length; ++i) {
-            this.instantiateTypeSignature(exp.shuffleinfo[i][1], fullmapper);
+            this.instantiateTypeSignature(exp.shuffleinfo[i][1], this.currentMapping);
         }
         if(exp.restinfo !== undefined) {
-            const rparamtype = (fullmapper !== undefined ? (exp.resttype as TypeSignature).remapTemplateBindings(fullmapper) : (exp.resttype as TypeSignature)) as NominalTypeSignature;
+            const rparamtype = (this.currentMapping !== undefined ? (exp.resttype as TypeSignature).remapTemplateBindings(this.currentMapping) : (exp.resttype as TypeSignature)) as NominalTypeSignature;
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], fullmapper);
+                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 

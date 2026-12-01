@@ -407,14 +407,14 @@ class TypeCheckerRelations {
         }
     }
 
-    isMergeableType(t: TypeSignature, tconstrain: TemplateConstraintScope): boolean {
+    isMeldableType(t: TypeSignature, tconstrain: TemplateConstraintScope): boolean {
         if(t instanceof NominalTypeSignature) {
             const oftype = (t.decl instanceof TypedeclTypeDecl) ? this.getTypeDeclValueType(t) : t;
-            return oftype !== undefined && (oftype instanceof NominalTypeSignature) && oftype.decl.isMergeableRestricted();
+            return oftype !== undefined && (oftype instanceof NominalTypeSignature) && oftype.decl.isMeldableRestricted();
         }
         else if(t instanceof TemplateTypeSignature) {
             const tcs = tconstrain.resolveConstraint(t.name);
-            return tcs !== undefined && tcs.extraTags.includes(TemplateTermDeclExtraTag.Mergeable);
+            return tcs !== undefined && tcs.extraTags.includes(TemplateTermDeclExtraTag.Meldable);
         }
         else {
             return false;

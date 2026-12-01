@@ -54,13 +54,88 @@ __internal entity Set<T: keytype> {
     ref method clear(k: T) {
         return SetOps::s_set_remove_ref<T>(ref this, k);
     }
-%*
-    method merge(other: Set<T>): Set<T> {
-        return SetOps::s_set_merge<T>(this, other);
+
+    ref method reset() {
+        return SetOps::s_set_reset_ref<T>(ref this);
     }
 
-    ref method merge(other: Set<T>) {
-        return SetOps::s_set_merge_ref<T>(ref this, other);
+    method union(other: Set<T>): Set<T> {
+        return SetOps::s_set_union<T>(this, other);
+    }
+
+    ref method union(other: Set<T>) {
+        if(!SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_union_ref<T>(ref this, other);
+        }
+    }
+
+    function union(...sets: List<Set<T>>): Set<T> {
+        if(ListOps::s_list_empty<Set<T>>(sets)) {
+            return Set<T>{};
+        }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
+        else {
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), init);
+        }
+    }
+
+    function unionAll(sets: List<Set<T>>): Set<T> {
+        if(ListOps::s_list_empty<Set<T>>(sets)) {
+            return Set<T>{};
+        }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
+        else {
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_union<T>(s1, s2), init);
+        }
+    }
+
+    method intersection(other: Set<T>): Set<T> {
+        return SetOps::s_set_intersection<T>(this, other);
+    }
+
+    ref method intersection(other: Set<T>) {
+        if(SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_reset_ref<T>(ref this);
+        }
+        else {
+            SetOps::s_set_intersection_ref<T>(ref this, other);
+        }
+    }
+
+    function intersection(...sets: List<Set<T>>): Set<T> {
+        if(ListOps::s_list_empty<Set<T>>(sets)) {
+            return Set<T>{};
+        }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
+        else {
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), init);
+        }
+    }
+
+    function intersectionAll(sets: List<Set<T>>): Set<T> {
+        if(ListOps::s_list_empty<Set<T>>(sets)) {
+            return Set<T>{};
+        }
+        elif(sets.singleton()) {
+            return sets.single();
+        }
+        else {
+            let init = sets.front();
+            let rsets = sets.deleteFront();
+            return ListOps::s_list_combinefun<Set<T>>(rsets, fn(s1: Set<T>, s2: Set<T>): Set<T> => SetOps::s_set_intersection<T>(s1, s2), init);
+        }
     }
 
     method difference(other: Set<T>): Set<T> {
@@ -68,44 +143,9 @@ __internal entity Set<T: keytype> {
     }
 
     ref method difference(other: Set<T>) {
-        return SetOps::s_set_difference_ref<T>(ref this, other);
-    }
-
-    function union(...sets: List<Set<T>>): Set<T> {
-        if(SetOps::s_set_empty<T>(sets)) {
-            return Set<T>{};
-        }
-        else {
-            return ListOps::s_set_union<T>(sets);
+        if(!SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_difference_ref<T>(ref this, other);
         }
     }
-
-    function unionList(sets: List<Set<T>>): Set<T> {
-        if(SetOps::s_set_empty<T>(sets)) {
-            return Set<T>{};
-        }
-        else {
-            return ListOps::s_set_union<T>(sets);
-        }
-    }
-
-    function intersection(...sets: List<Set<T>>): Set<T> {
-        if(SetOps::s_set_empty<T>(sets)) {
-            return Set<T>{};
-        }
-        else {
-            return ListOps::s_set_intersection<T>(sets);
-        }
-    }
-
-    function intersectionList(sets: List<Set<T>>): Set<T> {
-        if(SetOps::s_set_empty<T>(sets)) {
-            return Set<T>{};
-        }
-        else {
-            return ListOps::s_set_intersection<T>(sets);
-        }
-    }
-*%
 #endif
 }
