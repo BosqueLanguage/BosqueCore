@@ -3851,7 +3851,7 @@ class TypeChecker {
         this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, mresolve.member);
         const arginfo = this.checkArgumentList(exp.sinfo, env, false, exp.args.args, mresolve.member.params, fullmapper);
 
-        let resolvedrtype: TypeSignature = mresolve.member.resultType;
+        let resolvedrtype: TypeSignature = mresolve.member.resultType.remapTemplateBindings(fullmapper);
         if(exp.specificResolve !== undefined) {
             const rrt = this.relations.resolveTypeMethodImplementation(resolvefrom, exp.name, hastemplate, haslambda, pkinds, this.constraints);
             this.checkError(exp.sinfo, rrt === undefined, `Method ${exp.name} is not specifically resolvable from type ${resolvefrom.emit()}`);
