@@ -59,8 +59,14 @@ __internal entity Set<T: keytype> {
         return SetOps::s_set_reset_ref<T>(ref this);
     }
 
+    method union(other: Set<T>): Set<T> {
+        return SetOps::s_set_union<T>(this, other);
+    }
+
     ref method union(other: Set<T>) {
-        return SetOps::s_set_union_ref<T>(ref this, other);
+        if(!SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_union_ref<T>(ref this, other);
+        }
     }
 
     function union(...sets: List<Set<T>>): Set<T> {
@@ -81,8 +87,17 @@ __internal entity Set<T: keytype> {
         }
     }
 
+    method intersection(other: Set<T>): Set<T> {
+        return SetOps::s_set_intersection<T>(this, other);
+    }
+
     ref method intersection(other: Set<T>) {
-        return SetOps::s_set_intersection_ref<T>(ref this, other);
+        if(SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_reset_ref<T>(ref this);
+        }
+        else {
+            SetOps::s_set_intersection_ref<T>(ref this, other);
+        }
     }
 
     function intersection(...sets: List<Set<T>>): Set<T> {
@@ -108,7 +123,9 @@ __internal entity Set<T: keytype> {
     }
 
     ref method difference(other: Set<T>) {
-        return SetOps::s_set_difference_ref<T>(ref this, other);
+        if(!SetOps::s_set_empty<T>(other)) {
+            SetOps::s_set_difference_ref<T>(ref this, other);
+        }
     }
 #endif
 }

@@ -1165,7 +1165,7 @@ class TypeChecker {
             if(argsuffle[i] === undefined) {
                 this.checkError(sinfo, nonrestparams[i].optDefaultValue === undefined, `Required argument ${nonrestparams[i].name} not provided`);
                 usingdeafults = true;
-                argsuffletype[i] = nonrestparams[i].type;
+                argsuffletype[i] = nonrestparams[i].type.remapTemplateBindings(imapper);
             }
             else {
                 const pp = nonrestparams[i];

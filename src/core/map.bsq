@@ -141,6 +141,10 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
+    method union(m2: Map<K, V>): Map<K, V> {
+        abort;
+    }
+
     ref method union(m2: Map<K, V>) {
         if(!MapOps::s_map_empty<K, V>(m2)) {
             MapOps::s_map_disjointunionref<K, V>(ref this, m2);
@@ -166,21 +170,35 @@ __internal entity Map<K: keytype, V> {
     }
 
     method update(m2: Map<K, V>): Map<K, V> {
-        if(MapOps::s_map_empty<K, V>(this)) {
-            return m2;
-        }
-        elif(MapOps::s_map_empty<K, V>(m2)) {
-            return this;
-        }
-        else {
-            return MapOps::s_map_update<K, V>(this, m2);
-        }
+        abort;
     }
 
     ref method update(m2: Map<K, V>) {
         if(!MapOps::s_map_empty<K, V>(m2)) {
             MapOps::s_map_updateref<K, V>(ref this, m2);
         }
+    }
+
+    function update(...maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_update<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    function updateAll(maps: List<Map<K, V>>): Map<K, V> {
+        if(ListOps::s_list_empty<Map<K, V>>(maps)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_update<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    method merge(m2: Map<K, V>): Map<K, V> {
+        abort;
     }
 
     ref method merge(m2: Map<K, V>) {
@@ -207,6 +225,10 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
+    method {when V: meldable} meld(m2: Map<K, V>): Map<K, V> {
+        abort;
+    }
+
     ref method {when V: meldable} meld(m2: Map<K, V>) {
         if(!MapOps::s_map_empty<K, V>(m2)) {
             MapOps::s_map_meldref<K, V>(ref this, m2);
@@ -231,12 +253,21 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
+    method intersection(m2: Map<K, V>): Map<K, V> {
+        if(MapOps::s_map_empty<K, V>(this) | MapOps::s_map_empty<K, V>(m2)) {
+            return Map<K, V>{};
+        }
+        else {
+            return MapOps::s_map_intersection<K, V>(this, m2);
+        }
+    }
+
     ref method intersection(m2: Map<K, V>) {
         if(MapOps::s_map_empty<K, V>(this) | MapOps::s_map_empty<K, V>(m2)) {
             MapOps::s_map_resetref<K, V>(ref this);
         }
         else {
-            return MapOps::s_map_intersectionref<K, V>(ref this, m2);
+            MapOps::s_map_intersectionref<K, V>(ref this, m2);
         }
     }
 
