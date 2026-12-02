@@ -1813,6 +1813,39 @@ class CPPEmitter {
         else if(body.builtin === "map_remove_ref") {
             bstr = "m = m.remove(k)";
         }
+        else if(body.builtin === "map_resetref") {
+            bstr = `m = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
+        }
+        else if(body.builtin === "map_keys") {
+            bstr = `m.keys<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_values") {
+            bstr = `m.values<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_entries") {
+            bstr = `m.entries<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_union") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapunion(m1, m2)`;
+        }
+
+/*
+    function s_map_update<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_update;
+    function s_map_merge<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_merge;
+    function s_map_meld<K: keytype, V: meldable>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_meld;
+
+    function s_map_intersection<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_intersection;
+    function s_map_keydifference<K: keytype, V>(m: Map<K, V>, ks: Set<K>): Map<K, V> = @map_difference;
+
+    function s_map_disjointunionref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_unionref;
+    function s_map_updateref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_updateref;
+    function s_map_mergeref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_mergeref;
+    function s_map_meldref<K: keytype, V: meldable>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_meldref;
+
+    function s_map_intersectionref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_intersectionref;
+    function s_map_keydifferenceref<K: keytype, V>(ref m: Map<K, V>, ks: Set<K>) = @map_differenceref;
+*/
+
         else {
             assert(false, "CPPEmitter: need to implement builtin body emission " + body.builtin);
         }

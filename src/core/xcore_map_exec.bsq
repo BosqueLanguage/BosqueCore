@@ -21,7 +21,7 @@ namespace MapOps {
 
     function s_map_resetref<K: keytype, V>(ref m: Map<K, V>) = @map_resetref;
 
-    function s_map_keys<K: keytype, V>(m: Map<K, V>): Set<K> = @map_keys;
+    function s_map_keys<K: keytype, V>(m: Map<K, V>): List<K> = @map_keys;
     function s_map_values<K: keytype, V>(m: Map<K, V>): List<V> = @map_values;
     function s_map_entries<K: keytype, V>(m: Map<K, V>): List<MapEntry<K, V>> = @map_entries;
 

@@ -114,9 +114,9 @@ __internal entity Map<K: keytype, V> {
         MapOps::s_map_resetref<K, V>(ref this);
     }
 
-    method keys(): Set<K> {
+    method keys(): List<K> {
         if(this.empty()) {
-            return Set<K>{};
+            return List<K>{};
         }
         else {
             return MapOps::s_map_keys<K, V>(this);
@@ -142,7 +142,15 @@ __internal entity Map<K: keytype, V> {
     }
 
     method union(m2: Map<K, V>): Map<K, V> {
-        abort;
+        if(MapOps::s_map_empty<K, V>(this)) {
+            return m2;
+        }
+        elif(MapOps::s_map_empty<K, V>(m2)) {
+            return this;
+        }
+        else {
+            return MapOps::s_map_disjointunion<K, V>(this, m2);
+        }
     }
 
     ref method union(m2: Map<K, V>) {
@@ -155,8 +163,13 @@ __internal entity Map<K: keytype, V> {
         if(ListOps::s_list_empty<Map<K, V>>(maps)) {
             return Map<K, V>{};
         }
+        elif(maps.singleton()) {
+            return maps.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+            let init = maps.front();
+            let rmaps = maps.deleteFront();
+            return ListOps::s_list_combinefun<Map<K, V>>(rmaps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), init);
         }
     }
 
@@ -164,8 +177,13 @@ __internal entity Map<K: keytype, V> {
         if(ListOps::s_list_empty<Map<K, V>>(maps)) {
             return Map<K, V>{};
         }
+        elif(maps.singleton()) {
+            return maps.single();
+        }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(maps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+            let init = maps.front();
+            let rmaps = maps.deleteFront();
+            return ListOps::s_list_combinefun<Map<K, V>>(rmaps, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), init);
         }
     }
 

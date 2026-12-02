@@ -161,6 +161,57 @@ namespace ᐸRuntimeᐳ
         {
             return XMapKV{this->utree.remove(k)};
         }
+
+        template <typename XRList>
+        XRList keys() const
+        {
+            XRList::builder b;
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                b.append((*it).key);
+            }
+            return b.finalize();
+        }
+
+        template <typename XRList>
+        XRList values() const
+        {
+            assert(false);
+        }
+
+        template <typename XRList>
+        XRList entries() const
+        {
+            assert(false);
+        }
+
+        static XMapKV mapunion_iter(const XMapKV& into, const XMapKV& from)
+        {
+            XMapKV result = into;
+            for(auto it = from.begin(); it != from.end(); ++it) {
+                bsq_requires(!into.has((*it).key), "Map union iteration", 0, nullptr, "Duplicate key in map union");
+
+                result = result.insert(*it);
+            }
+            return result;
+        }
+
+        static XMapKV mapunion(const XMapKV& s1, const XMapKV& s2)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                if(s1.size() < s2.size()) {
+                    return mapunion_iter(s2, s1);
+                }
+                else {
+                    return mapunion_iter(s1, s2);
+                }
+            }
+        }
     };
 
     template<typename K, typename V, uint32_t TYPE_ID_MAP_KV>

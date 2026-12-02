@@ -5,24 +5,24 @@ import { describe, it } from "node:test";
 
 describe ("Map -- union", () => {
     it("should union", function () {
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{}.union(Set<Int>{z}); }', [['10i', 'Set<Int>{ 10i }']], []);
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>{1i, 4i, 5i}.union(Set<Int>{z, z, z}); }', [['1i', 'Set<Int>{ 1i, 4i, 5i }'], ['11i', 'Set<Int>{ 1i, 4i, 5i, 11i }'], ['2i', 'Set<Int>{ 1i, 2i, 4i, 5i }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{}.union(Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.union(Map<Int, Bool>{z => true, z => true, z => true}); }', [['1i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['1i']);
     });
 
     it("should ref union", function () {
-        runTestSet('public function main(z: Int): Set<Int> { var s = Set<Int>{}; ref s.union(Set<Int>{z}); return s; }', [['10i', 'Set<Int>{ 10i }']], []);
-        runTestSet('public function main(z: Int): Set<Int> { var s = Set<Int>{1i, 4i, 5i}; ref s.union(Set<Int>{z, z, z}); return s; }', [['1i', 'Set<Int>{ 1i, 4i, 5i }'], ['11i', 'Set<Int>{ 1i, 4i, 5i, 11i }'], ['2i', 'Set<Int>{ 1i, 2i, 4i, 5i }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{}; ref s.union(Map<Int, Bool>{z => true}); return s; }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.union(Map<Int, Bool>{z => true, z => true, z => true}); return s; }', [['1i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['5i']);
     });
 
     it("should union", function () {
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::union(Set<Int>{}, Set<Int>{z}); }', [['10i', 'Set<Int>{ 10i }']], []);
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::union(Set<Int>{}, Set<Int>{}, Set<Int>{}, Set<Int>{}); }', [['10i', 'Set<Int>{ }']], []);
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::union(Set<Int>{0i, 1i, 2i, 3i}, Set<Int>{2i, 4i, 5i, 6i}, Set<Int>{10i, 7i, 8i, 9i}, Set<Int>{10i, 11i, 12i}); }', [['10i', 'Set<Int>{ 0i, 1i, 2i, 3i, 4i, 5i, 6i, 7i, 8i, 9i, 10i, 11i, 12i }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>::union(Map<Int, Bool>{}, Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>::union(Map<Int, Bool>{}, Map<Int, Bool>{}, Map<Int, Bool>{}, Map<Int, Bool>{}); }', [['10i', 'Map<Int, Bool>{ }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>::union(Map<Int, Bool>{0i => true, 1i => true, 2i => true, 3i => true}, Map<Int, Bool>{4i => true, 5i => true, 6i => true}, Map<Int, Bool>{10i => true, 7i => true, 8i => true, 9i => true}, Map<Int, Bool>{11i => true, 12i => true}); }', [['10i', 'Map<Int, Bool>{ 0i => true, 1i => true, 2i => true, 3i => true, 4i => true, 5i => true, 6i => true, 7i => true, 8i => true, 9i => true, 10i => true, 11i => true, 12i => true }']], []);
 
-        runTestSet('public function main(s: Set<Int>): Set<Int> { return Set<Int>::union(Set<Int>{1i, 4i, 5i}, s); }', [['Set<Int>{}', 'Set<Int>{ 1i, 4i, 5i }'], ['Set<Int>{ 0i, 1i, 2i, 3i, 5i, 6i, 7i, 8i, 9i, 10i, 11i, 12i }', 'Set<Int>{ 0i, 1i, 2i, 3i, 4i, 5i, 6i, 7i, 8i, 9i, 10i, 11i, 12i }']], []);
+        runTestSet('public function main(s: Map<Int, Bool>): Map<Int, Bool> { return Map<Int, Bool>::union(Map<Int, Bool>{1i => true, 4i => true, 5i => true}, s); }', [['Map<Int, Bool>{}', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true }'], ['Map<Int, Bool>{ 0i => true, 2i => true, 3i => true, 6i => true, 7i => true, 8i => true, 9i => true, 10i => true, 11i => true, 12i => true }', 'Map<Int, Bool>{ 0i => true, 1i => true, 2i => true, 3i => true, 4i => true, 5i => true, 6i => true, 7i => true, 8i => true, 9i => true, 10i => true, 11i => true, 12i => true }']], ['Map<Int, Bool>{1i => true, 4i => true}']);
     });
 
     it("should unionAll", function () {
-        runTestSet('public function main(z: Int): Set<Int> { return Set<Int>::unionAll(List<Set<Int>>{Set<Int>{0i, 1i, 2i, 3i}, Set<Int>{2i, 4i, 5i, 6i}, Set<Int>{10i, 7i, 8i, 9i}, Set<Int>{10i, 11i, 12i}}); }', [['10i', 'Set<Int>{ 0i, 1i, 2i, 3i, 4i, 5i, 6i, 7i, 8i, 9i, 10i, 11i, 12i }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>::unionAll(List<Map<Int, Bool>>{Map<Int, Bool>{0i => true, 1i => true, 2i => true, 3i => true}, Map<Int, Bool>{4i => true, 5i => true, 6i => true}, Map<Int, Bool>{10i => true, 7i => true, 8i => true, 9i => true}, Map<Int, Bool>{11i => true, 12i => true}}); }', [['10i', 'Map<Int, Bool>{ 0i => true, 1i => true, 2i => true, 3i => true, 4i => true, 5i => true, 6i => true, 7i => true, 8i => true, 9i => true, 10i => true, 11i => true, 12i => true }']], []);
     });
 });
