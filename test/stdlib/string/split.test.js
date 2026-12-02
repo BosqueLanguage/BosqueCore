@@ -1,7 +1,7 @@
 "use strict";
 
 import { runTestSet } from "../../../bin/test/stdlib/stdlib_nf.js";
-import { describe, it, run } from "node:test";
+import { describe, it } from "node:test";
 
 describe("String split tests", () => {
     it("should split by char", () => {
