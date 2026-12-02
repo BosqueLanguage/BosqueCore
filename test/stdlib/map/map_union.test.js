@@ -6,12 +6,12 @@ import { describe, it } from "node:test";
 describe ("Map -- union", () => {
     it("should union", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{}.union(Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.union(Map<Int, Bool>{z => true, z => true, z => true}); }', [['1i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['1i']);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.union(Map<Int, Bool>{z => true, z => true, z => true}); }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['1i']);
     });
 
     it("should ref union", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{}; ref s.union(Map<Int, Bool>{z => true}); return s; }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.union(Map<Int, Bool>{z => true, z => true, z => true}); return s; }', [['1i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['5i']);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.union(Map<Int, Bool>{z => true, z => true, z => true}); return s; }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], ['5i']);
     });
 
     it("should union", function () {

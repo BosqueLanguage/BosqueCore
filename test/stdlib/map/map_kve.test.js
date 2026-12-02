@@ -4,8 +4,12 @@ import { runTestSet } from "../../../bin/test/stdlib/stdlib_nf.js";
 import { describe, it } from "node:test";
 
 describe ("Map -- keys, values, entries", () => {
-    it("should keys", function () {
-        runTestSet('public function main(m: Map<Int, Bool>): List<Int> { return m.keys(); }', [['Map<Int, Bool>{}', 'List<Int>{ }'], ['Map<Int, Bool>{ 1i => true }', 'List<Int>{ 1i }'], ['Map<Int, Bool>{ 2i => true, 1i => true, 3i => false }', 'List<Int>{ 1i, 2i, 3i }']], []);
+    it("should keys list", function () {
+        runTestSet('public function main(m: Map<Int, Bool>): List<Int> { return m.keyList(); }', [['Map<Int, Bool>{}', 'List<Int>{ }'], ['Map<Int, Bool>{ 1i => true }', 'List<Int>{ 1i }'], ['Map<Int, Bool>{ 2i => true, 1i => true, 3i => false }', 'List<Int>{ 1i, 2i, 3i }']], []);
+    });
+
+    it("should keys set", function () {
+        runTestSet('public function main(m: Map<Int, Bool>): Set<Int> { return m.keys(); }', [['Map<Int, Bool>{}', 'Set<Int>{ }'], ['Map<Int, Bool>{ 1i => true }', 'Set<Int>{ 1i }'], ['Map<Int, Bool>{ 2i => true, 1i => true, 3i => false }', 'Set<Int>{ 1i, 2i, 3i }']], []);
     });
 
     it("should values", function () {

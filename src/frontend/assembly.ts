@@ -653,7 +653,7 @@ abstract class AbstractNominalTypeDecl extends AbstractDecl {
         }
 
         //TODO: we also need to check that the signature is appropriate
-        return this.methods.find((m) => m.name === "meld") !== undefined;
+        return this.functions.find((m) => m.name === "meld") !== undefined;
     }
 
     emitTerms(): string {
