@@ -10,7 +10,7 @@ describe ("Map -- intersection", () => {
     });
 
     it("should intersection", function () {
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Set<Int>{3i, 4i, 5i}.intersection(Set<Int>{z, z}); }', [['10i', 'Set<Int>{ 3i, 4i, 5i }'], ['3i', 'Set<Int>{ 4i, 5i }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Set<Int>{1i, 4i, 5i}.intersection(Set<Int>{5i, z, 1i}); }', [['1i', 'Set<Int>{ 4i }'], ['4i', 'Set<Int>{ }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{3i => true, 4i => true, 5i => true}.intersection(Set<Int>{z, z}); }', [['10i', 'Map<Int, Bool>{ 3i => true, 4i => true, 5i => true }'], ['3i', 'Map<Int, Bool>{ 4i => true, 5i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.intersection(Set<Int>{5i, z, 1i}); }', [['1i', 'Map<Int, Bool>{ 4i => true }'], ['4i', 'Map<Int, Bool>{ }']], []);
     });
 });

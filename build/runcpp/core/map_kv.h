@@ -180,7 +180,7 @@ namespace ᐸRuntimeᐳ
             XRSet result{};
 
             for(auto it = this->begin(); it != this->end(); ++it) {
-                result.insert((*it).key);
+                result = result.insert((*it).key);
             }
 
             return result;
@@ -301,6 +301,43 @@ namespace ᐸRuntimeᐳ
                     else {
                         auto vval = fn(val, (*it).value);
                         result = result.insert(XMapEntry<K, V>{(*it).key, vval});
+                    }
+                }
+                return result;
+            }
+        }
+
+        template <typename TSet>
+        static XMapKV mapkeyintersection(const XMapKV& m, const TSet& ks)
+        {
+            if(m.empty() || ks.empty()) {
+                return XMapKV{};
+            }
+            else {
+                XMapKV result;
+                for(auto it = m.begin(); it != m.end(); ++it) {
+                    if(ks.has((*it).key)) {
+                        result = result.insert(*it);
+                    }
+                }
+                return result;
+            }
+        }
+
+        template <typename TSet>
+        static XMapKV mapkeydifference(const XMapKV& m, const TSet& ks)
+        {
+            if(m.empty()) {
+                return XMapKV{};
+            }
+            else if(ks.empty()) {
+                return m;
+            }
+            else {
+                XMapKV result;
+                for(auto it = m.begin(); it != m.end(); ++it) {
+                    if(!ks.has((*it).key)) {
+                        result = result.insert(*it);
                     }
                 }
                 return result;

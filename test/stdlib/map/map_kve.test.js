@@ -9,7 +9,7 @@ describe ("Map -- keys, values, entries", () => {
     });
 
     it("should keys set", function () {
-        runTestSet('public function main(m: Map<Int, Bool>): Set<Int> { return m.keys(); }', [['Map<Int, Bool>{}', 'Set<Int>{ }'], ['Map<Int, Bool>{ 1i => true }', 'Set<Int>{ 1i }'], ['Map<Int, Bool>{ 2i => true, 1i => true, 3i => false }', 'Set<Int>{ 1i, 2i, 3i }']], []);
+        runTestSet('public function main(m: Map<Int, Bool>): Set<Int> { return m.keySet(); }', [['Map<Int, Bool>{}', 'Set<Int>{ }'], ['Map<Int, Bool>{ 1i => true }', 'Set<Int>{ 1i }'], ['Map<Int, Bool>{ 2i => true, 1i => true, 3i => false }', 'Set<Int>{ 1i, 2i, 3i }']], []);
     });
 
     it("should values", function () {
