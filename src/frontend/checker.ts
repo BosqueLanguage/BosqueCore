@@ -2611,82 +2611,109 @@ class TypeChecker {
             }
         });
         const pkinds = exp.args.args.map((arg) => (arg instanceof PassingArgumentValue) ? arg.kind : undefined).filter((k) => k !== undefined) as ("ref" | "out" | "out?" | "inout")[];
-        const fdecl = this.relations.resolveTypeFunction(exp.ttype, exp.name, hastemplate, haslambda, pkinds, this.constraints);
-        if(fdecl === undefined) {
-            this.reportError(exp.sinfo, `Could not find type scoped function ${exp.ttype.emit()}::${exp.name}`);
-            return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
-        }
-
-        exp.resolvedDeclType = fdecl.typeinfo.tsig;
-        exp.monoinvid = this.invidCtr++;
-
-        //special case for type Foo = String of ... Foo::from
-        if(fdecl.member === null) {
-            if(exp.args.args.length !== 1 || !(exp.args.args[0] instanceof PositionalArgumentValue)) {
-                this.reportError(exp.sinfo, `Conversion from expects 1 argument`);
-                return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
-            }
-
-            const etype = this.checkExpression(env, exp.args.args[0].exp, undefined);
-            this.checkError(exp.sinfo, !(etype instanceof NominalTypeSignature), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
-
-            if(etype instanceof NominalTypeSignature) {
-                if(etype.decl instanceof PrimitiveEntityTypeDecl) {
-                    this.checkError(exp.sinfo, !this.relations.areSameTypes((fdecl.typeinfo.tsig.decl as TypedeclTypeDecl).valuetype, etype, this.constraints), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
+        
+        if(exp.name === "meld" && this.relations.isMeldableType(exp.ttype, this.constraints)) {
+            if(exp.args.args.length !== 2 || !(exp.args.args[0] instanceof PositionalArgumentValue) || !(exp.args.args[1] instanceof PositionalArgumentValue)) {
+                    this.reportError(exp.sinfo, `Function meld expects 2 arguments`);
+                    return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
                 }
-                else if(etype.decl instanceof TypedeclTypeDecl) {
-                    this.checkError(exp.sinfo, !this.relations.areSameTypes((fdecl.typeinfo.tsig.decl as TypedeclTypeDecl).valuetype, (etype.decl as TypedeclTypeDecl).valuetype, this.constraints), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
-                }
-                else {
-                    this.reportError(exp.sinfo, `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
-                }
-            }
 
-            exp.isSpecialCall = true;
+                const v1type = this.checkExpression(env, exp.args.args[0].exp, undefined);
+                this.checkError(exp.sinfo, !(v1type instanceof ErrorTypeSignature) && !this.relations.areSameTypes(v1type, exp.ttype, this.constraints), `Invalid arg type for meld from ${v1type.emit()} -- expected ${exp.ttype.emit()}`);
 
-            exp.shuffleinfo = [[0, etype]];
-            exp.resttype = undefined;
-            exp.restinfo = undefined;
-            exp.setcondout = [];
-            exp.setuncond = [];
-            exp.inout = [];
-            exp.byref = [];
+                const v2type = this.checkExpression(env, exp.args.args[1].exp, undefined);
+                this.checkError(exp.sinfo, !(v2type instanceof ErrorTypeSignature) && !this.relations.areSameTypes(v2type, exp.ttype, this.constraints), `Invalid arg type for meld from ${v2type.emit()} -- expected ${exp.ttype.emit()}`);
 
-            return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(fdecl.typeinfo.tsig));
+                exp.isSpecialCall = true;
+
+                exp.shuffleinfo = [[0, v1type], [1, v2type]];
+                exp.resttype = undefined;
+                exp.restinfo = undefined;
+                exp.setcondout = [];
+                exp.setuncond = [];
+                exp.inout = [];
+                exp.byref = [];
+
+                return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(exp.ttype));
         }
         else {
-            const imapper = this.checkTemplateBindingsOnInvokeSig(exp.sinfo, exp.terms, fdecl.member.name, fdecl.member.terms);
-            if(imapper === undefined) {
+            const fdecl = this.relations.resolveTypeFunction(exp.ttype, exp.name, hastemplate, haslambda, pkinds, this.constraints);
+            if(fdecl === undefined) {
+                this.reportError(exp.sinfo, `Could not find type scoped function ${exp.ttype.emit()}::${exp.name}`);
                 return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
             }
 
-            const fullmapper = TemplateNameMapper.merge(fdecl.typeinfo.mapping, imapper);
-            this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, fdecl.member);
-            const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, fdecl.member.params, fullmapper);
+            exp.resolvedDeclType = fdecl.typeinfo.tsig;
+            exp.monoinvid = this.invidCtr++;
 
-            exp.resolvedFunction = fdecl.member;
+            //special case for type Foo = String of ... Foo::from
+            if(fdecl.member === null) {
+                if(exp.args.args.length !== 1 || !(exp.args.args[0] instanceof PositionalArgumentValue)) {
+                    this.reportError(exp.sinfo, `Conversion from expects 1 argument`);
+                    return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
+                }
 
-            exp.shuffleinfo = arginfo.shuffleinfo;
-            exp.resttype = arginfo.resttype;
-            exp.restinfo = arginfo.restinfo;
-            exp.setcondout = arginfo.setcondout;
-            exp.setuncond = arginfo.setuncond;
-            exp.inout = arginfo.inout;
-            exp.byref = arginfo.byref;
+                const etype = this.checkExpression(env, exp.args.args[0].exp, undefined);
+                this.checkError(exp.sinfo, !(etype instanceof NominalTypeSignature), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
 
-            const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
-                exp.setType(fdecl.member.resultType.remapTemplateBindings(fullmapper)), false, false,
-                { ttrue: [...arginfo.setcondout], tfalse: [] },
-                [...arginfo.setuncond],
-                [...arginfo.inout, ...arginfo.byref],
-                []
-            );
+                if(etype instanceof NominalTypeSignature) {
+                    if(etype.decl instanceof PrimitiveEntityTypeDecl) {
+                        this.checkError(exp.sinfo, !this.relations.areSameTypes((fdecl.typeinfo.tsig.decl as TypedeclTypeDecl).valuetype, etype, this.constraints), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
+                    }
+                    else if(etype.decl instanceof TypedeclTypeDecl) {
+                        this.checkError(exp.sinfo, !this.relations.areSameTypes((fdecl.typeinfo.tsig.decl as TypedeclTypeDecl).valuetype, (etype.decl as TypedeclTypeDecl).valuetype, this.constraints), `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
+                    }
+                    else {
+                        this.reportError(exp.sinfo, `Invalid arg type for conversion from ${etype.emit()} -- converting to ${fdecl.typeinfo.tsig.emit()}`);
+                    }
+                }
 
-            if(rrt !== undefined) {
-                return rrt;
+                exp.isSpecialCall = true;
+
+                exp.shuffleinfo = [[0, etype]];
+                exp.resttype = undefined;
+                exp.restinfo = undefined;
+                exp.setcondout = [];
+                exp.setuncond = [];
+                exp.inout = [];
+                exp.byref = [];
+
+                return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(fdecl.typeinfo.tsig));
             }
             else {
-                return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
+                const imapper = this.checkTemplateBindingsOnInvokeSig(exp.sinfo, exp.terms, fdecl.member.name, fdecl.member.terms);
+                if(imapper === undefined) {
+                    return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
+                }
+
+                const fullmapper = TemplateNameMapper.merge(fdecl.typeinfo.mapping, imapper);
+                this.checkTemplateBindingsOnInvokeConstraints(exp.sinfo, fullmapper, fdecl.member);
+                const arginfo = this.checkArgumentList(exp.sinfo, env, refallowed, exp.args.args, fdecl.member.params, fullmapper);
+
+                exp.resolvedFunction = fdecl.member;
+            
+                exp.shuffleinfo = arginfo.shuffleinfo;
+                exp.resttype = arginfo.resttype;
+                exp.restinfo = arginfo.restinfo;
+                exp.setcondout = arginfo.setcondout;
+                exp.setuncond = arginfo.setuncond;
+                exp.inout = arginfo.inout;
+                exp.byref = arginfo.byref;
+
+                const rrt = TypeResultWRefVarInfoResult.makeGeneralResult(
+                    exp.setType(fdecl.member.resultType.remapTemplateBindings(fullmapper)), false, false,
+                    { ttrue: [...arginfo.setcondout], tfalse: [] },
+                    [...arginfo.setuncond],
+                    [...arginfo.inout, ...arginfo.byref],
+                    []
+                );
+
+                if(rrt !== undefined) {
+                    return rrt;
+                }
+                else {
+                    return TypeResultWRefVarInfoResult.makeSimpleResult(exp.setType(new ErrorTypeSignature(exp.sinfo, undefined)));
+                }
             }
         }
     }

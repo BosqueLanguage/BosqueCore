@@ -1148,7 +1148,7 @@ class ASMToIRConverter {
         }
     }
 
-    private flattenCallTypeFunctionSpecialExpression(exp: CallTypeFunctionExpression): IRExpression {
+    private flattenCallTypeFunctionSpecialExpressionTFrom(exp: CallTypeFunctionExpression): IRExpression {
         //currently only allowed special call is "T::from" for constructing a typedecl -- just need to emit that (see flattenSpecialTypeDeclConstructor)
 
         const ctype = this.tproc(exp.getType()) as NominalTypeSignature;
@@ -1200,7 +1200,12 @@ class ASMToIRConverter {
 
     private flattenCallTypeFunctionExpression(exp: CallTypeFunctionExpression): IRExpression {
         if(exp.isSpecialCall) {
-            return this.flattenCallTypeFunctionSpecialExpression(exp);
+            if(exp.name === "meld") {
+                assert(false, "Not Implemented -- flattenCallTypeFunctionExpression for meld");
+            }
+            else {
+                return this.flattenCallTypeFunctionSpecialExpressionTFrom(exp);
+            }
         }
 
         const fdecl = exp.resolvedFunction as TypeFunctionDecl;

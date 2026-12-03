@@ -701,7 +701,12 @@ class Monomorphizer {
             this.instantiateCollectionConstructor(rparamtype.decl as AbstractCollectionTypeDecl, rparamtype, rargs);
         }
 
-        if(!exp.isSpecialCall) {
+        if(exp.isSpecialCall) {
+            if(exp.name === "meld") {
+                assert(false, "Not Implemented -- instantiateCallTypeFunctionExpression for meld");
+            }
+        }
+        else {
             const fdecl = exp.resolvedFunction as TypeFunctionDecl;
             const lambdas = this.instantiateArgumentList(exp.args.args, fdecl.params.map((p) => p.name || "_"), exp.shuffleinfo);
 
