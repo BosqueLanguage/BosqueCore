@@ -29,7 +29,7 @@ namespace MapOps {
     function s_map_disjointunion<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_union;
     function s_map_update<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_update;
     function s_map_merge<K: keytype, V>(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> = @map_merge;
-    function s_map_meld<K: keytype, V: meldable>(m1: Map<K, V>, m2: Map<K, V>, fn: (V, V) -> V): Map<K, V> = @map_meld;
+    function s_map_meld<K: keytype, V: meldable>(m1: Map<K, V>, m2: Map<K, V>, op: fn(V, V) -> V): Map<K, V> = @map_meld;
 
     function s_map_intersection<K: keytype, V>(m1: Map<K, V>, ks: Set<K>): Map<K, V> = @map_intersection;
     function s_map_keydifference<K: keytype, V>(m: Map<K, V>, ks: Set<K>): Map<K, V> = @map_difference;
@@ -37,7 +37,7 @@ namespace MapOps {
     function s_map_disjointunionref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_unionref;
     function s_map_updateref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_updateref;
     function s_map_mergeref<K: keytype, V>(ref m1: Map<K, V>, m2: Map<K, V>) = @map_mergeref;
-    function s_map_meldref<K: keytype, V: meldable>(ref m1: Map<K, V>, m2: Map<K, V>, fn: (V, V) -> V) = @map_meldref;
+    function s_map_meldref<K: keytype, V: meldable>(ref m1: Map<K, V>, m2: Map<K, V>, op: fn(V, V) -> V) = @map_meldref;
 
     function s_map_intersectionref<K: keytype, V>(ref m1: Map<K, V>, ks: Set<K>) = @map_intersectionref;
     function s_map_keydifferenceref<K: keytype, V>(ref m: Map<K, V>, ks: Set<K>) = @map_differenceref;

@@ -468,7 +468,9 @@ __internal entity List<T> {
             return List<U>{};
         }
         else {
-            return ListOps::s_list_combinefun<List<U>>(this, fn(l1: List<U>, l2: List<U>): List<U> => ListOps::s_list_append<U>(l1, l2), List<U>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<List<U>>(rlists, fn(l1: List<U>, l2: List<U>): List<U> => ListOps::s_list_append<U>(l1, l2), init);
         }
     }
 
@@ -480,7 +482,9 @@ __internal entity List<T> {
             return Set<U>{};
         }
         else {
-            return ListOps::s_list_combinefun<Set<U>>(this, fn(s1: Set<U>, s2: Set<U>): Set<U> => SetOps::s_set_union<U>(s1, s2), Set<U>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<Set<U>>(rlists, fn(s1: Set<U>, s2: Set<U>): Set<U> => SetOps::s_set_union<U>(s1, s2), init);
         }
     }
 
@@ -492,7 +496,9 @@ __internal entity List<T> {
             return Map<K, V>{};
         }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<Map<K, V>>(rlists, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), init);
         }
     }
 
@@ -504,7 +510,9 @@ __internal entity List<T> {
             return Map<K, V>{};
         }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => m1.update(m2), Map<K, V>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<Map<K, V>>(rlists, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => m1.update(m2), init);
         }
     }
 
@@ -516,7 +524,9 @@ __internal entity List<T> {
             return Map<K, V>{};
         }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), Map<K, V>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<Map<K, V>>(rlists, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), init);
         }
     }
     
@@ -528,7 +538,9 @@ __internal entity List<T> {
             return Map<K, V>{};
         }
         else {
-            return ListOps::s_list_combinefun<Map<K, V>>(this, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2), Map<K, V>{});
+            let init = ListOps::s_list_front<T>(this);
+            let rlists = ListOps::s_list_deletefront<T>(this);
+            return ListOps::s_list_combinefun<Map<K, V>>(rlists, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2, fn(v1: V, v2: V): V => V::meld(v1, v2)), init);
         }
     }
 

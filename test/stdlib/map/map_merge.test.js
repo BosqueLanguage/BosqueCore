@@ -6,12 +6,16 @@ import { describe, it } from "node:test";
 describe ("Map -- merge", () => {
     it("should merge", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{}.merge(Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.merge(Map<Int, Bool>{z => true, z => true, z => true}); }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], ['1i']);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.merge(Map<Int, Bool>{z => true, z => true, z => true}); }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], []);
+
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => false, 5i => true}.merge(Map<Int, Bool>{z => true}); }', [], ['4i']);
     });
 
     it("should ref merge", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{}; ref s.merge(Map<Int, Bool>{z => true}); return s; }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.merge(Map<Int, Bool>{z => true, z => true, z => false}); return s; }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], ['5i']);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.merge(Map<Int, Bool>{z => true}); return s; }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], []);
+
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.merge(Map<Int, Bool>{z => false}); return s; }', [], ['1i']);
     });
 
     it("should merge", function () {
