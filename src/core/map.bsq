@@ -150,7 +150,7 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
-    method union(m2: Map<K, V>): Map<K, V> {
+    method disjointunion(m2: Map<K, V>): Map<K, V> {
         if(MapOps::s_map_empty<K, V>(this)) {
             return m2;
         }
@@ -162,13 +162,13 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
-    ref method union(m2: Map<K, V>) {
+    ref method disjointunion(m2: Map<K, V>) {
         if(!MapOps::s_map_empty<K, V>(m2)) {
             MapOps::s_map_disjointunionref<K, V>(ref this, m2);
         }
     }
 
-    function union(...maps: List<Map<K, V>>): Map<K, V> {
+    function disjointunion(...maps: List<Map<K, V>>): Map<K, V> {
         if(ListOps::s_list_empty<Map<K, V>>(maps)) {
             return Map<K, V>{};
         }
@@ -182,7 +182,7 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
-    function unionAll(maps: List<Map<K, V>>): Map<K, V> {
+    function disjointunionAll(maps: List<Map<K, V>>): Map<K, V> {
         if(ListOps::s_list_empty<Map<K, V>>(maps)) {
             return Map<K, V>{};
         }

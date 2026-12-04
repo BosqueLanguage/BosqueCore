@@ -652,6 +652,11 @@ abstract class AbstractNominalTypeDecl extends AbstractDecl {
             return false;
         }
 
+        //TODO: this means map/list/set are not meldable -- I think that is ok (as it seems confusing) but maybe revisit
+        if(this instanceof AbstractCollectionTypeDecl) {
+            return false;
+        }
+
         //TODO: we also need to check that the signature is appropriate
         return this.functions.find((m) => m.name === "meld") !== undefined;
     }

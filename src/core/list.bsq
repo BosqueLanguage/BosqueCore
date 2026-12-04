@@ -590,7 +590,41 @@ __internal entity List<T> {
         }
     }
 
-    %%unionmap, mergemap, and meldmap
+    recursive? method unionmap<K: keytype>(f: recursive? fn(T) -> Set<K>): Set<K> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Set<K>{};
+        }
+        else {
+            return ListOps::s_list_mapreducefun[recursive?]<T, Set<K>>(this, f, fn(s1: Set<K>, s2: Set<K>): Set<K> => SetOps::s_set_union<K>(s1, s2), Set<K>{});
+        }
+    }
+
+    recursive? method disjointunionmap<K: keytype, V>(f: recursive? fn(T) -> Map<K, V>): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_mapreducefun[recursive?]<T, Map<K, V>>(this, f, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_disjointunion<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    recursive? method mergemap<K: keytype, V>(f: recursive? fn(T) -> Map<K, V>): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_mapreducefun[recursive?]<T, Map<K, V>>(this, f, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_merge<K, V>(m1, m2), Map<K, V>{});
+        }
+    }
+
+    recursive? method meldmap<K: keytype, V: meldable>(f: recursive? fn(T) -> Map<K, V>): Map<K, V> {
+        if(ListOps::s_list_empty<T>(this)) {
+            return Map<K, V>{};
+        }
+        else {
+            return ListOps::s_list_mapreducefun[recursive?]<T, Map<K, V>>(this, f, fn(m1: Map<K, V>, m2: Map<K, V>): Map<K, V> => MapOps::s_map_meld<K, V>(m1, m2, fn(v1: V, v2: V): V => V::meld(v1, v2)), Map<K, V>{});
+        }
+    }
 
 #endif %% STRIPPED_CORE 
 }

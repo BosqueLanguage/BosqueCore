@@ -680,7 +680,6 @@ class Monomorphizer {
 
     private instantiateCallTypeFunctionExpression(exp: CallTypeFunctionExpression) {
         this.instantiateTypeSignature(exp.ttype, this.currentMapping);
-        this.instantiateTypeSignature(exp.resolvedDeclType as TypeSignature, this.currentMapping);
 
         for(let i = 0; i < exp.terms.length; ++i) {
             this.instantiateTypeSignature(exp.terms[i], this.currentMapping);
@@ -713,6 +712,8 @@ class Monomorphizer {
             }
         }
         else {
+            this.instantiateTypeSignature(exp.resolvedDeclType as TypeSignature, this.currentMapping);
+            
             const fdecl = exp.resolvedFunction as TypeFunctionDecl;
             const lambdas = this.instantiateArgumentList(exp.args.args, fdecl.params.map((p) => p.name || "_"), exp.shuffleinfo);
 
