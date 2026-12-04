@@ -150,9 +150,9 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
-    //
-    //TODO: we need to add debug precondition or asserts to disjointunion places for key disjointness -- see also the List operations that merge
-    //
+    %%
+    %%TODO: we need to add debug precondition or asserts to disjointunion places for key disjointness -- see also the List operations that merge
+    %%
 
     method disjointunion(m2: Map<K, V>): Map<K, V> {
         if(MapOps::s_map_empty<K, V>(this)) {
@@ -246,9 +246,9 @@ __internal entity Map<K: keytype, V> {
         }
     }
 
-    //
-    //TODO: we need to add debug precondition or asserts to merge places for equality (Spec::ValueEqual<V> on any matching keys) -- see also the List operations that merge
-    //
+    %%
+    %%TODO: we need to add debug precondition or asserts to merge places for equality (Spec::ValueEqual<V> on any matching keys) -- see also the List operations that merge
+    %%
 
     method merge(m2: Map<K, V>): Map<K, V> {
         if(MapOps::s_map_empty<K, V>(this)) {
