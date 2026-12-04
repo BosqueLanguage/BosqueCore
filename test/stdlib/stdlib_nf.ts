@@ -69,7 +69,6 @@ function emitCommandLineMakefile(): string {
         '\n' +
         'HEADERS=$(wildcard $(SRC_DIR)*.h) $(wildcard $(CORE_SRC_DIR)*.h) $(wildcard $(RUNTIME_SRC_DIR)*.h) $(wildcard $(ALLOC_SRC_DIR)*.h) $(wildcard $(UTILS_SRC_DIR)*.h)\n' +
         'OBJ=$(wildcard $(OUT_OBJ)*.o)\n' +
-        'MAKEFLAGS += -j8\n' +
         '\n' +
         'all: $(MAKE_PATH)/app\n\n' +
         '$(MAKE_PATH)/app: $(HEADERS) $(OBJ) $(MAKE_PATH)/app.h $(MAKE_PATH)/app.cpp\n' +

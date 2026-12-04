@@ -78,6 +78,7 @@ function emitCommandLineMakefile(optlevel: "testing" | "release"): string {
         'RUNTIME_SRC_DIR=$(SRC_DIR)runtime/\n' +
         'ALLOC_SRC_DIR=$(RUNTIME_SRC_DIR)allocator/\n' +
         'UTILS_SRC_DIR=$(RUNTIME_SRC_DIR)utils/\n' +
+        'OBJ_DIR=$(MAKE_PATH)/obj/\n' +
         '\n' +
         'JSON_INCLUDES=-I $(MAKE_PATH)/json/\n' +
         '\n' +
@@ -92,12 +93,21 @@ function emitCommandLineMakefile(optlevel: "testing" | "release"): string {
         'CPPFLAGS=${CPPFLAGS_OPT.${BUILD}} ${CPP_STDFLAGS}\n\n' +
         'HEADERS=$(wildcard $(SRC_DIR)*.h) $(wildcard $(CORE_SRC_DIR)*.h) $(wildcard $(RUNTIME_SRC_DIR)*.h) $(wildcard $(ALLOC_SRC_DIR)*.h) $(wildcard $(UTILS_SRC_DIR)*.h)\n' +
         'CPP=$(wildcard $(SRC_DIR)*.cpp) $(wildcard $(CORE_SRC_DIR)*.cpp) $(wildcard $(RUNTIME_SRC_DIR)*.cpp) $(wildcard $(ALLOC_SRC_DIR)*.cpp) $(wildcard $(UTILS_SRC_DIR)*.cpp)\n' +
+        'OBJS=$(patsubst $(MAKE_PATH)/%.cpp,$(OBJ_DIR)%.o,$(MAKE_PATH)/app.cpp $(CPP))\n' +
         '\n' +
-        'all: $(MAKE_PATH)/app\n\n' +
-        '$(MAKE_PATH)/app: $(HEADERS) $(CPP) $(MAKE_PATH)/app.h $(MAKE_PATH)/app.cpp\n' +
-        '\tg++ $(CPPFLAGS) $(JSON_INCLUDES) $(DFLAGS) -o $(MAKE_PATH)/app $(CPP) $(MAKE_PATH)/app.cpp $(LINKAGE)\n' +
+        'MAKEFLAGS += -j8\n' +
+        '\n' +
+        'all: $(MAKE_PATH)/app\n' +
+        '\n' +
+        '$(MAKE_PATH)/app: $(OBJS)\n' +
+        '\tg++ $(CPPFLAGS) -o $(MAKE_PATH)/app $(OBJS) $(LINKAGE)\n' +
+        '\n' +
+        '$(OBJ_DIR)%.o: $(MAKE_PATH)/%.cpp $(HEADERS) $(MAKE_PATH)/app.h\n' +
+        '\t@mkdir -p $(dir $@)\n' +
+        '\tg++ $(CPPFLAGS) $(JSON_INCLUDES) $(DFLAGS) -c $< -o $@\n' +
+        '\n' +
         'clean:\n' +
-	    '\trm $(MAKE_PATH)/app';
+	    '\trm $(MAKE_PATH)/app $(OBJ_DIR)\n';
 }
 
 function emitAssemblyIR(ircode: IRAssembly, outname: string) {
