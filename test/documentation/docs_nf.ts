@@ -65,14 +65,17 @@ function emitCommandLineMakefile(): string {
         '\n' +
         'JSON_INCLUDES=-I $(MAKE_PATH)/json/\n' +
         '\n' +
-        'CPPFLAGS=-O0 -g -ggdb -fsanitize=address --param asan-stack=0 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable -Wuninitialized -Werror -std=gnu++23 -fno-omit-frame-pointer -fno-exceptions -fno-rtti -fno-strict-aliasing -fno-stack-protector\n' + 
+        'OUT_OBJ=$(BUILD_DIR)output/obj/\n' +
+        '\n' +
+        'CPPFLAGS=-Og -g -ggdb -DRB_INVARIANT_VALIDATE -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable -Wuninitialized -Werror -std=gnu++23 -fno-omit-frame-pointer -fno-exceptions -fno-rtti -fno-strict-aliasing\n' +
         'LINKAGE=-lboost_regex -licuuc -licui18n -licudata -luring -lssl -lcrypto\n' +
+        '\n' +
         'HEADERS=$(wildcard $(SRC_DIR)*.h) $(wildcard $(CORE_SRC_DIR)*.h) $(wildcard $(RUNTIME_SRC_DIR)*.h) $(wildcard $(ALLOC_SRC_DIR)*.h) $(wildcard $(UTILS_SRC_DIR)*.h)\n' +
-        'CPP=$(wildcard $(SRC_DIR)*.cpp) $(wildcard $(CORE_SRC_DIR)*.cpp) $(wildcard $(RUNTIME_SRC_DIR)*.cpp) $(wildcard $(ALLOC_SRC_DIR)*.cpp) $(wildcard $(UTILS_SRC_DIR)*.cpp)\n' +
+        'OBJ=$(wildcard $(OUT_OBJ)*.o)\n' +
         '\n' +
         'all: $(MAKE_PATH)/app\n\n' +
-        '$(MAKE_PATH)/app: $(HEADERS) $(CPP) $(MAKE_PATH)/app.h $(MAKE_PATH)/app.cpp\n' +
-        '\tg++ $(CPPFLAGS) $(JSON_INCLUDES) -o $(MAKE_PATH)/app $(CPP) $(MAKE_PATH)/app.cpp $(LINKAGE)\n'
+        '$(MAKE_PATH)/app: $(HEADERS) $(OBJ) $(MAKE_PATH)/app.h $(MAKE_PATH)/app.cpp\n' +
+        '\tg++ $(CPPFLAGS) -fpie $(JSON_INCLUDES) -o $(MAKE_PATH)/app $(OBJ) $(MAKE_PATH)/app.cpp $(LINKAGE)\n'
         ;
 }
 
