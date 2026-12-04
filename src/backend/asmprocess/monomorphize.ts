@@ -703,7 +703,13 @@ class Monomorphizer {
 
         if(exp.isSpecialCall) {
             if(exp.name === "meld") {
-                assert(false, "Not Implemented -- instantiateCallTypeFunctionExpression for meld");
+                const enclosingType = this.currentMapping !== undefined ? (exp.ttype as TypeSignature).remapTemplateBindings(this.currentMapping) : (exp.ttype as TypeSignature);
+                const fdecl = ((enclosingType as NominalTypeSignature).decl as AbstractNominalTypeDecl).functions.find((f) => f.name === "meld") as TypeFunctionDecl;
+
+                const ikey = computeInvokeKeyForTypeFunction(enclosingType, fdecl, [], []);
+
+                this.callinstmap.set(exp.monoinvid as number, [ikey, ikey]);
+                this.instantiateTypeFunction(enclosingType, fdecl, [], []);
             }
         }
         else {
