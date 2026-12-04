@@ -161,6 +161,180 @@ namespace ᐸRuntimeᐳ
         {
             return XMapKV{this->utree.remove(k)};
         }
+
+        template <typename XRList>
+        XRList keylist() const
+        {
+            typename XRList::list_builder b;
+
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                b.append((*it).key);
+            }
+
+            return b.finalize();
+        }
+
+        template <typename XRSet>
+        XRSet keyset() const
+        {
+            XRSet result{};
+
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                result = result.insert((*it).key);
+            }
+
+            return result;
+        }
+
+        template <typename XRList>
+        XRList values() const
+        {
+            typename XRList::list_builder b;
+
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                b.append((*it).value);
+            }
+
+            return b.finalize();
+        }
+
+        template <typename XRList>
+        XRList entries() const
+        {
+            typename XRList::list_builder b;
+
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                b.append(*it);
+            }
+
+            return b.finalize();
+        }
+
+        static XMapKV mapunion_iter(const XMapKV& into, const XMapKV& from)
+        {
+            XMapKV result = into;
+            for(auto it = from.begin(); it != from.end(); ++it) {
+                //TODO: should add debug precondition or asserts to merge places
+                bsq_requires(!into.has((*it).key), "Map union iteration", 0, nullptr, "Duplicate key in map union");
+
+                result = result.insert(*it);
+            }
+            return result;
+        }
+
+        static XMapKV mapunion(const XMapKV& s1, const XMapKV& s2)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                if(s1.size() < s2.size()) {
+                    return mapunion_iter(s2, s1);
+                }
+                else {
+                    return mapunion_iter(s1, s2);
+                }
+            }
+        }
+
+        static XMapKV mapupdate(const XMapKV& s1, const XMapKV& s2)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                XMapKV result = s1;
+                for(auto it = s2.begin(); it != s2.end(); ++it) {
+                    result = result.insert(*it);
+                }
+                return result;
+            }
+        }
+
+        static XMapKV mapmerge(const XMapKV& s1, const XMapKV& s2)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                XMapKV result = s1;
+                for(auto it = s2.begin(); it != s2.end(); ++it) {
+                    result = result.insert(*it);
+                }
+                return result;
+            }
+        }
+
+        template <bool SafeSimpleFn, typename MFn>
+        static XMapKV mapmeld(const XMapKV& s1, const XMapKV& s2, MFn fn)
+        {
+            if(s1.empty()) {
+                return s2;
+            }
+            else if(s2.empty()) {
+                return s1;
+            }
+            else {
+                XMapKV result = s1;
+                for(auto it = s2.begin(); it != s2.end(); ++it) {
+                    V val;
+                    if(!result.tryget((*it).key, val)) {
+                        result = result.insert(*it);
+                    }
+                    else {
+                        auto vval = fn(val, (*it).value);
+                        result = result.insert(XMapEntry<K, V>{(*it).key, vval});
+                    }
+                }
+                return result;
+            }
+        }
+
+        template <typename TSet>
+        static XMapKV mapkeyintersection(const XMapKV& m, const TSet& ks)
+        {
+            if(m.empty() || ks.empty()) {
+                return XMapKV{};
+            }
+            else {
+                XMapKV result;
+                for(auto it = m.begin(); it != m.end(); ++it) {
+                    if(ks.has((*it).key)) {
+                        result = result.insert(*it);
+                    }
+                }
+                return result;
+            }
+        }
+
+        template <typename TSet>
+        static XMapKV mapkeydifference(const XMapKV& m, const TSet& ks)
+        {
+            if(m.empty()) {
+                return XMapKV{};
+            }
+            else if(ks.empty()) {
+                return m;
+            }
+            else {
+                XMapKV result;
+                for(auto it = m.begin(); it != m.end(); ++it) {
+                    if(!ks.has((*it).key)) {
+                        result = result.insert(*it);
+                    }
+                }
+                return result;
+            }
+        }
     };
 
     template<typename K, typename V, uint32_t TYPE_ID_MAP_KV>

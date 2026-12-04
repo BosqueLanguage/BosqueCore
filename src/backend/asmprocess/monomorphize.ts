@@ -680,7 +680,6 @@ class Monomorphizer {
 
     private instantiateCallTypeFunctionExpression(exp: CallTypeFunctionExpression) {
         this.instantiateTypeSignature(exp.ttype, this.currentMapping);
-        this.instantiateTypeSignature(exp.resolvedDeclType as TypeSignature, this.currentMapping);
 
         for(let i = 0; i < exp.terms.length; ++i) {
             this.instantiateTypeSignature(exp.terms[i], this.currentMapping);
@@ -701,7 +700,23 @@ class Monomorphizer {
             this.instantiateCollectionConstructor(rparamtype.decl as AbstractCollectionTypeDecl, rparamtype, rargs);
         }
 
-        if(!exp.isSpecialCall) {
+        if(exp.isSpecialCall) {
+            if(exp.name === "meld") {
+                const enclosingType = this.currentMapping !== undefined ? (exp.ttype as TypeSignature).remapTemplateBindings(this.currentMapping) : (exp.ttype as TypeSignature);
+                const fdecl = ((enclosingType as NominalTypeSignature).decl as AbstractNominalTypeDecl).functions.find((f) => f.name === "meld") as TypeFunctionDecl;
+
+                this.instantiateExpression((exp.args.args[0] as StdArgumentValue).exp);
+                this.instantiateExpression((exp.args.args[1] as StdArgumentValue).exp);
+
+                const ikey = computeInvokeKeyForTypeFunction(enclosingType, fdecl, [], []);
+
+                this.callinstmap.set(exp.monoinvid as number, [ikey, ikey]);
+                this.instantiateTypeFunction(enclosingType, fdecl, [], []);
+            }
+        }
+        else {
+            this.instantiateTypeSignature(exp.resolvedDeclType as TypeSignature, this.currentMapping);
+            
             const fdecl = exp.resolvedFunction as TypeFunctionDecl;
             const lambdas = this.instantiateArgumentList(exp.args.args, fdecl.params.map((p) => p.name || "_"), exp.shuffleinfo);
 

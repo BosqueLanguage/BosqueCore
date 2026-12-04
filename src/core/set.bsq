@@ -60,7 +60,15 @@ __internal entity Set<T: keytype> {
     }
 
     method union(other: Set<T>): Set<T> {
-        return SetOps::s_set_union<T>(this, other);
+        if(SetOps::s_set_empty<T>(this)) {
+            return other;
+        }
+        elif(SetOps::s_set_empty<T>(other)) {
+            return this;
+        }
+        else {
+            return SetOps::s_set_union<T>(this, other);
+        }
     }
 
     ref method union(other: Set<T>) {
@@ -98,7 +106,12 @@ __internal entity Set<T: keytype> {
     }
 
     method intersection(other: Set<T>): Set<T> {
-        return SetOps::s_set_intersection<T>(this, other);
+        if(SetOps::s_set_empty<T>(this) | SetOps::s_set_empty<T>(other)) {
+            return Set<T>{};
+        }
+        else {
+            return SetOps::s_set_intersection<T>(this, other);
+        }
     }
 
     ref method intersection(other: Set<T>) {
@@ -106,7 +119,9 @@ __internal entity Set<T: keytype> {
             SetOps::s_set_reset_ref<T>(ref this);
         }
         else {
-            SetOps::s_set_intersection_ref<T>(ref this, other);
+            if(!SetOps::s_set_empty<T>(this)) {
+                SetOps::s_set_intersection_ref<T>(ref this, other);
+            }
         }
     }
 
@@ -139,11 +154,19 @@ __internal entity Set<T: keytype> {
     }
 
     method difference(other: Set<T>): Set<T> {
-        return SetOps::s_set_difference<T>(this, other);
+        if(SetOps::s_set_empty<T>(this)) {
+            return Set<T>{};
+        }
+        elif(SetOps::s_set_empty<T>(other)) {
+            return this;
+        }
+        else {
+            return SetOps::s_set_difference<T>(this, other);
+        }
     }
 
     ref method difference(other: Set<T>) {
-        if(!SetOps::s_set_empty<T>(other)) {
+        if(!SetOps::s_set_empty<T>(other) & !SetOps::s_set_empty<T>(this)) {
             SetOps::s_set_difference_ref<T>(ref this, other);
         }
     }

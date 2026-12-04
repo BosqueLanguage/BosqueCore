@@ -1813,6 +1813,59 @@ class CPPEmitter {
         else if(body.builtin === "map_remove_ref") {
             bstr = "m = m.remove(k)";
         }
+        else if(body.builtin === "map_resetref") {
+            bstr = `m = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
+        }
+        else if(body.builtin === "map_keylist") {
+            bstr = `m.keylist<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_keyset") {
+            bstr = `m.keyset<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_values") {
+            bstr = `m.values<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_entries") {
+            bstr = `m.entries<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
+        }
+        else if(body.builtin === "map_union") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapunion(m1, m2)`;
+        }
+        else if(body.builtin === "map_update") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapupdate(m1, m2)`;
+        }
+        else if(body.builtin === "map_merge") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapmerge(m1, m2)`;
+        }
+        else if(body.builtin === "map_meld") {
+            const [opfn, opisSimple, opparams, opargs] = this.getParamInforForLambda(invk, "op");
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapmeld<${opisSimple}>(m1, m2, [&ᐸclosureᐳ = op](${opparams}){ return ${opfn}(ᐸclosureᐳ, ${opargs}); })`;
+        }
+        else if(body.builtin === "map_keyintersection") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapkeyintersection<${this.typeInfoManager.emitTypeAsStd(invk.params[1].type.tkeystr)}>(m, ks)`;
+        }
+        else if(body.builtin === "map_keydifference") {
+            bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapkeydifference<>(m, ks)`;
+        }
+        else if(body.builtin === "map_unionref") {
+            bstr = `m1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapunion(m1, m2)`;
+        }
+        else if(body.builtin === "map_updateref") {
+            bstr = `m1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapupdate(m1, m2)`;
+        }
+        else if(body.builtin === "map_mergeref") {
+            bstr = `m1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapmerge(m1, m2)`;
+        }
+        else if(body.builtin === "map_meldref") {
+            const [opfn, opisSimple, opparams, opargs] = this.getParamInforForLambda(invk, "op");
+            bstr = `m1 = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapmeld<${opisSimple}>(m1, m2, [&ᐸclosureᐳ = op](${opparams}){ return ${opfn}(ᐸclosureᐳ, ${opargs}); })`;
+        }
+        else if(body.builtin === "map_keyintersectionref") {
+            bstr = `m = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapkeyintersection<${this.typeInfoManager.emitTypeAsStd(invk.params[1].type.tkeystr)}>(m, ks)`;
+        }
+        else if(body.builtin === "map_keydifferenceref") {
+            bstr = `m = ${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::mapkeydifference<${this.typeInfoManager.emitTypeAsStd(invk.params[1].type.tkeystr)}>(m, ks)`;
+        }
         else {
             assert(false, "CPPEmitter: need to implement builtin body emission " + body.builtin);
         }

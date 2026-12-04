@@ -389,6 +389,8 @@ namespace ᐸRuntimeᐳ
         constexpr static int64_t MAX_INLINE_CAPACITY = ListTInlineContent<T>::MAX_INLINE_CAPACITY;
         constexpr static int64_t MAX_LEAF_CAPACITY = ListTTreeContent<T, TYPE_ID_LIST_T>::MAX_LEAF_CAPACITY;
 
+        using list_builder = ListStreamingBuilder<T, TYPE_ID_LIST_T>;
+
         using LIST_T_INLINE = ListTInlineContent<T>;
         using LIST_T_TREE = ListTTreeContent<T, TYPE_ID_LIST_T>;
         using LIST_T_UNION = ListTUnion<T, TYPE_ID_LIST_T>;

@@ -1148,7 +1148,17 @@ class ASMToIRConverter {
         }
     }
 
-    private flattenCallTypeFunctionSpecialExpression(exp: CallTypeFunctionExpression): IRExpression {
+    private flattenCallTypeFunctionSpecialExpressionMeld(exp: CallTypeFunctionExpression): IRExpression {
+        const [iname, _] = (this.currentMonoInvIdMap as Map<number, [string, string]>).get(exp.monoinvid as number) as [string, string];
+
+        const argtype = this.tproc(exp.ttype);
+        const v1 = this.makeExpressionSimple(this.flattenExpression((exp.args.args[0] as StdArgumentValue).exp), argtype);
+        const v2 = this.makeExpressionSimple(this.flattenExpression((exp.args.args[1] as StdArgumentValue).exp), argtype);
+
+        return new IRInvokeSimpleExpression(iname, [v1, v2]);
+    }
+
+    private flattenCallTypeFunctionSpecialExpressionTFrom(exp: CallTypeFunctionExpression): IRExpression {
         //currently only allowed special call is "T::from" for constructing a typedecl -- just need to emit that (see flattenSpecialTypeDeclConstructor)
 
         const ctype = this.tproc(exp.getType()) as NominalTypeSignature;
@@ -1200,7 +1210,12 @@ class ASMToIRConverter {
 
     private flattenCallTypeFunctionExpression(exp: CallTypeFunctionExpression): IRExpression {
         if(exp.isSpecialCall) {
-            return this.flattenCallTypeFunctionSpecialExpression(exp);
+            if(exp.name === "meld") {
+                return this.flattenCallTypeFunctionSpecialExpressionMeld(exp);
+            }
+            else {
+                return this.flattenCallTypeFunctionSpecialExpressionTFrom(exp);
+            }
         }
 
         const fdecl = exp.resolvedFunction as TypeFunctionDecl;
