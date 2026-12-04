@@ -1369,7 +1369,6 @@ class PostfixAssignFields extends PostfixOperation {
 
     updatetype: TypeSignature | undefined = undefined;
     updateinfo: {fieldname: string, fieldtype: TypeSignature, etype: TypeSignature}[] = [];
-    isdirect: boolean = false;
 }
 
 class PostfixSliceOperator extends PostfixOperation {

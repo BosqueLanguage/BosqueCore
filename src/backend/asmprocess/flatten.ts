@@ -1420,7 +1420,74 @@ class ASMToIRConverter {
     }
 
     private flattenPostfixAssignFields(exp: PostfixAssignFields, rootexp: IRSimpleExpression, roottype: TypeSignature): IRExpression {
-        assert(false, "ASMToIRConverter::flattenPostfixAssignFields - Not Implemented");
+       const utype = this.tproc(exp.updatetype as TypeSignature) as NominalTypeSignature;
+
+        let svars: {fname: string, fexp: IRSimpleExpression}[] = [];
+            
+        this.pushStatementBlock();
+        for(let i = 0; i < exp.updates.length; ++i) {
+            const update = exp.updateinfo[i];
+
+            //TODO: later the type checker will flag the binders that are actually used here -- for now dead var elim should get this anyway
+
+            const ftype = this.processTypeSignature(update.fieldtype as TypeSignature);
+            const declintype = this.processTypeSignature(roottype as TypeSignature);
+            const bname = `$${update.fieldname}`;
+            const lfexp = new IRAccessFieldDirectExpression(this.processTypeSignature(utype), rootexp, declintype, update.fieldname, ftype);
+            this.pushStatement(new IRVariableInitializationStatement(bname, ftype, lfexp, true));
+
+            const fexp = exp.updates.find((ue) => ue[0] === update.fieldname) as [string, Expression];
+            const fval = this.flattenExpression(fexp[1]) as IRImmediateExpression;
+
+            svars.push({fname: update.fieldname, fexp: fval});
+        }
+
+        const udecl = utype.decl as AbstractEntityTypeDecl;
+        const tbinds = this.generateLocalTemplateMapping(udecl.terms.map((t) => t.name), utype.alltermargs);
+
+        let cargs = udecl.saturatedBFieldInfo.map((bfi) => {
+            const svar = svars.find((sv) => sv.fname === bfi.name);
+            if(svar !== undefined) {
+                return svar.fexp;
+            }
+            else {
+                const indecl = tbinds !== undefined ? bfi.containingtype.remapTemplateBindings(tbinds) : bfi.containingtype;
+                const ftype = tbinds !== undefined ? bfi.type.remapTemplateBindings(tbinds) : bfi.type;
+
+                return new IRAccessFieldDirectExpression(this.processTypeSignature(utype), rootexp, this.processTypeSignature(indecl), bfi.name, this.processTypeSignature(ftype));
+            }
+        });
+
+        if(udecl.allInvariants.length !== 0) {
+            const oargs = cargs;
+            cargs = [];
+            for(let i = 0; i < udecl.saturatedBFieldInfo.length; ++i) {
+                const bfi = udecl.saturatedBFieldInfo[i];
+                const oarg = oargs[i];
+
+                cargs.push(this.makeExpressionImmediate(oarg, tbinds !== undefined ? bfi.type.remapTemplateBindings(tbinds) : bfi.type));
+            }
+
+             const invchecks = udecl.allInvariants.map<IREntityInvariantCheckStatement>((invdecl) => {
+                const intype = tbinds !== undefined ? invdecl.containingtype.remapTemplateBindings(tbinds) : invdecl.containingtype;
+                const targs = cargs.slice(0, invdecl.containingtype.decl.saturatedBFieldInfo.length) as IRImmediateExpression[]
+                return new IREntityInvariantCheckStatement(invdecl.file, this.convertSourceInfo(invdecl.sinfo), invdecl.tag, this.registerError(invdecl.file, this.convertSourceInfo(invdecl.sinfo), "userspec"), this.processTypeSignature(intype).tkeystr, invdecl.ii, targs);
+            });
+                
+            this.pushStatements(invchecks);
+        }
+
+        if(isparam) {
+            this.pushStatement(new IRUpdateParamDirectStatement(stmt.vexp.srcname, this.processTypeSignature(utype), cargs));
+        }
+        else {
+            this.pushStatement(new IRUpdateLocalDirectStatement(stmt.vexp.srcname, this.processTypeSignature(utype), cargs));
+        }
+
+        const stmts = this.popStatementBlock();
+        this.pushStatement(new IRBlockStatement(stmts, [], []));
+
+        return xxxx;
     }
 
     private flattenPostfixSliceOperator(exp: PostfixSliceOperator, rootexp: IRSimpleExpression, roottype: TypeSignature): IRExpression {

@@ -2906,38 +2906,40 @@ class TypeChecker {
     }
 
     private checkPostfixAssignFields(env: TypeEnvironment, exp: PostfixAssignFields, rcvrtype: TypeSignature): TypeSignature {
-        /*
         const [okupdate, isdirect] = TypeChecker.isTypeUpdatable(rcvrtype);
-        if(!okupdate) {
-            this.reportError(rcvrtype.sinfo, `Expression is not an updatable type (entity/concept or datatype)`);
+        if(!okupdate || !isdirect) {
+            this.reportError(exp.sinfo, `Expression is not a directly updatable type (entity or datatype)`);
             return rcvrtype;
         }
 
         const updates = exp.updates.map((upd) => {
             const bname = "$" + upd[0];
-            const ftype = this.getFieldType(rcvrtype, upd[0]);
-
-            if(ftype === undefined) {
+            const finfo = this.relations.resolveTypeField(rcvrtype, upd[0], this.constraints);
+            if(finfo === undefined) {
                 this.reportError(exp.sinfo, `Field ${upd[0]} is not a member of type ${rcvrtype.emit()}`);
-                return {fieldname: upd[0], fieldtype: new ErrorTypeSignature(exp.sinfo, undefined), etype: new ErrorTypeSignature(exp.sinfo, undefined)};
+                return {fieldname: upd[0], declin: new ErrorTypeSignature(exp.sinfo, undefined), fieldtype: new ErrorTypeSignature(exp.sinfo, undefined), etype: new ErrorTypeSignature(exp.sinfo, undefined)};
             }
 
-            const cenv = env.pushNewLocalBinderScope(bname, ftype);
+            const declin = finfo.typeinfo.tsig;
+            const ftype = finfo.member.declaredType.remapTemplateBindings(finfo.typeinfo.mapping);
+
+            //TODO: this is too conservative as we might not use the name in the expression! Need to check if upd[1] uses the special name (and not nested), and only then check shaddowing -- also flag so we aren't always generating binders at runtime
+            this.checkError(exp.sinfo, env.resolveLocalVarInfoFromSrcName(bname) !== undefined, `Variable ${bname} would be shadowed in this update (todo make less conservative)`);
+
+            const cenv = env.pushNewLocalBinderScope([new VarInfo(bname, ftype, "let", true)]);
             const etype = this.checkExpression(cenv, upd[1], new SimpleTypeInferContext(ftype));
+
             if(!(etype instanceof ErrorTypeSignature) && !this.relations.isSubtypeOf(etype, ftype, this.constraints)) {
                 this.reportError(exp.sinfo, `Expression of type ${etype.emit()} cannot be assigned to field ${upd[0]} of type ${ftype.emit()}`);
             }
 
-            return {fieldname: upd[0], fieldtype: ftype, etype: etype};
+            return {fieldname: upd[0], declin: declin, fieldtype: ftype, etype: etype};
         });
 
         exp.updatetype = rcvrtype;
         exp.updateinfo = updates.sort((a, b) => a.fieldname.localeCompare(b.fieldname));
-        exp.isdirect = isdirect;
-
+        
         return rcvrtype;
-        */
-        assert(false, "Not Implemented -- checkPostfixAssignFields");
     }
 
     private postfixInvokeStaticResolve(env: TypeEnvironment, mdeclaration: MemberLookupInfo<MethodDecl>, name: string, isTemplate: boolean, hasLambda: boolean, pkinds: ("ref" | "out" | "out?" | "inout")[], resolvefrom: TypeSignature): MemberLookupInfo<MethodDecl> | undefined {
@@ -4798,7 +4800,7 @@ class TypeChecker {
 
         const [okupdate, isdirect] = TypeChecker.isTypeUpdatable(vtype);
         if(!okupdate || !isdirect) {
-            this.reportError(stmt.sinfo, `Variable ${vname} is not an updatable type (entity/concept or datatype)`);
+            this.reportError(stmt.sinfo, `Variable ${vname} is not a directly updatable type (entity or datatype)`);
             return env;
         }
 
