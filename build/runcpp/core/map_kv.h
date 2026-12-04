@@ -268,14 +268,6 @@ namespace ᐸRuntimeᐳ
             else {
                 XMapKV result = s1;
                 for(auto it = s2.begin(); it != s2.end(); ++it) {
-                    //TODO: we only check on equality types (should add debug precondition or asserts to merge places)
-                    if constexpr (requires(const V& a, const V& b) { static_cast<bool>(a == b); }) {
-                        V val;
-                        if(result.tryget((*it).key, val)) {
-                            bsq_requires((bool)(val == (*it).value), "Map merge iteration", 0, nullptr, "Conflicting values for key in map merge");
-                        }
-                    }
-
                     result = result.insert(*it);
                 }
                 return result;
