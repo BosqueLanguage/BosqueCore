@@ -107,7 +107,7 @@ function emitCommandLineMakefile(optlevel: "testing" | "release"): string {
         '\tg++ $(CPPFLAGS) $(JSON_INCLUDES) $(DFLAGS) -c $< -o $@\n' +
         '\n' +
         'clean:\n' +
-	    '\trm $(MAKE_PATH)/app $(OBJ_DIR)\n';
+	    '\trm -rf $(MAKE_PATH)/app $(OBJ_DIR)\n';
 }
 
 function emitAssemblyIR(ircode: IRAssembly, outname: string) {
