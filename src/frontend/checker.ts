@@ -2625,6 +2625,7 @@ class TypeChecker {
                 this.checkError(exp.sinfo, !(v2type instanceof ErrorTypeSignature) && !this.relations.areSameTypes(v2type, exp.ttype, this.constraints), `Invalid arg type for meld from ${v2type.emit()} -- expected ${exp.ttype.emit()}`);
 
                 exp.isSpecialCall = true;
+                exp.monoinvid = this.invidCtr++;
 
                 exp.shuffleinfo = [[0, v1type], [1, v2type]];
                 exp.resttype = undefined;
