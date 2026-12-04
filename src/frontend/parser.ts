@@ -216,7 +216,7 @@ class Lexer {
 
     pushToken(token: Token) {
         const cmode = this.scanmode[this.scanmode.length - 1];
-        if(cmode === LexerStateScanMode.Enabled || cmode === LexerStateScanMode.EnabledIf || cmode === LexerStateScanMode.EnabledElse) {
+        if(token.kind === TokenStrings.EndOfStream || cmode === LexerStateScanMode.Enabled || cmode === LexerStateScanMode.EnabledIf || cmode === LexerStateScanMode.EnabledElse) {
             this.tokens.push(token);
         }
     }
@@ -1064,6 +1064,10 @@ class Lexer {
                     this.recordLexToken(this.jsStrPos + 1, TokenStrings.Error);
                 }
             }
+        }
+
+        if(this.scanmode.length > 1) {
+            this.errors.push(new ParserError(this.srcfile, new SourceInfo(this.cline, this.jsStrPos - this.linestart, this.jsStrPos, 0), "Unterminated conditional compilation block"));
         }
 
         if(this.jsStrPos === this.jsStrEnd) {
