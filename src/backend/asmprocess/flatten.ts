@@ -5,7 +5,7 @@ import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, Acces
 import { AbstractCollectionTypeDecl, AbstractConceptTypeDecl, AbstractEntityTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, AgentDecl, APIDecl, APIDeniedTypeDecl, APIErrorTypeDecl, APIDroppedTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, ConstructableTypeDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FailTypeDecl, InvariantDecl, InvokeParameterDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, SomeTypeDecl, StackTypeDecl, TaskActionDecl, TaskConfiguration, TaskDecl, TestAssociation, TypedeclTypeDecl, TypeFunctionDecl, ValidateDecl } from "../../frontend/assembly.js";
 
 import { IRDashResultTypeSignature, IREListTypeSignature, IRFormatCStringTypeSignature, IRFormatPathFragmentTypeSignature, IRFormatPathGlobTypeSignature, IRFormatPathTypeSignature, IRFormatStringTypeSignature, IRFormatTypeSignature, IRLambdaParameterPackTypeSignature, IRNominalTypeSignature, IRTypeSignature, IRVoidTypeSignature } from "../irdefs/irtype.js";
-import { IRDateRepresentation, IRDeltaDateRepresentation, IRDeltaTimeRepresentation, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteBufferExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralCStringExpression, IRLiteralDecimalExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLatLongCoordinateExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralNoneExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralRationalExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRStatement, IRTimeRepresentation, IRLiteralFormatStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRFormatStringComponent, IRLiteralFormatCStringExpression, IRLiteralTypedExpression, IRLiteralExpression, IRTypeDeclInvariantCheckStatement, IRLiteralTypedStringExpression, IRLiteralTypedCStringExpression, IRTaskAccessIDExpression, IRTaskAccessParentIDExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessEnumExpression, IRSimpleExpression, IRPreconditionCheckStatement, IRExpression, IRTempAssignExpressionStatement, IRAccessTempVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessParameterVariableExpression, IRPrefixNotOpExpression, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRErrorAdditionBoundsCheckStatement, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRErrorDivisionByZeroCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRNopStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRReturnVoidSimpleStatement, IRAbortStatement, IRImmediateExpression, IRReturnValueSimpleStatement, IRChkLogicImpliesShortCircuitStatement, IRInvokeDirectExpression, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRVariableInitializationDirectInvokeStatement, IRInvokeSimpleExpression, IRInvokeImplicitsExpression, IRTempAssignStdInvokeStatement, IRTempAssignRefInvokeStatement, IRReturnDirectInvokeStatement, IRReturnDirectInvokeImplicitsStatement, IRAssertStatement, IRDebugStatement, IRBody, IRBuiltinBody, IRHoleBody, IRStandardBody, IRBinKeyEqDirectExpression, IRBinKeyLessDirectExpression, IRIsNoneOptionExpression, IRIsNotNoneOptionExpression, IRIsOptionEqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRIsSomeNeqValueExpression, IRBinKeyNeqDirectExpression, IRConstructorOkTypeExpression, IRConstructorFailTypeExpression, IRConstructorSomeTypeExpression, IRConstructorMapEntryTypeExpression, IRLiteralDecimalDegreeExpression, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement, IRLiteralOptionOfNoneExpression, IRConvertConceptRepresentationExpression, IRConstructResultFromOkExpression, IRConstructOptionFromSomeExpression, IRConstructResultFromFailExpression, IRBoxEntityToConceptRepresentationExpression, IRSimpleIfStatement, IRBlockStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IREntityInvariantCheckStatement, IRConstructExpression, IRVariableInitializationDirectConstructorStatement, IRReturnDirectConstructStatement, IRVariableAssignmentStatement, IRVariableAssignmentDirectInvokeStatement, IRVariableAssignmentDirectConstructorStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRReturnDirectConstructWithBoxStatement, IRVariableInitializationDirectInvokeWithImplicitStatement, IRVariableAssignmentDirectInvokeWithImplicitStatement, IRInvokeSimpleWithImplicitsExpression, IRVoidInvokeStatement, IRVariableInitializationDirectConstructorWithBoxStatement, IRVariableAssignmentDirectConstructorWithBoxStatement, IRInterpolateFormatStringExpression, IRInterpolateFormatCStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldDirectExpression, IRAccessFieldVirtualExpression, IRStaticIsTypeSubtypeOfExpression, IRIsConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRErrorExhaustiveStatement, IRPostconditionCheckStatement, IRTypeDeclNumericRangeCheckStatement, IRTempAssignDirectConstructorStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateParamDirectStatement, IRUpdateLocalDirectStatement, IRAbstractBody, IRInvokeCallAgentOrAPIExpression, IRConstructorAPISuccessTypeExpression, IRConstructorListPassthroughExpression, IRConstructorListMixedExpression, IRInvokeTaskActionExpression, IRImplicitInvokeArgPassKind, IRConstructorGenerateDefaultFieldStatement, IRAtomicStatement, IRInvokeExpression, IRTempAssignStatement, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression, IRTempAssignMultiStepStatement } from "../irdefs/irbody.js";
+import { IRDateRepresentation, IRDeltaDateRepresentation, IRDeltaTimeRepresentation, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteBufferExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralCStringExpression, IRLiteralDecimalExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLatLongCoordinateExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralNoneExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralRationalExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRStatement, IRTimeRepresentation, IRLiteralFormatStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRFormatStringComponent, IRLiteralFormatCStringExpression, IRLiteralTypedExpression, IRLiteralExpression, IRTypeDeclInvariantCheckStatement, IRLiteralTypedStringExpression, IRLiteralTypedCStringExpression, IRTaskAccessIDExpression, IRTaskAccessParentIDExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessEnumExpression, IRSimpleExpression, IRPreconditionCheckStatement, IRExpression, IRTempAssignExpressionStatement, IRAccessTempVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessParameterVariableExpression, IRPrefixNotOpExpression, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRErrorAdditionBoundsCheckStatement, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRErrorDivisionByZeroCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRNopStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRReturnVoidStatement, IRAbortStatement, IRImmediateExpression, IRChkLogicImpliesShortCircuitStatement, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRInvokeSimpleExpression, IRInvokeImplicitsExpression, IRAssertStatement, IRDebugStatement, IRBody, IRBuiltinBody, IRHoleBody, IRStandardBody, IRBinKeyEqDirectExpression, IRBinKeyLessDirectExpression, IRIsNoneOptionExpression, IRIsNotNoneOptionExpression, IRIsOptionEqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRIsSomeNeqValueExpression, IRBinKeyNeqDirectExpression, IRConstructorOkTypeExpression, IRConstructorFailTypeExpression, IRConstructorSomeTypeExpression, IRConstructorMapEntryTypeExpression, IRLiteralDecimalDegreeExpression, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement, IRLiteralOptionOfNoneExpression, IRConvertConceptRepresentationExpression, IRConstructResultFromOkExpression, IRConstructOptionFromSomeExpression, IRConstructResultFromFailExpression, IRBoxEntityToConceptRepresentationExpression, IRSimpleIfStatement, IRBlockStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IREntityInvariantCheckStatement, IRConstructExpression, IRVariableAssignmentStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRInvokeSimpleWithImplicitsExpression, IRVoidInvokeStatement, IRInterpolateFormatStringExpression, IRInterpolateFormatCStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldDirectExpression, IRAccessFieldVirtualExpression, IRStaticIsTypeSubtypeOfExpression, IRIsConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRErrorExhaustiveStatement, IRPostconditionCheckStatement, IRTypeDeclNumericRangeCheckStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateParamDirectStatement, IRUpdateLocalDirectStatement, IRAbstractBody, IRInvokeCallAgentOrAPIExpression, IRConstructorAPISuccessTypeExpression, IRConstructorListPassthroughExpression, IRConstructorListMixedExpression, IRInvokeTaskActionExpression, IRImplicitInvokeArgPassKind, IRConstructorGenerateDefaultFieldStatement, IRAtomicStatement, IRInvokeExpression, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression, IRTempAssignMultiStepStatement, IRReturnValueStatement } from "../irdefs/irbody.js";
 import { IRCRegex, IRURegex, IRSourceInfo, IRCodeFileInfo } from "../irdefs/irsupport.js";
 import { IRAgentDecl, IRAPIDecl, IRAPIDeniedTypeDecl, IRAPIErrorTypeDecl, IRAPIDroppedTypeDecl, IRAPIRejectedTypeDecl, IRAPIResultTypeDecl, IRAPISuccessTypeDecl, IRAssembly, IRConceptTypeDecl, IRConstantDecl, IRDatatypeMemberEntityTypeDecl, IRDatatypeTypeDecl, IRDeclarationDocString, IRDeclarationMetaTag, IREntityTypeDecl, IREnumTypeDecl, IREnvironmentVariableInformation, IREventListTypeDecl, IRExampleDecl, IRFailTypeDecl, IRInvariantDecl, IRInvokeDecl, IRInvokeParameterDecl, IRLambdaParameterPackDecl, IRListTypeDecl, IRMapEntryTypeDecl, IRMapTypeDecl, IRMemberFieldDecl, IROkTypeDecl, IROptionTypeDecl, IRPostConditionDecl, IRPreConditionDecl, IRPrimitiveEntityTypeDecl, IRQueueTypeDecl, IRResourceInformation, IRResultTypeDecl, IRSetTypeDecl, IRSomeTypeDecl, IRStackTypeDecl, IRTaskActionDecl, IRTaskConfiguration, IRTaskDecl, IRTestAssociation, IRTestDecl, IRTypedeclCStringTypeDecl, IRTypedeclStringTypeDecl, IRTypedeclSimpleTypeDecl, IRTypedeclBoundedTypeDecl, IRValidateDecl, IRVInvokeInfo } from "../irdefs/irassembly.js";
 
@@ -375,19 +375,7 @@ class ASMToIRConverter {
             const irtype = this.processTypeSignature(oftype);
             const tmpname = this.generateTempVarName();
 
-            if(exp instanceof IRInvokeSimpleExpression) {
-                this.pushStatement(new IRTempAssignStdInvokeStatement(tmpname, irtype, exp));
-            }
-            else if(exp instanceof IRInvokeImplicitsExpression) {
-                this.pushStatement(new IRTempAssignRefInvokeStatement(tmpname, irtype, exp.ivar, exp.ivartype, exp.passkind, exp));
-            }
-            else if(exp instanceof IRConstructExpression) {
-                this.pushStatement(new IRTempAssignDirectConstructorStatement(tmpname, irtype, exp));
-            }
-            else {
-                this.pushStatement(new IRTempAssignExpressionStatement(tmpname, irtype, exp));
-            }
-
+            this.pushStatement(new IRTempAssignExpressionStatement(tmpname, irtype, exp));
             return new IRAccessTempVariableExpression(tmpname);
         }
     }
@@ -1071,7 +1059,7 @@ class ASMToIRConverter {
             }
 
             const tvname = this.generateTempVarName();
-            this.pushStatement(new IRTempAssignDirectConstructorStatement(tvname, this.processTypeSignature(rrtype), clexp));
+            this.pushStatement(new IRTempAssignExpressionStatement(tvname, this.processTypeSignature(rrtype), clexp));
             aargs.push(new IRAccessTempVariableExpression(tvname));
         }
 
@@ -1099,8 +1087,8 @@ class ASMToIRConverter {
                 return new IRInvokeSimpleExpression(iname, aargs);
             }
             else {
-                const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignStdInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
+                const tmpres = this.generateTempVarName()
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
 
                 //do postconditions as needed
                 const postargs = [new IRAccessTempVariableExpression(tmpres), ...aargs]
@@ -1130,7 +1118,7 @@ class ASMToIRConverter {
                 }
 
                 const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignRefInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), ivar, ivartype, this.convertPassingKind(passarg.kind), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
             
                 //do postconditions as needed
                 let postargs = [new IRAccessTempVariableExpression(tmpres), ...aargs];
@@ -1241,7 +1229,7 @@ class ASMToIRConverter {
             }
             else {
                 const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignStdInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
 
                 //do postconditions as needed
                 const postargs = [new IRAccessTempVariableExpression(tmpres), ...aargs]
@@ -1271,7 +1259,7 @@ class ASMToIRConverter {
                 }
 
                 const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignRefInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), ivar, ivartype, this.convertPassingKind(passarg.kind), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
             
                 //do postconditions as needed
                 let postargs = [new IRAccessTempVariableExpression(tmpres), ...aargs];
@@ -1482,7 +1470,7 @@ class ASMToIRConverter {
         const stmts = this.popStatementBlock();
 
         if(stmts.length === 0) {
-            this.pushStatement(new IRTempAssignDirectConstructorStatement(ttvid, this.processTypeSignature(utype), consexp));
+            this.pushStatement(new IRTempAssignExpressionStatement(ttvid, this.processTypeSignature(utype), consexp));
         }
         else {
             this.pushStatement(new IRTempAssignMultiStepStatement(ttvid, this.processTypeSignature(utype), stmts, consexp));
@@ -1544,7 +1532,7 @@ class ASMToIRConverter {
             }
             else {
                 const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignStdInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleExpression(iname, aargs)));
 
                 //do postconditions as needed
                 const postargs = [new IRAccessTempVariableExpression(tmpres), ...cargs]
@@ -1574,7 +1562,7 @@ class ASMToIRConverter {
                 }
 
                 const tmpres = this.generateTempVarName();
-                this.pushStatement(new IRTempAssignRefInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), ivar, ivartype, this.convertPassingKind(passarg.kind), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
+                this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, ii, ivar, ivartype, this.convertPassingKind(passarg.kind))));
             
                 //do postconditions as needed
                 let postargs = [new IRAccessTempVariableExpression(tmpres), ...cargs];
@@ -3120,7 +3108,7 @@ class ASMToIRConverter {
             this.pushStatement(new IRTempAssignExpressionStatement(tmppass, this.processTypeSignature(rtype), aargs[0]));
             
             const tmpres = this.generateTempVarName();
-            this.pushStatement(new IRTempAssignRefInvokeStatement(tmpres, this.processTypeSignature(exp.getType()), exp.rcvr.srcname, this.processTypeSignature(rtype), IRImplicitInvokeArgPassKind.Ref, new IRInvokeSimpleWithImplicitsExpression(iname, aargs, 0, exp.rcvr.srcname, this.processTypeSignature(rtype), IRImplicitInvokeArgPassKind.Ref)));
+            this.pushStatement(new IRTempAssignExpressionStatement(tmpres, this.processTypeSignature(exp.getType()), new IRInvokeSimpleWithImplicitsExpression(iname, aargs, 0, exp.rcvr.srcname, this.processTypeSignature(rtype), IRImplicitInvokeArgPassKind.Ref)));
             
             //do postconditions as needed
             const postargs = [new IRAccessTempVariableExpression(tmpres), new IRAccessTempVariableExpression(tmppass), ...aargs];
@@ -3341,7 +3329,7 @@ class ASMToIRConverter {
     private flattenChkLogicExpressionAsReturnStatement(exp: ChkLogicExpression) {
         if(exp.tag !== ChkLogicExpressionTag.ChkLogicBaseExpression) {
             const irval = this.flattenChkLogicExpression(exp as ChkLogicExpression);
-            this.pushStatement(new IRReturnValueSimpleStatement(irval));
+            this.pushStatement(new IRReturnValueStatement(irval));
         }
         else {
             const cle = exp as ChkLogicBaseExpression;
@@ -3349,23 +3337,11 @@ class ASMToIRConverter {
             const oftype = this.tproc(cle.exp.getType());
             if(oftype.tkeystr !== "Bool") {
                 const irval = this.coerceToBoolForTest(this.makeExpressionSimple(this.flattenExpression(cle.exp), oftype), oftype);
-                this.pushStatement(new IRReturnValueSimpleStatement(irval));
+                this.pushStatement(new IRReturnValueStatement(irval));
             }
             else {
                 const irval = this.flattenExpression(cle.exp);
-
-                if(irval instanceof IRSimpleExpression) {
-                    this.pushStatement(new IRReturnValueSimpleStatement(irval));
-                }
-                else if(irval instanceof IRInvokeDirectExpression) {
-                    this.pushStatement(new IRReturnDirectInvokeStatement(irval));
-                }
-                else if(irval instanceof IRInvokeImplicitsExpression) {
-                    this.pushStatement(new IRReturnDirectInvokeImplicitsStatement(irval));
-                }
-                else {
-                    assert(false, "ASMToIRConverter not implemented: unknown flattenChkLogicExpressionAsReturnStatement variant");
-                }
+                this.pushStatement(new IRReturnValueStatement(irval));
             }
         }
     }
@@ -3489,38 +3465,12 @@ class ASMToIRConverter {
         const irval = this.flattenExpressionRHS(stmt.exp);
         const irvtype = this.processTypeSignature(stmt.actualtype as TypeSignature);
 
-        if(irval instanceof IRSimpleExpression) {
-            const iconv = this.makeCoercionExplicitAsNeeded(irval, stmt.exp.rtype as TypeSignature, stmt.actualtype as TypeSignature, );
-            this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, iconv, stmt.vkind === "let"));
-        }
-        else if(irval instanceof IRInvokeDirectExpression) {
-            if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                this.pushStatement(new IRVariableInitializationDirectInvokeStatement(this.processLocalVariableName(stmt.name), irvtype, irval, stmt.vkind === "let"));    
-            }
-            else {
-                const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.actualtype as TypeSignature);
-                this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp, stmt.vkind === "let"));
-            }
-        }
-        else if(irval instanceof IRInvokeImplicitsExpression) {
-            if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                this.pushStatement(new IRVariableInitializationDirectInvokeWithImplicitStatement(this.processLocalVariableName(stmt.name), irvtype, irval, stmt.vkind === "let"));
-            }
-            else {
-                const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.actualtype as TypeSignature);
-                this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp, stmt.vkind === "let"));
-            }
-        }
-        else if(irval instanceof IRConstructExpression) {
-            if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                this.pushStatement(new IRVariableInitializationDirectConstructorStatement(this.processLocalVariableName(stmt.name), irvtype, irval, stmt.vkind === "let"));
-            }
-            else {
-                this.pushStatement(new IRVariableInitializationDirectConstructorWithBoxStatement(this.processLocalVariableName(stmt.name), irvtype, this.processTypeSignature(stmt.exp.rtype as TypeSignature) , irval, stmt.vkind === "let"));
-            }
+        if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
+            this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, irval, stmt.vkind === "let"));    
         }
         else {
-            assert(false, "ASMToIRConverter not implemented: VariableInitializationStatement case not implemented");
+            const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.actualtype as TypeSignature);
+            this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp, stmt.vkind === "let"));
         }
     }
 
@@ -3536,39 +3486,12 @@ class ASMToIRConverter {
         }
         else {
             const irvtype = this.processTypeSignature(stmt.vtype as TypeSignature);
-
-            if(irval instanceof IRSimpleExpression) {
-                const iconv = this.makeCoercionExplicitAsNeeded(irval, stmt.exp.rtype as TypeSignature, stmt.vtype as TypeSignature, );
-                this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, iconv));
-            }
-            else if(irval instanceof IRInvokeDirectExpression) {
-                if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                    this.pushStatement(new IRVariableAssignmentDirectInvokeStatement(this.processLocalVariableName(stmt.name), irvtype, irval));    
-                }
-                else {
-                    const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.vtype as TypeSignature);
-                    this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp));
-                }
-            }
-            else if(irval instanceof IRInvokeImplicitsExpression) {
-                if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                    this.pushStatement(new IRVariableAssignmentDirectInvokeWithImplicitStatement(this.processLocalVariableName(stmt.name), irvtype, irval));
-                }
-                else {
-                    const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.vtype as TypeSignature);
-                    this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp));
-                }
-            }
-            else if(irval instanceof IRConstructExpression) {
-                if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
-                    this.pushStatement(new IRVariableAssignmentDirectConstructorStatement(this.processLocalVariableName(stmt.name), irvtype, irval));
-                }
-                else {
-                    this.pushStatement(new IRVariableAssignmentDirectConstructorWithBoxStatement(this.processLocalVariableName(stmt.name), irvtype, this.processTypeSignature(stmt.exp.rtype as TypeSignature), irval));
-                }
+            if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
+                this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, irval));    
             }
             else {
-                assert(false, "ASMToIRConverter not implemented: VariableAssignmentStatement case not implemented");
+                const iiexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(irval, stmt.exp.rtype as TypeSignature), stmt.exp.rtype as TypeSignature, stmt.vtype as TypeSignature);
+                this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, iiexp));
             }
         }
     }
@@ -3578,48 +3501,20 @@ class ASMToIRConverter {
     }
 
     private flattenReturnVoidStatement(stmt: ReturnVoidStatement) {
-        this.pushStatement(new IRReturnVoidSimpleStatement());
+        this.pushStatement(new IRReturnVoidStatement());
     }
 
     private flattenReturnSingleStatement(stmt: ReturnSingleStatement) {
         let irval = this.flattenExpressionRHS(stmt.value);
 
-        if(irval instanceof IRSimpleExpression) {
-            const frval = this.makeCoercionExplicitAsNeeded(irval, stmt.value.rtype as TypeSignature, this.currentReturnType as TypeSignature);
-            this.pushStatement(new IRReturnValueSimpleStatement(frval));
-        }
-        else if(irval instanceof IRInvokeDirectExpression) {
-            if((this.tproc(stmt.value.rtype as TypeSignature)).tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-                this.pushStatement(new IRReturnDirectInvokeStatement(irval));
-            }
-            else {
-                const sexp = this.makeExpressionSimple(irval, stmt.value.rtype as TypeSignature);
-                const frval = this.makeCoercionExplicitAsNeeded(sexp, stmt.value.rtype as TypeSignature, this.currentReturnType as TypeSignature);
-
-                this.pushStatement(new IRReturnValueSimpleStatement(frval));
-            }
-        }
-        else if(irval instanceof IRInvokeImplicitsExpression) {
-            if((this.tproc(stmt.value.rtype as TypeSignature)).tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-                this.pushStatement(new IRReturnDirectInvokeImplicitsStatement(irval));
-            }
-            else {
-                const sexp = this.makeExpressionSimple(irval, stmt.value.rtype as TypeSignature);
-                const frval = this.makeCoercionExplicitAsNeeded(sexp, stmt.value.rtype as TypeSignature, this.currentReturnType as TypeSignature);
-
-                this.pushStatement(new IRReturnValueSimpleStatement(frval));
-            }
-        }
-        else if(irval instanceof IRConstructExpression) {
-            if((this.tproc(stmt.value.rtype as TypeSignature)).tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-                this.pushStatement(new IRReturnDirectConstructStatement(irval));
-            }
-            else {
-                this.pushStatement(new IRReturnDirectConstructWithBoxStatement(irval, this.processTypeSignature(stmt.value.rtype as TypeSignature), this.processTypeSignature(this.currentReturnType as TypeSignature)));
-            }
+        if((this.tproc(stmt.value.rtype as TypeSignature)).tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
+            this.pushStatement(new IRReturnValueStatement(irval));
         }
         else {
-            assert(false, "ASMToIRConverter not implemented: unknown ReturnSingleStatement variant");
+            const sexp = this.makeExpressionSimple(irval, stmt.value.rtype as TypeSignature);
+            const frval = this.makeCoercionExplicitAsNeeded(sexp, stmt.value.rtype as TypeSignature, this.currentReturnType as TypeSignature);
+
+            this.pushStatement(new IRReturnValueStatement(frval));
         }
     }
 
@@ -4179,28 +4074,14 @@ class ASMToIRConverter {
                 this.pushStatementBlock();
                 const eexp = this.flattenExpression(body.exp);
 
-                if(eexp instanceof IRSimpleExpression) {
-                    const frval = this.makeCoercionExplicitAsNeeded(eexp, this.tproc(body.exp.getType()), this.currentReturnType as TypeSignature);
-                    this.pushStatement(new IRReturnValueSimpleStatement(frval));
-                }
-                else if(eexp instanceof IRConstructExpression) {
-                    if(body.exp.getType().tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-                       this.pushStatement(new IRReturnDirectConstructStatement(eexp));
-                    }
-                    else {
-                        this.pushStatement(new IRReturnDirectConstructWithBoxStatement(eexp, this.processTypeSignature(body.exp.getType()), this.processTypeSignature(this.currentReturnType as TypeSignature)));
-                    }
+                if(body.exp.getType().tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
+                    this.pushStatement(new IRReturnValueStatement(eexp));
                 }
                 else {
-                    if(eexp instanceof IRInvokeDirectExpression && this.tproc(body.exp.getType()).tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-                        this.pushStatement(new IRReturnDirectInvokeStatement(eexp));
-                    }
-                    else {
-                        const sexp = this.makeExpressionSimple(eexp, this.tproc(body.exp.getType()));
-                        const frval = this.makeCoercionExplicitAsNeeded(sexp, this.tproc(body.exp.getType()), this.currentReturnType as TypeSignature);
+                    const sexp = this.makeExpressionSimple(eexp, this.tproc(body.exp.getType()));
+                    const frval = this.makeCoercionExplicitAsNeeded(sexp, this.tproc(body.exp.getType()), this.currentReturnType as TypeSignature);
 
-                        this.pushStatement(new IRReturnValueSimpleStatement(frval));
-                    }
+                    this.pushStatement(new IRReturnValueStatement(frval));
                 }
 
                 const stmts = this.popStatementBlock();
@@ -4421,26 +4302,14 @@ class ASMToIRConverter {
         }
 
         if(restype.tkeystr === (this.currentReturnType as TypeSignature).tkeystr) {
-            if(invkop instanceof IRInvokeSimpleExpression) {
-                return [new IRReturnDirectInvokeStatement(invkop as IRInvokeSimpleExpression)];
-            }
-            else {
-                return [new IRReturnDirectInvokeImplicitsStatement(invkop as IRInvokeSimpleWithImplicitsExpression)];
-            }
+            return [new IRReturnValueStatement(invkop)];
         }
         else {
             const tmpvar = this.generateTempVarName();
-            let stash: IRTempAssignStatement;
-            if(invkop instanceof IRInvokeSimpleExpression) {
-                stash = new IRTempAssignStdInvokeStatement(tmpvar, this.processTypeSignature(restype), invkop as IRInvokeSimpleExpression);
-            }
-            else {
-                const ivvop = invkop as IRInvokeSimpleWithImplicitsExpression;
-                stash = new IRTempAssignRefInvokeStatement(tmpvar, this.processTypeSignature(restype), ivvop.ivar, ivvop.ivartype, ivvop.passkind, ivvop);
-            }
-
+            const stash = new IRTempAssignExpressionStatement(tmpvar, this.processTypeSignature(restype), invkop as IRInvokeSimpleExpression);
+            
             const cvv = this.makeCoercionExplicitAsNeeded(new IRAccessTempVariableExpression(tmpvar), restype, this.currentReturnType as TypeSignature);
-            return [stash, new IRReturnValueSimpleStatement(cvv)];
+            return [stash, new IRReturnValueStatement(cvv)];
         }
     }
 
