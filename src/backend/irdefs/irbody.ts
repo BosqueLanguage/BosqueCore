@@ -1109,7 +1109,9 @@ enum IRStatementTag {
     
     IRVariableDeclarationStatement = "IRVariableDeclarationStatement",
     IRVariableInitializationStatement = "IRVariableInitializationStatement",
+    IRVariableInitializationWConvertStatement = "IRVariableInitializationWConvertStatement",
     IRVariableAssignmentStatement = "IRVariableAssignmentStatement",
+    IRVariableAssignmentWConvertStatement = "IRVariableAssignmentWConvertStatement",
 
     IRUpdateLocalDirectStatement = "IRUpdateLocalDirectStatement",
     IRUpdateParamDirectStatement = "IRUpdateParamDirectStatement",
@@ -1118,6 +1120,7 @@ enum IRStatementTag {
 
     IRReturnVoidStatement = "IRReturnVoidStatement",
     IRReturnValueStatement = "IRReturnValueStatement",
+    IRReturnValueWConvertStatement = "IRReturnValueWConvertStatement",
 
     IRVoidInvokeStatement = "IRVoidInvokeStatement",
 
@@ -1184,8 +1187,14 @@ abstract class IRStatement {
         else if(stmt instanceof IRVariableInitializationStatement) {
             return ["VariableInitializationStatement", IRVariableInitializationStatement.jsonEmit_IRVariableInitializationStatement(stmt)];
         }
+        else if(stmt instanceof IRVariableInitializationWConvertStatement) {
+            return ["VariableInitializationWConvertStatement", IRVariableInitializationWConvertStatement.jsonEmit_IRVariableInitializationWConvertStatement(stmt)];
+        }
         else if(stmt instanceof IRVariableAssignmentStatement) {
             return ["VariableAssignmentStatement", IRVariableAssignmentStatement.jsonEmit_IRVariableAssignmentStatement(stmt)];
+        }
+        else if(stmt instanceof IRVariableAssignmentWConvertStatement) {
+            return ["VariableAssignmentWConvertStatement", IRVariableAssignmentWConvertStatement.jsonEmit_IRVariableAssignmentWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRUpdateLocalDirectStatement) {
             return ["UpdateLocalDirectStatement", IRUpdateLocalDirectStatement.jsonEmit_IRUpdateLocalDirectStatement(stmt)];
@@ -1201,6 +1210,9 @@ abstract class IRStatement {
         }
         else if(stmt instanceof IRReturnValueStatement) {
             return ["ReturnValueStatement", IRReturnValueStatement.jsonEmit_IRReturnValueStatement(stmt)];
+        }
+        else if(stmt instanceof IRReturnValueWConvertStatement) {
+            return ["ReturnValueWConvertStatement", IRReturnValueWConvertStatement.jsonEmit_IRReturnValueWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRVoidInvokeStatement) {
             return ["VoidInvokeStatement", IRVoidInvokeStatement.jsonEmit_IRVoidInvokeStatement(stmt)];
@@ -1305,8 +1317,14 @@ abstract class IRStatement {
             case "VariableInitializationStatement": {
                 return IRVariableInitializationStatement.jsonParse_IRVariableInitializationStatement(value);
             }
+            case "VariableInitializationWConvertStatement": {
+                return IRVariableInitializationWConvertStatement.jsonParse_IRVariableInitializationWConvertStatement(value);
+            }
             case "VariableAssignmentStatement": {
                 return IRVariableAssignmentStatement.jsonParse_IRVariableAssignmentStatement(value);
+            }
+            case "VariableAssignmentWConvertStatement": {
+                return IRVariableAssignmentWConvertStatement.jsonParse_IRVariableAssignmentWConvertStatement(value);
             }
             case "UpdateLocalDirectStatement": {
                 return IRUpdateLocalDirectStatement.jsonParse_IRUpdateLocalDirectStatement(value);
@@ -1322,6 +1340,9 @@ abstract class IRStatement {
             }
             case "ReturnValueStatement": {
                 return IRReturnValueStatement.jsonParse_IRReturnValueStatement(value);
+            }
+            case "ReturnValueWConvertStatement": {
+                return IRReturnValueWConvertStatement.jsonParse_IRReturnValueWConvertStatement(value);
             }
             case "VoidInvokeStatement": {
                 return IRVoidInvokeStatement.jsonParse_IRVoidInvokeStatement(value);
@@ -1451,6 +1472,43 @@ abstract class IRTempAssignStatement extends IRAtomicStatement {
 
     static jsonParseMeta_IRTempAssignStatement(obj: any): [number, IRTypeSignature] {
         return [obj.tvid, IRTypeSignature.jsonParse_IRTypeSignature(obj.ttype)];
+    }
+}
+
+enum IRConvertHelperTag {
+    OptionOfNone,
+    FromSomeToOption,
+    FromOkToResult,
+    FromFailToResult,
+    FromEntityToConcept,
+    FromConceptToConcept
+}
+
+class IRConvertHelper {
+    readonly fromtype: IRTypeSignature;
+    readonly totype: IRTypeSignature;
+    readonly tag: IRConvertHelperTag;
+
+    constructor(fromtype: IRTypeSignature, totype: IRTypeSignature, tag: IRConvertHelperTag, ) {
+        this.fromtype = fromtype;
+        this.totype = totype;
+        this.tag = tag;
+    }
+
+    static jsonEmit_IRConvertHelper(helper: IRConvertHelper): [string, object] {
+        return ["IRConvertHelper", {
+            fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.fromtype),
+            totype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.totype),
+            tag: helper.tag
+        }];
+    }
+
+    static jsonParse_IRConvertHelper(obj: any): IRConvertHelper {
+        return new IRConvertHelper(
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.fromtype),
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.totype),
+            obj.tag
+        );
     }
 }
 
@@ -4439,6 +4497,44 @@ class IRVariableInitializationStatement extends IRAtomicStatement {
     }
 }
 
+class IRVariableInitializationWConvertStatement extends IRAtomicStatement {
+    readonly vname: string;
+    readonly vtype: IRTypeSignature;
+    readonly convert: IRConvertHelper;
+    readonly initexp: IRExpression;
+    readonly isconst: boolean;
+
+    constructor(vname: string, vtype: IRTypeSignature, convert: IRConvertHelper, initexp: IRExpression, isconst: boolean) {
+        super(IRStatementTag.IRVariableInitializationWConvertStatement);
+        this.vname = vname;
+        this.vtype = vtype;
+        this.convert = convert;
+        this.initexp = initexp;
+        this.isconst = isconst;
+    }
+
+    override isSimpleStatement(): boolean {
+        return this.initexp.isSimpleExpression();
+    }
+
+    static jsonEmit_IRVariableInitializationWConvertStatement(exp: IRVariableInitializationWConvertStatement): object {
+        return {
+            vname: exp.vname,
+            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            initexp: IRExpression.jsonEmit_IRExpression(exp.initexp),
+            isconst: exp.isconst
+        };
+    }
+
+    static jsonParse_IRVariableInitializationWConvertStatement(obj: any): IRVariableInitializationWConvertStatement {
+        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const initexp = IRExpression.jsonParse_IRExpression(obj.initexp);
+        return new IRVariableInitializationWConvertStatement(obj.vname, vtype, convert, initexp, obj.isconst);
+    }
+}
+
 class IRVariableAssignmentStatement extends IRAtomicStatement {
     readonly vname: string;
     readonly vtype: IRTypeSignature;
@@ -4467,6 +4563,41 @@ class IRVariableAssignmentStatement extends IRAtomicStatement {
         const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
         const aexp = IRExpression.jsonParse_IRExpression(obj.aexp);
         return new IRVariableAssignmentStatement(obj.vname, vtype, aexp);
+    }
+}
+
+class IRVariableAssignmentWConvertStatement extends IRAtomicStatement {
+    readonly vname: string;
+    readonly vtype: IRTypeSignature;
+    readonly convert: IRConvertHelper;
+    readonly aexp: IRExpression;
+
+    constructor(vname: string, vtype: IRTypeSignature, convert: IRConvertHelper, aexp: IRExpression) {
+        super(IRStatementTag.IRVariableAssignmentWConvertStatement);
+        this.vname = vname;
+        this.vtype = vtype;
+        this.convert = convert;
+        this.aexp = aexp;
+    }
+
+    override isSimpleStatement(): boolean {
+        return this.aexp.isSimpleExpression();
+    }
+
+    static jsonEmit_IRVariableAssignmentWConvertStatement(exp: IRVariableAssignmentWConvertStatement): object {
+        return {
+            vname: exp.vname,
+            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            aexp: IRExpression.jsonEmit_IRExpression(exp.aexp)
+        };
+    }
+
+    static jsonParse_IRVariableAssignmentWConvertStatement(obj: any): IRVariableAssignmentWConvertStatement {
+        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const aexp = IRExpression.jsonParse_IRExpression(obj.aexp);
+        return new IRVariableAssignmentWConvertStatement(obj.vname, vtype, convert, aexp);
     }
 }
 
@@ -4604,6 +4735,34 @@ class IRReturnValueStatement extends IRReturnStatement {
     static jsonParse_IRReturnValueStatement(obj: any): IRReturnValueStatement {
         const retexp = IRExpression.jsonParse_IRExpression(obj.retexp);
         return new IRReturnValueStatement(retexp);
+    }
+}
+
+class IRReturnValueWConvertStatement extends IRReturnStatement {
+    readonly convert: IRConvertHelper;
+    readonly retexp: IRExpression;
+
+    constructor(convert: IRConvertHelper, retexp: IRExpression) {
+        super(IRStatementTag.IRReturnValueWConvertStatement);
+        this.convert = convert;
+        this.retexp = retexp;
+    }
+
+    override isSimpleStatement(): boolean {
+        return this.retexp.isSimpleExpression();
+    }
+
+    static jsonEmit_IRReturnValueWConvertStatement(exp: IRReturnValueWConvertStatement): object {
+        return {
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            retexp: IRExpression.jsonEmit_IRExpression(exp.retexp)
+        };
+    }
+
+    static jsonParse_IRReturnValueWConvertStatement(obj: any): IRReturnValueWConvertStatement {
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const retexp = IRExpression.jsonParse_IRExpression(obj.retexp);
+        return new IRReturnValueWConvertStatement(convert, retexp);
     }
 }
 
@@ -5597,20 +5756,23 @@ export {
     IRBoxEntityToConceptRepresentationExpression, IRUnboxEntityFromConceptRepresentationExpression, IRConvertConceptRepresentationExpression,
 
     IRStatementTag, IRStatement, IRAtomicStatement, IRReturnStatement,
+
+    IRConvertHelperTag, IRConvertHelper,
+
     IRErrorCheckStatement, IRErrorBinArithCheckStatement,
 
     IRNopStatement,
     IRTempAssignStatement, IRTempAssignExpressionStatement, IRTempAssignMultiStepStatement,
 
     IRVariableDeclarationStatement, 
-    IRVariableInitializationStatement,
-    IRVariableAssignmentStatement,
+    IRVariableInitializationStatement, IRVariableInitializationWConvertStatement,
+    IRVariableAssignmentStatement, IRVariableAssignmentWConvertStatement,
     
     IRUpdateLocalDirectStatement, IRUpdateParamDirectStatement,
 
     IRConstructorGenerateDefaultFieldStatement,
 
-    IRReturnVoidStatement, IRReturnValueStatement,
+    IRReturnVoidStatement, IRReturnValueStatement, IRReturnValueWConvertStatement,
     
     IRVoidInvokeStatement,
 
