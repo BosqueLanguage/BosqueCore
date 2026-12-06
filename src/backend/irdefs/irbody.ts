@@ -1105,6 +1105,7 @@ enum IRStatementTag {
     IRNopStatement = "IRNopStatement",
 
     IRTempAssignExpressionStatement = "IRTempAssignExpressionStatement",
+    IRTempAssignMultiStepStatement = "IRTempAssignMultiStepStatement",
     IRTempAssignStdInvokeStatement = "IRTempAssignStdInvokeStatement",
     IRTempAssignRefInvokeStatement = "IRTempAssignRefInvokeStatement",
     IRTempAssignDirectConstructorStatement = "IRTempAssignDirectConstructorStatement",
@@ -1190,6 +1191,9 @@ abstract class IRStatement {
         }
         else if(stmt instanceof IRTempAssignExpressionStatement) {
             return ["TempAssignExpressionStatement", IRTempAssignExpressionStatement.jsonEmit_IRTempAssignExpressionStatement(stmt)];
+        }
+        else if(stmt instanceof IRTempAssignMultiStepStatement) {
+            return ["TempAssignMultiStepStatement", IRTempAssignMultiStepStatement.jsonEmit_IRTempAssignMultiStepStatement(stmt)];
         }
         else if(stmt instanceof IRTempAssignStdInvokeStatement) {
             return ["TempAssignStdInvokeStatement", IRTempAssignStdInvokeStatement.jsonEmit_IRTempAssignStdInvokeStatement(stmt)];
@@ -1353,6 +1357,9 @@ abstract class IRStatement {
             }
             case "TempAssignExpressionStatement": {
                 return IRTempAssignExpressionStatement.jsonParse_IRTempAssignExpressionStatement(value);
+            }
+            case "TempAssignMultiStepStatement": {
+                return IRTempAssignMultiStepStatement.jsonParse_IRTempAssignMultiStepStatement(value);
             }
             case "TempAssignStdInvokeStatement": {
                 return IRTempAssignStdInvokeStatement.jsonParse_IRTempAssignStdInvokeStatement(value);
@@ -4445,6 +4452,39 @@ class IRTempAssignExpressionStatement extends IRTempAssignStatement {
     }
 }
 
+class IRTempAssignMultiStepStatement extends IRTempAssignStatement {
+    readonly rhsops: IRAtomicStatement[];
+    readonly rhsexp: IRExpression;
+
+    constructor(tname: number, ttype: IRTypeSignature, rhsops: IRAtomicStatement[], rhsexp: IRExpression) {
+        super(IRStatementTag.IRTempAssignMultiStepStatement, tname, ttype);
+        this.rhsops = rhsops;
+        this.rhsexp = rhsexp;
+    }
+
+    override isSimpleStatement(): boolean {
+        return false;
+    }
+
+    static jsonEmit_IRTempAssignMultiStepStatement(exp: IRTempAssignMultiStepStatement): object {
+        const nval = IRTempAssignStatement.jsonEmitMeta_IRTempAssignStatement(exp);
+
+        return {
+            ...nval,
+            rhsops: exp.rhsops.map(IRAtomicStatement.jsonEmit_IRAtomicStatement),
+            rhsexp: IRExpression.jsonEmit_IRExpression(exp.rhsexp)
+        };
+    }
+
+    static jsonParse_IRTempAssignMultiStepStatement(obj: any): IRTempAssignMultiStepStatement {
+        const nval = IRTempAssignStatement.jsonParseMeta_IRTempAssignStatement(obj);
+        const rhsops = obj.rhsops.map(IRAtomicStatement.jsonParse_IRAtomicStatement);
+        const rhsexp = IRExpression.jsonParse_IRExpression(obj.rhsexp);
+
+        return new IRTempAssignMultiStepStatement(...nval, rhsops, rhsexp);
+    }
+}
+
 class IRTempAssignStdInvokeStatement extends IRTempAssignStatement {
     readonly rhs: IRInvokeSimpleExpression;
 
@@ -6138,7 +6178,7 @@ export {
     IRErrorCheckStatement, IRErrorBinArithCheckStatement,
 
     IRNopStatement,
-    IRTempAssignStatement, IRTempAssignExpressionStatement, IRTempAssignStdInvokeStatement, IRTempAssignRefInvokeStatement, IRTempAssignDirectConstructorStatement,
+    IRTempAssignStatement, IRTempAssignExpressionStatement, IRTempAssignMultiStepStatement, IRTempAssignStdInvokeStatement, IRTempAssignRefInvokeStatement, IRTempAssignDirectConstructorStatement,
 
     IRVariableDeclarationStatement, 
     IRVariableInitializationStatement, IRVariableInitializationDirectInvokeStatement, IRVariableInitializationDirectInvokeWithImplicitStatement, IRVariableInitializationDirectConstructorStatement, IRVariableInitializationDirectConstructorWithBoxStatement,
