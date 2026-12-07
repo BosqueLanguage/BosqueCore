@@ -1905,10 +1905,13 @@ class ASMToIRConverter {
         }
 
         if(hasdefaults) {
+            let dffargs: (IRImmediateExpression[] | undefined)[] = [];
             for(let i = 0; i < defaulttags.length; ++i) {
-                if(Array.isArray(defaulttags[i]) && aargs[i] === undefined) {
+                if(!Array.isArray(defaulttags[i]) || aargs[i] !== undefined) {
+                    dffargs.push(undefined);
+                }
+                else {
                     const dfinfo = defaulttags[i] as [NominalTypeSignature, string, TypeSignature];
-
                     const ffargnames = dfinfo[0].decl.saturatedBFieldInfo.map<string>((bf) => bf.name);
                     const dargs: (IRImmediateExpression | undefined)[] = ffargnames.map<IRImmediateExpression | undefined>((aname) => {
                         const aaidx = decl.saturatedBFieldInfo.findIndex((bf) => bf.name === aname);
@@ -1917,8 +1920,17 @@ class ASMToIRConverter {
                         return aargs[aaidx];
                     });
 
+                    dffargs.push(dargs.filter((v) => v !== undefined) as IRImmediateExpression[]);
+                }
+            }
+
+            for(let i = 0; i < defaulttags.length; ++i) {
+                if(Array.isArray(defaulttags[i]) && aargs[i] === undefined) {
+                    const dfinfo = defaulttags[i] as [NominalTypeSignature, string, TypeSignature];
+                    const dargs = dffargs[i] as IRImmediateExpression[];
+
                     const tmpname = this.generateTempVarName();
-                    const dcons = new IRConstructorGenerateDefaultFieldStatement(tmpname, this.processTypeSignature(dfinfo[0]), dfinfo[1], this.processTypeSignature(dfinfo[2]), dargs.filter((v) => v !== undefined) as IRImmediateExpression[]);
+                    const dcons = new IRConstructorGenerateDefaultFieldStatement(tmpname, this.processTypeSignature(dfinfo[0]), dfinfo[1], this.processTypeSignature(dfinfo[2]), dargs as IRImmediateExpression[]);
                     this.pushStatement(dcons);
 
                     aargs[i] = new IRAccessTempVariableExpression(tmpname);
