@@ -859,7 +859,8 @@ class CPPEmitter {
 
     private emitConvertHelpOp(expr: IRExpression, conv: IRConvertHelper): string {
         if(conv.tag === IRConvertHelperTag.OptionOfNone) {
-            return `${TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr)}::none`
+            const nval = `${TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr)}::none`;
+            return expr instanceof IRSimpleExpression ? nval : `(static_cast<void>(${this.emitExpression(expr, true)}), ${nval})`;
         }
         else {
             const wval = this.emitExpression(expr, true);

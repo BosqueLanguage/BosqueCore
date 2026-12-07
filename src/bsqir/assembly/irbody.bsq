@@ -72,11 +72,19 @@ of
 
 entity AccessConstantExpression provides ImmediateExpression {
     field constkey: ConstKey;
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty.[usedconsts = Set<ConstKey>{this.constkey}];
+    }
 }
 
 entity AccessEnumExpression provides ImmediateExpression {
     field tkey: TypeKey;
     field membername: EnumIdentifier;
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
+    }
 }
 
 datatype AccessNameExpression provides ImmediateExpression

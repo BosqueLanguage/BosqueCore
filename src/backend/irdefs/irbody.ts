@@ -1495,12 +1495,12 @@ class IRConvertHelper {
         this.tag = tag;
     }
 
-    static jsonEmit_IRConvertHelper(helper: IRConvertHelper): [string, object] {
-        return ["IRConvertHelper", {
+    static jsonEmit_IRConvertHelper(helper: IRConvertHelper): object {
+        return {
             fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.fromtype),
             totype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.totype),
             tag: helper.tag
-        }];
+        };
     }
 
     static jsonParse_IRConvertHelper(obj: any): IRConvertHelper {

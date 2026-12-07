@@ -1459,7 +1459,9 @@ class ASMToIRConverter {
             this.pushStatement(new IRVariableInitializationStatement(bname, ftype, lfexp, true));
 
             const fexp = exp.updates.find((ue) => ue[0] === update.fieldname) as [string, Expression];
-            const fval = this.flattenExpression(fexp[1]) as IRImmediateExpression;
+
+            const fvsexp = this.makeExpressionSimple(this.flattenExpression(fexp[1]), this.tproc(fexp[1].getType()));
+            const fval = this.makeCoercionExplicitAsNeeded(fvsexp, this.tproc(fexp[1].getType()), this.tproc(update.fieldtype as TypeSignature));
 
             svars.push({fname: update.fieldname, fexp: fval});
         }
@@ -3499,7 +3501,7 @@ class ASMToIRConverter {
         const irval = this.flattenExpressionRHS(stmt.exp);
         const irvtype = this.processTypeSignature(stmt.actualtype as TypeSignature);
 
-        if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
+        if(irvtype.tkeystr === this.tproc(stmt.exp.rtype as TypeSignature).tkeystr) {
             this.pushStatement(new IRVariableInitializationStatement(this.processLocalVariableName(stmt.name), irvtype, irval, stmt.vkind === "let"));    
         }
         else {
@@ -3520,7 +3522,7 @@ class ASMToIRConverter {
         }
         else {
             const irvtype = this.processTypeSignature(stmt.vtype as TypeSignature);
-            if(irvtype.tkeystr === (stmt.exp.rtype as TypeSignature).tkeystr) {
+            if(irvtype.tkeystr === this.tproc(stmt.exp.rtype as TypeSignature).tkeystr) {
                 this.pushStatement(new IRVariableAssignmentStatement(this.processLocalVariableName(stmt.name), irvtype, irval));    
             }
             else {
@@ -3867,7 +3869,9 @@ class ASMToIRConverter {
             this.pushStatement(new IRVariableInitializationStatement(bname, ftype, lfexp, true));
 
             const fexp = stmt.updates.find((ue) => ue[0] === update.fieldname) as [string, Expression];
-            const fval = this.flattenExpression(fexp[1]) as IRImmediateExpression;
+            
+            const fvsexp = this.makeExpressionSimple(this.flattenExpression(fexp[1]), this.tproc(fexp[1].getType()));
+            const fval = this.makeCoercionExplicitAsNeeded(fvsexp, this.tproc(fexp[1].getType()), this.tproc(update.fieldtype as TypeSignature));
 
             svars.push({fname: update.fieldname, fexp: fval});
         }
