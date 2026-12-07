@@ -1,26 +1,34 @@
 namespace Assembly;
 
 entity UseDefInfo {
+    field usedconsts: Set<ConstKey> = Set<ConstKey>{};
+
     field usedtemps: Set<Nat> = Set<Nat>{};
-    field usedparams: Set<CString> = Set<CString>{};
-    field usedlocals: Set<CString> = Set<CString>{};
+    field usedparams: Set<VarIdentifier> = Set<VarIdentifier>{};
+    field usedlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
     field declaredtemps: Set<Nat> = Set<Nat>{};
-    field declaredlocals: Set<CString> = Set<CString>{};
+    field declaredlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
-    field modifiedparams: Set<CString> = Set<CString>{};
-    field modifiedlocals: Set<CString> = Set<CString>{};
+    field modifiedparams: Set<VarIdentifier> = Set<VarIdentifier>{};
+    field modifiedlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
     const empty: UseDefInfo = UseDefInfo{};
 
-    function merge(...udinfos: List<UseDefInfo>): UseDefInfo {
+    function meld(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
         abort;
     }
 }
 
-%** Top Expression Concept Type **%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Expression definitions
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%** Root Expression Concept Type **%
 concept Expression {
-    abstract method getUseDef(): UseDefInfo;
+    abstract method computeUseDef(): UseDefInfo;
 }
 
 %** Simple Expressions are safe to evaluate (never return bottom value) and do not involve calls or allocating constructors. **%
@@ -57,7 +65,144 @@ of
     LiteralTypedCStringExpression { field bytes: ByteBuffer; field constype: TypeSignature; }
     LiteralTypedStringExpression { field bytes: ByteBuffer; field constype: TypeSignature; }
 & {
-    override method getUseDef(): UseDefInfo {
+    override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+}
+
+entity AccessConstantExpression provides ImmediateExpression {
+    field constkey: ConstKey;
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty.[usedconsts = Set<ConstKey>{this.constkey}];
+    }
+}
+
+entity AccessEnumExpression provides ImmediateExpression {
+    field tkey: TypeKey;
+    field membername: EnumIdentifier;
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
+    }
+}
+
+datatype AccessNameExpression provides ImmediateExpression
+of
+    AccessParameterVariableExpression { field pname: Identifier; }
+    AccessLocalVariableExpression { field vname: VarIdentifier; }
+    AccessCapturedVariableExpression { field vname: VarIdentifier; }
+    AccessTempVariableExpression { field tvid: Nat; }
+& {
+    override method computeUseDef(): UseDefInfo {
+        abort;
+    }
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Statement definitions
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%** Root Statement Concept Type **%
+concept Statement {
+    abstract method updateUseDef(): Statement;
+}
+
+%** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
+concept AtomicStatement provides Statement {
+    field usedef: UseDefInfo = UseDefInfo::empty;
+}
+
+%** Represent temporary variable assignment statements **%
+concept TempAssignStatement provides AtomicStatement {
+    field ttype: TypeSignature;
+    field tvid: Nat;
+}
+
+%** Represent return statement that do not involve any ref/out/out?/inout parameters **%
+concept ReturnSimpleStatement provides AtomicStatement {
+}
+
+entity NopStatement provides AtomicStatement {
+    override method updateUseDef(): AtomicStatement {
+        return this;
+    }
+}
+
+entity TempAssignExpressionStatement provides TempAssignStatement {
+    field rhs: Expression;
+
+    override method updateUseDef(): TempAssignStatement {
+        let nusedef = this.rhs.computeUseDef();
+
+        return this.[usedef = nusedef.[declaredtemps = Set<Nat>{this.tvid}]];
+    }
+}
+
+entity VariableDeclarationStatement provides AtomicStatement {
+    field vname: VarIdentifier;
+    field vtype: TypeSignature;
+
+    override method updateUseDef(): AtomicStatement {
+        return this.[usedef = UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}]];
+    }
+}
+
+entity VariableInitializationStatement provides AtomicStatement {
+    field vname: VarIdentifier;
+    field vtype: TypeSignature;
+    field initexp: SimpleExpression;
+    field isconst: Bool;
+
+    override method updateUseDef(): AtomicStatement {
+        let nusedef = this.initexp.computeUseDef();
+
+        return this.[usedef = nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}]];
+    }
+}
+
+entity VariableAssignmentStatement provides AtomicStatement {
+    field vname: VarIdentifier;
+    field vtype: TypeSignature;
+    field aexp: SimpleExpression;
+    
+    override method updateUseDef(): AtomicStatement {
+        let nusedef = this.aexp.computeUseDef();
+
+        return this.[usedef = nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}]];
+    }
+}
+
+entity ReturnVoidSimpleStatement provides ReturnSimpleStatement {
+    override method updateUseDef(): ReturnSimpleStatement {
+        return this;
+    }
+}
+
+entity ReturnValueSimpleStatement provides ReturnSimpleStatement {
+    field retexp: SimpleExpression;
+    
+    override method updateUseDef(): ReturnSimpleStatement {
+        return this.[usedef = this.retexp.computeUseDef()];
+    }
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Body definitions
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+concept Body {
+}
+
+entity StandardBody provides Body {
+    field statements: List<Statement>;
+
+    method computeUseDefInfo(): StandardBody {
+        let nstatements = this.statements.map<Statement>(fn(s) => s.updateUseDef());
+        return this.[statements = nstatements];
     }
 }

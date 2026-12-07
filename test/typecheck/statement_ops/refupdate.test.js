@@ -23,7 +23,7 @@ describe ("Checker -- ref updates", () => {
     });
 
     it("should fail ref updates", function () {
-        checkTestFunctionInFileError('entity Foo { field x: Int; } public function main(x: Int): Int { var z = 5i; ref z[q = 3i]; return z.x; }', 'Variable z is not an updatable type (entity/concept or datatype)');
+        checkTestFunctionInFileError('entity Foo { field x: Int; } public function main(x: Int): Int { var z = 5i; ref z[q = 3i]; return z.x; }', 'Variable z is not a directly updatable type (entity or datatype)');
 
         checkTestFunctionInFileError('entity Foo { field x: Int; field y: Bool; } public function main(x: Int): Int { ref z = Foo{x, false}; ref z[y = $x != 0i]; return z.x; }', "Variable $x is not declared here");
 

@@ -4806,7 +4806,7 @@ class Parser {
                 return new ErrorStatement(sinfo);
             }
 
-            if((rhs instanceof PostfixOp) && ((rhs.ops.length !== 1) && !(rhs.ops[0] instanceof PostfixInvoke))) {
+            if((rhs instanceof PostfixOp) && ((rhs.ops.length !== 1) || !(rhs.ops[0] instanceof PostfixInvoke))) {
                 this.recordErrorGeneral(sinfo, "Postfix expression with ref (i.e. not assigned or returned) must be simple -- not later in a chained operation");
                 return new ErrorStatement(sinfo);
             }
@@ -4884,7 +4884,7 @@ class Parser {
     }
 
     private parseVarUpdates(): [string, Expression][] {
-        return this.parseListOf<[string, Expression]>("variable update list", SYM_lbrack, SYM_rbrack, SYM_coma, () => {
+        let updates = this.parseListOf<[string, Expression]>("variable update list", SYM_lbrack, SYM_rbrack, SYM_coma, () => {
             this.ensureToken(TokenStrings.IdentifierName, "variable update list");
             const name = this.consumeTokenAndGetValue();
 
@@ -4893,6 +4893,12 @@ class Parser {
 
             return [name, exp];
         });
+
+        if(new Set(updates.map((upd) => upd[0])).size !== updates.length) {
+            this.recordErrorGeneral(this.peekToken().getSourceInfo(), "Duplicate variable names in update list");
+        }
+
+        return updates;
     }
 
     private parseHoleStatement(): Statement {

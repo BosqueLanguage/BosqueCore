@@ -18,7 +18,7 @@ describe ("CPPEmit -- simple return", () => {
 
     it("should emit direct returns", function () {
         checkTestEmitMainFunction('public function foo(x: Int): Int { return x + 1i; } public function main(): Int { return foo(3i); }', 'Int Mainᕒmain() { return Mainᕒfoo(3_i); }');
-        checkTestEmitMainFunction('concept Baz {} entity Foo provides Baz { field f: Int; } public function foo(x: Int): Foo { return Foo{x + 1i}; } public function main(): Baz { return foo(3i); }', 'MainᕒBaz Mainᕒmain() { MainᕒFoo ᐸtmp_0ᐳ = Mainᕒfoo(3_i); return MainᕒBaz{ᐸtmp_0ᐳ}; }');
+        checkTestEmitMainFunction('concept Baz {} entity Foo provides Baz { field f: Int; } public function foo(x: Int): Foo { return Foo{x + 1i}; } public function main(): Baz { return foo(3i); }', 'MainᕒBaz Mainᕒmain() { return MainᕒBaz{Mainᕒfoo(3_i)}; }');
     });
 
     it("should emit returns with special coerce", function () {

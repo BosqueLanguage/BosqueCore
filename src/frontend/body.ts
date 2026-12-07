@@ -1364,12 +1364,11 @@ class PostfixAssignFields extends PostfixOperation {
 
     emit(fmt: CodeFormatter): string {
         const updates = this.updates.map(([name, exp]) => `${name} = ${exp.emit(true, fmt)}`).join(", ");
-        return `[${updates}]`;
+        return `.[${updates}]`;
     }
 
     updatetype: TypeSignature | undefined = undefined;
     updateinfo: {fieldname: string, fieldtype: TypeSignature, etype: TypeSignature}[] = [];
-    isdirect: boolean = false;
 }
 
 class PostfixSliceOperator extends PostfixOperation {

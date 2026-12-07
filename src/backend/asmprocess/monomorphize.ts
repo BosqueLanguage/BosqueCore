@@ -769,8 +769,7 @@ class Monomorphizer {
         this.processITestAsConvert(exp.getRcvrType(), exp.ttest);
     }
 
-    private instantiatePostfixAssignFields(exp: PostfixAssignFields) {
-        /*
+    private instantiatePostfixAssignFields(exp: PostfixAssignFields) {    
         for(let i = 0; i < exp.updates.length; ++i) {
             this.instantiateExpression(exp.updates[i][1]);
         }
@@ -781,8 +780,6 @@ class Monomorphizer {
             this.instantiateTypeSignature(exp.updateinfo[i].fieldtype, this.currentMapping);
             this.instantiateTypeSignature(exp.updateinfo[i].etype, this.currentMapping);
         }
-        */
-        assert(false, "Not Implemented -- instantiatePostfixAssignFields");
     }
 
     private instantiatePostfixSliceOperator(exp: PostfixSliceOperator) {

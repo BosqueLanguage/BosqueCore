@@ -1105,35 +1105,22 @@ enum IRStatementTag {
     IRNopStatement = "IRNopStatement",
 
     IRTempAssignExpressionStatement = "IRTempAssignExpressionStatement",
-    IRTempAssignStdInvokeStatement = "IRTempAssignStdInvokeStatement",
-    IRTempAssignRefInvokeStatement = "IRTempAssignRefInvokeStatement",
-    IRTempAssignDirectConstructorStatement = "IRTempAssignDirectConstructorStatement",
-
+    IRTempAssignMultiStepStatement = "IRTempAssignMultiStepStatement",
+    
     IRVariableDeclarationStatement = "IRVariableDeclarationStatement",
-
     IRVariableInitializationStatement = "IRVariableInitializationStatement",
-    IRVariableInitializationDirectInvokeStatement = "IRVariableInitializationDirectInvokeStatement",
-    IRVariableInitializationDirectInvokeWithImplicitStatement = "IRVariableInitializationDirectInvokeWithImplicitStatement",
-    IRVariableInitializationDirectConstructorStatement = "IRVariableInitializationDirectConstructorStatement",
-    IRVariableInitializationDirectConstructorWithBoxStatement = "IRVariableInitializationDirectConstructorWithBoxStatement",
-
+    IRVariableInitializationWConvertStatement = "IRVariableInitializationWConvertStatement",
     IRVariableAssignmentStatement = "IRVariableAssignmentStatement",
-    IRVariableAssignmentDirectInvokeStatement = "IRVariableAssignmentDirectInvokeStatement",
-    IRVariableAssignmentDirectInvokeWithImplicitStatement = "IRVariableAssignmentDirectInvokeWithImplicitStatement",
-    IRVariableAssignmentDirectConstructorStatement = "IRVariableAssignmentDirectConstructorStatement",
-    IRVariableAssignmentDirectConstructorWithBoxStatement = "IRVariableAssignmentDirectConstructorWithBoxStatement",
+    IRVariableAssignmentWConvertStatement = "IRVariableAssignmentWConvertStatement",
 
     IRUpdateLocalDirectStatement = "IRUpdateLocalDirectStatement",
     IRUpdateParamDirectStatement = "IRUpdateParamDirectStatement",
 
     IRConstructorGenerateDefaultFieldStatement = "IRConstructorGenerateDefaultFieldStatement",
 
-    IRReturnVoidSimpleStatement = "IRReturnVoidSimpleStatement",
-    IRReturnValueSimpleStatement = "IRReturnValueSimpleStatement",
-    IRReturnDirectInvokeStatement = "IRReturnDirectInvokeStatement",
-    IRReturnDirectInvokeImplicitsStatement = "IRReturnDirectInvokeImplicitsStatement",
-    IRReturnDirectConstructStatement = "IRReturnDirectConstructStatement",
-    IRReturnDirectConstructWithBoxStatement = "IRReturnDirectConstructWithBoxStatement",
+    IRReturnVoidStatement = "IRReturnVoidStatement",
+    IRReturnValueStatement = "IRReturnValueStatement",
+    IRReturnValueWConvertStatement = "IRReturnValueWConvertStatement",
 
     IRVoidInvokeStatement = "IRVoidInvokeStatement",
 
@@ -1191,14 +1178,8 @@ abstract class IRStatement {
         else if(stmt instanceof IRTempAssignExpressionStatement) {
             return ["TempAssignExpressionStatement", IRTempAssignExpressionStatement.jsonEmit_IRTempAssignExpressionStatement(stmt)];
         }
-        else if(stmt instanceof IRTempAssignStdInvokeStatement) {
-            return ["TempAssignStdInvokeStatement", IRTempAssignStdInvokeStatement.jsonEmit_IRTempAssignStdInvokeStatement(stmt)];
-        }
-        else if(stmt instanceof IRTempAssignRefInvokeStatement) {
-            return ["TempAssignRefInvokeStatement", IRTempAssignRefInvokeStatement.jsonEmit_IRTempAssignRefInvokeStatement(stmt)];
-        }
-        else if(stmt instanceof IRTempAssignDirectConstructorStatement) {
-            return ["TempAssignDirectConstructorStatement", IRTempAssignDirectConstructorStatement.jsonEmit_IRTempAssignDirectConstructorStatement(stmt)];
+        else if(stmt instanceof IRTempAssignMultiStepStatement) {
+            return ["TempAssignMultiStepStatement", IRTempAssignMultiStepStatement.jsonEmit_IRTempAssignMultiStepStatement(stmt)];
         }
         else if(stmt instanceof IRVariableDeclarationStatement) {
             return ["VariableDeclarationStatement", IRVariableDeclarationStatement.jsonEmit_IRVariableDeclarationStatement(stmt)];
@@ -1206,32 +1187,14 @@ abstract class IRStatement {
         else if(stmt instanceof IRVariableInitializationStatement) {
             return ["VariableInitializationStatement", IRVariableInitializationStatement.jsonEmit_IRVariableInitializationStatement(stmt)];
         }
-        else if(stmt instanceof IRVariableInitializationDirectInvokeStatement) {
-            return ["VariableInitializationDirectInvokeStatement", IRVariableInitializationDirectInvokeStatement.jsonEmit_IRVariableInitializationDirectInvokeStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableInitializationDirectInvokeWithImplicitStatement) {
-            return ["VariableInitializationDirectInvokeWithImplicitStatement", IRVariableInitializationDirectInvokeWithImplicitStatement.jsonEmit_IRVariableInitializationDirectInvokeWithImplicitStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableInitializationDirectConstructorStatement) {
-            return ["VariableInitializationDirectConstructorStatement", IRVariableInitializationDirectConstructorStatement.jsonEmit_IRVariableInitializationDirectConstructorStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableInitializationDirectConstructorWithBoxStatement) {
-            return ["VariableInitializationDirectConstructorWithBoxStatement", IRVariableInitializationDirectConstructorWithBoxStatement.jsonEmit_IRVariableInitializationDirectConstructorWithBoxStatement(stmt)];
+        else if(stmt instanceof IRVariableInitializationWConvertStatement) {
+            return ["VariableInitializationWConvertStatement", IRVariableInitializationWConvertStatement.jsonEmit_IRVariableInitializationWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRVariableAssignmentStatement) {
             return ["VariableAssignmentStatement", IRVariableAssignmentStatement.jsonEmit_IRVariableAssignmentStatement(stmt)];
         }
-        else if(stmt instanceof IRVariableAssignmentDirectInvokeStatement) {
-            return ["VariableAssignmentDirectInvokeStatement", IRVariableAssignmentDirectInvokeStatement.jsonEmit_IRVariableAssignmentDirectInvokeStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableAssignmentDirectInvokeWithImplicitStatement) {
-            return ["VariableAssignmentDirectInvokeWithImplicitStatement", IRVariableAssignmentDirectInvokeWithImplicitStatement.jsonEmit_IRVariableAssignmentDirectInvokeWithImplicitStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableAssignmentDirectConstructorStatement) {
-            return ["VariableAssignmentDirectConstructorStatement", IRVariableAssignmentDirectConstructorStatement.jsonEmit_IRVariableAssignmentDirectConstructorStatement(stmt)];
-        }
-        else if(stmt instanceof IRVariableAssignmentDirectConstructorWithBoxStatement) {
-            return ["VariableAssignmentDirectConstructorWithBoxStatement", IRVariableAssignmentDirectConstructorWithBoxStatement.jsonEmit_IRVariableAssignmentDirectConstructorWithBoxStatement(stmt)];
+        else if(stmt instanceof IRVariableAssignmentWConvertStatement) {
+            return ["VariableAssignmentWConvertStatement", IRVariableAssignmentWConvertStatement.jsonEmit_IRVariableAssignmentWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRUpdateLocalDirectStatement) {
             return ["UpdateLocalDirectStatement", IRUpdateLocalDirectStatement.jsonEmit_IRUpdateLocalDirectStatement(stmt)];
@@ -1242,23 +1205,14 @@ abstract class IRStatement {
         else if(stmt instanceof IRConstructorGenerateDefaultFieldStatement) {
             return ["ConstructorGenerateDefaultFieldStatement", IRConstructorGenerateDefaultFieldStatement.jsonEmit_IRConstructorGenerateDefaultFieldStatement(stmt)];
         }
-        else if(stmt instanceof IRReturnVoidSimpleStatement) {
-            return ["ReturnVoidSimpleStatement", IRReturnVoidSimpleStatement.jsonEmit_IRReturnVoidSimpleStatement(stmt)];
+        else if(stmt instanceof IRReturnVoidStatement) {
+            return ["ReturnVoidStatement", IRReturnVoidStatement.jsonEmit_IRReturnVoidStatement(stmt)];
         }
-        else if(stmt instanceof IRReturnValueSimpleStatement) {
-            return ["ReturnValueSimpleStatement", IRReturnValueSimpleStatement.jsonEmit_IRReturnValueSimpleStatement(stmt)];
+        else if(stmt instanceof IRReturnValueStatement) {
+            return ["ReturnValueStatement", IRReturnValueStatement.jsonEmit_IRReturnValueStatement(stmt)];
         }
-        else if(stmt instanceof IRReturnDirectInvokeStatement) {
-            return ["ReturnDirectInvokeStatement", IRReturnDirectInvokeStatement.jsonEmit_IRReturnDirectInvokeStatement(stmt)];
-        }
-        else if(stmt instanceof IRReturnDirectInvokeImplicitsStatement) {
-            return ["ReturnDirectInvokeImplicitsStatement", IRReturnDirectInvokeImplicitsStatement.jsonEmit_IRReturnDirectInvokeImplicitsStatement(stmt)];
-        }
-        else if(stmt instanceof IRReturnDirectConstructStatement) {
-            return ["ReturnDirectConstructStatement", IRReturnDirectConstructStatement.jsonEmit_IRReturnDirectConstructStatement(stmt)];
-        }
-        else if(stmt instanceof IRReturnDirectConstructWithBoxStatement) {
-            return ["ReturnDirectConstructWithBoxStatement", IRReturnDirectConstructWithBoxStatement.jsonEmit_IRReturnDirectConstructWithBoxStatement(stmt)];
+        else if(stmt instanceof IRReturnValueWConvertStatement) {
+            return ["ReturnValueWConvertStatement", IRReturnValueWConvertStatement.jsonEmit_IRReturnValueWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRVoidInvokeStatement) {
             return ["VoidInvokeStatement", IRVoidInvokeStatement.jsonEmit_IRVoidInvokeStatement(stmt)];
@@ -1354,14 +1308,8 @@ abstract class IRStatement {
             case "TempAssignExpressionStatement": {
                 return IRTempAssignExpressionStatement.jsonParse_IRTempAssignExpressionStatement(value);
             }
-            case "TempAssignStdInvokeStatement": {
-                return IRTempAssignStdInvokeStatement.jsonParse_IRTempAssignStdInvokeStatement(value);
-            }
-            case "TempAssignRefInvokeStatement": {
-                return IRTempAssignRefInvokeStatement.jsonParse_IRTempAssignRefInvokeStatement(value);
-            }
-            case "TempAssignDirectConstructorStatement": {
-                return IRTempAssignDirectConstructorStatement.jsonParse_IRTempAssignDirectConstructorStatement(value);
+            case "TempAssignMultiStepStatement": {
+                return IRTempAssignMultiStepStatement.jsonParse_IRTempAssignMultiStepStatement(value);
             }
             case "VariableDeclarationStatement": {
                 return IRVariableDeclarationStatement.jsonParse_IRVariableDeclarationStatement(value);
@@ -1369,32 +1317,14 @@ abstract class IRStatement {
             case "VariableInitializationStatement": {
                 return IRVariableInitializationStatement.jsonParse_IRVariableInitializationStatement(value);
             }
-            case "VariableInitializationDirectInvokeStatement": {
-                return IRVariableInitializationDirectInvokeStatement.jsonParse_IRVariableInitializationDirectInvokeStatement(value);
-            }
-            case "VariableInitializationDirectInvokeWithImplicitStatement": {
-                return IRVariableInitializationDirectInvokeWithImplicitStatement.jsonParse_IRVariableInitializationDirectInvokeWithImplicitStatement(value);
-            }
-            case "VariableInitializationDirectConstructorStatement": {
-                return IRVariableInitializationDirectConstructorStatement.jsonParse_IRVariableInitializationDirectConstructorStatement(value);
-            }
-            case "VariableInitializationDirectConstructorWithBoxStatement": {
-                return IRVariableInitializationDirectConstructorWithBoxStatement.jsonParse_IRVariableInitializationDirectConstructorWithBoxStatement(value);
+            case "VariableInitializationWConvertStatement": {
+                return IRVariableInitializationWConvertStatement.jsonParse_IRVariableInitializationWConvertStatement(value);
             }
             case "VariableAssignmentStatement": {
                 return IRVariableAssignmentStatement.jsonParse_IRVariableAssignmentStatement(value);
             }
-            case "VariableAssignmentDirectInvokeStatement": {
-                return IRVariableAssignmentDirectInvokeStatement.jsonParse_IRVariableAssignmentDirectInvokeStatement(value);
-            }
-            case "VariableAssignmentDirectInvokeWithImplicitStatement": {
-                return IRVariableAssignmentDirectInvokeWithImplicitStatement.jsonParse_IRVariableAssignmentDirectInvokeWithImplicitStatement(value);
-            }
-            case "VariableAssignmentDirectConstructorStatement": {
-                return IRVariableAssignmentDirectConstructorStatement.jsonParse_IRVariableAssignmentDirectConstructorStatement(value);
-            }
-            case "VariableAssignmentDirectConstructorWithBoxStatement": {
-                return IRVariableAssignmentDirectConstructorWithBoxStatement.jsonParse_IRVariableAssignmentDirectConstructorWithBoxStatement(value);
+            case "VariableAssignmentWConvertStatement": {
+                return IRVariableAssignmentWConvertStatement.jsonParse_IRVariableAssignmentWConvertStatement(value);
             }
             case "UpdateLocalDirectStatement": {
                 return IRUpdateLocalDirectStatement.jsonParse_IRUpdateLocalDirectStatement(value);
@@ -1405,23 +1335,14 @@ abstract class IRStatement {
             case "ConstructorGenerateDefaultFieldStatement": {
                 return IRConstructorGenerateDefaultFieldStatement.jsonParse_IRConstructorGenerateDefaultFieldStatement(value);
             }
-            case "ReturnVoidSimpleStatement": {
-                return IRReturnVoidSimpleStatement.jsonParse_IRReturnVoidSimpleStatement(value);
+            case "ReturnVoidStatement": {
+                return IRReturnVoidStatement.jsonParse_IRReturnVoidStatement(value);
             }
-            case "ReturnValueSimpleStatement": {
-                return IRReturnValueSimpleStatement.jsonParse_IRReturnValueSimpleStatement(value);
+            case "ReturnValueStatement": {
+                return IRReturnValueStatement.jsonParse_IRReturnValueStatement(value);
             }
-            case "ReturnDirectInvokeStatement": {
-                return IRReturnDirectInvokeStatement.jsonParse_IRReturnDirectInvokeStatement(value);
-            }
-            case "ReturnDirectInvokeImplicitsStatement": {
-                return IRReturnDirectInvokeImplicitsStatement.jsonParse_IRReturnDirectInvokeImplicitsStatement(value);
-            }
-            case "ReturnDirectConstructStatement": {
-                return IRReturnDirectConstructStatement.jsonParse_IRReturnDirectConstructStatement(value);
-            }
-            case "ReturnDirectConstructWithBoxStatement": {
-                return IRReturnDirectConstructWithBoxStatement.jsonParse_IRReturnDirectConstructWithBoxStatement(value);
+            case "ReturnValueWConvertStatement": {
+                return IRReturnValueWConvertStatement.jsonParse_IRReturnValueWConvertStatement(value);
             }
             case "VoidInvokeStatement": {
                 return IRVoidInvokeStatement.jsonParse_IRVoidInvokeStatement(value);
@@ -1554,8 +1475,45 @@ abstract class IRTempAssignStatement extends IRAtomicStatement {
     }
 }
 
+enum IRConvertHelperTag {
+    OptionOfNone,
+    FromSomeToOption,
+    FromOkToResult,
+    FromFailToResult,
+    FromEntityToConcept,
+    FromConceptToConcept
+}
+
+class IRConvertHelper {
+    readonly fromtype: IRTypeSignature;
+    readonly totype: IRTypeSignature;
+    readonly tag: IRConvertHelperTag;
+
+    constructor(fromtype: IRTypeSignature, totype: IRTypeSignature, tag: IRConvertHelperTag, ) {
+        this.fromtype = fromtype;
+        this.totype = totype;
+        this.tag = tag;
+    }
+
+    static jsonEmit_IRConvertHelper(helper: IRConvertHelper): object {
+        return {
+            fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.fromtype),
+            totype: IRTypeSignature.jsonEmit_IRTypeSignature(helper.totype),
+            tag: helper.tag
+        };
+    }
+
+    static jsonParse_IRConvertHelper(obj: any): IRConvertHelper {
+        return new IRConvertHelper(
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.fromtype),
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.totype),
+            obj.tag
+        );
+    }
+}
+
 /* Represent return statement that do not involve any ref/out/out?/inout parameters */
-abstract class IRReturnSimpleStatement extends IRAtomicStatement {
+abstract class IRReturnStatement extends IRAtomicStatement {
     constructor(tag: IRStatementTag) {
         super(tag);
     }
@@ -1564,12 +1522,12 @@ abstract class IRReturnSimpleStatement extends IRAtomicStatement {
         return true; 
     }
 
-    static jsonEmit_IRReturnSimpleStatement(stmt: IRReturnSimpleStatement): [string, object] {
+    static jsonEmit_IRReturnSimpleStatement(stmt: IRReturnStatement): [string, object] {
         return IRStatement.jsonEmit_IRStatement(stmt);
     }
 
-    static jsonParse_IRReturnSimpleStatement(obj: any): IRReturnSimpleStatement {
-        return IRStatement.jsonParse_IRStatement(obj) as IRReturnSimpleStatement;
+    static jsonParse_IRReturnSimpleStatement(obj: any): IRReturnStatement {
+        return IRStatement.jsonParse_IRStatement(obj) as IRReturnStatement;
     }
 }
 
@@ -4445,103 +4403,36 @@ class IRTempAssignExpressionStatement extends IRTempAssignStatement {
     }
 }
 
-class IRTempAssignStdInvokeStatement extends IRTempAssignStatement {
-    readonly rhs: IRInvokeSimpleExpression;
+class IRTempAssignMultiStepStatement extends IRTempAssignStatement {
+    readonly rhsops: IRAtomicStatement[];
+    readonly rhsexp: IRExpression;
 
-    constructor(tname: number, ttype: IRTypeSignature, rhs: IRInvokeSimpleExpression) {
-        super(IRStatementTag.IRTempAssignStdInvokeStatement, tname, ttype);
-        this.rhs = rhs;
+    constructor(tname: number, ttype: IRTypeSignature, rhsops: IRAtomicStatement[], rhsexp: IRExpression) {
+        super(IRStatementTag.IRTempAssignMultiStepStatement, tname, ttype);
+        this.rhsops = rhsops;
+        this.rhsexp = rhsexp;
     }
 
     override isSimpleStatement(): boolean {
         return false;
     }
 
-    static jsonEmit_IRTempAssignStdInvokeStatement(exp: IRTempAssignStdInvokeStatement): object {
+    static jsonEmit_IRTempAssignMultiStepStatement(exp: IRTempAssignMultiStepStatement): object {
         const nval = IRTempAssignStatement.jsonEmitMeta_IRTempAssignStatement(exp);
 
         return {
             ...nval,
-            rhs: IRExpression.jsonEmit_IRExpression(exp.rhs)
+            rhsops: exp.rhsops.map(IRAtomicStatement.jsonEmit_IRAtomicStatement),
+            rhsexp: IRExpression.jsonEmit_IRExpression(exp.rhsexp)
         };
     }
 
-    static jsonParse_IRTempAssignStdInvokeStatement(obj: any): IRTempAssignStdInvokeStatement {
+    static jsonParse_IRTempAssignMultiStepStatement(obj: any): IRTempAssignMultiStepStatement {
         const nval = IRTempAssignStatement.jsonParseMeta_IRTempAssignStatement(obj);
-        const rhs = IRInvokeSimpleExpression.jsonParse_IRInvokeSimpleExpression(obj.rhs);
+        const rhsops = obj.rhsops.map(IRAtomicStatement.jsonParse_IRAtomicStatement);
+        const rhsexp = IRExpression.jsonParse_IRExpression(obj.rhsexp);
 
-        return new IRTempAssignStdInvokeStatement(...nval, rhs);
-    }
-}
-
-//We definitely need to have the var type include the ref/out/intout.. placeholder info AND may need to check error results on this in smt
-class IRTempAssignRefInvokeStatement extends IRTempAssignStatement {
-    readonly ivar: string; //the implicit variable to assign the returned ref/out/out?/inout parameter
-    readonly ivartype: IRTypeSignature;
-    readonly passkind : IRImplicitInvokeArgPassKind;
-    readonly rhs: IRInvokeImplicitsExpression;
-
-    constructor(tname: number, ttype: IRTypeSignature, ivar: string, ivartype: IRTypeSignature, passkind: IRImplicitInvokeArgPassKind, rhs: IRInvokeImplicitsExpression) {
-        super(IRStatementTag.IRTempAssignRefInvokeStatement, tname, ttype);
-        this.ivar = ivar;
-        this.ivartype = ivartype;
-        this.passkind = passkind;
-        this.rhs = rhs;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRTempAssignRefInvokeStatement(exp: IRTempAssignRefInvokeStatement): object {
-        const nval = IRTempAssignStatement.jsonEmitMeta_IRTempAssignStatement(exp);
-
-        return {
-            ...nval,
-            ivar: exp.ivar,
-            ivartype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.ivartype),
-            passkind: `Assembly::${exp.passkind}`,
-            rhs: IRInvokeImplicitsExpression.jsonEmit_IRInvokeImplicitsExpression(exp.rhs)
-        };
-    }
-
-    static jsonParse_IRTempAssignRefInvokeStatement(obj: any): IRTempAssignRefInvokeStatement {
-        const nval = IRTempAssignStatement.jsonParseMeta_IRTempAssignStatement(obj);
-        const ivar = obj.ivar;
-        const ivartype = IRTypeSignature.jsonParse_IRTypeSignature(obj.ivartype);
-        const passkind = obj.passkind.replace("Assembly::", "");
-        const rhs = IRInvokeImplicitsExpression.jsonParse_IRInvokeImplicitsExpression(obj.rhs);
-
-        return new IRTempAssignRefInvokeStatement(...nval, ivar, ivartype, passkind, rhs);
-    }
-}
-
-class IRTempAssignDirectConstructorStatement extends IRTempAssignStatement {
-    readonly rhs: IRConstructExpression;
-
-    constructor(tname: number, ttype: IRTypeSignature, rhs: IRConstructExpression) {
-        super(IRStatementTag.IRTempAssignDirectConstructorStatement, tname, ttype);
-        this.rhs = rhs;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRTempAssignDirectConstructorStatement(exp: IRTempAssignDirectConstructorStatement): object {
-        const nval = IRTempAssignStatement.jsonEmitMeta_IRTempAssignStatement(exp);
-
-        return {
-            ...nval,
-            rhs: IRConstructExpression.jsonEmit_IRConstructExpression(exp.rhs)
-        };
-    }
-
-    static jsonParse_IRTempAssignDirectConstructorStatement(obj: any): IRTempAssignDirectConstructorStatement {
-        const nval = IRTempAssignStatement.jsonParseMeta_IRTempAssignStatement(obj);
-        const rhs = IRConstructExpression.jsonParse_IRConstructExpression(obj.rhs);
-
-        return new IRTempAssignDirectConstructorStatement(...nval, rhs);
+        return new IRTempAssignMultiStepStatement(...nval, rhsops, rhsexp);
     }
 }
 
@@ -4575,10 +4466,10 @@ class IRVariableDeclarationStatement extends IRAtomicStatement {
 class IRVariableInitializationStatement extends IRAtomicStatement {
     readonly vname: string;
     readonly vtype: IRTypeSignature;
-    readonly initexp: IRSimpleExpression;
+    readonly initexp: IRExpression;
     readonly isconst: boolean;
 
-    constructor(vname: string, vtype: IRTypeSignature, initexp: IRSimpleExpression, isconst: boolean) {
+    constructor(vname: string, vtype: IRTypeSignature, initexp: IRExpression, isconst: boolean) {
         super(IRStatementTag.IRVariableInitializationStatement);
         this.vname = vname;
         this.vtype = vtype;
@@ -4594,164 +4485,62 @@ class IRVariableInitializationStatement extends IRAtomicStatement {
         return {
             vname: exp.vname,
             vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            initexp: IRSimpleExpression.jsonEmit_IRSimpleExpression(exp.initexp),
+            initexp: IRExpression.jsonEmit_IRExpression(exp.initexp),
             isconst: exp.isconst
         };
     }
 
     static jsonParse_IRVariableInitializationStatement(obj: any): IRVariableInitializationStatement {
         const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const initexp = IRSimpleExpression.jsonParse_IRSimpleExpression(obj.initexp);
+        const initexp = IRExpression.jsonParse_IRExpression(obj.initexp);
         return new IRVariableInitializationStatement(obj.vname, vtype, initexp, obj.isconst);
     }
 }
 
-class IRVariableInitializationDirectInvokeStatement extends IRAtomicStatement {
+class IRVariableInitializationWConvertStatement extends IRAtomicStatement {
     readonly vname: string;
     readonly vtype: IRTypeSignature;
-    readonly initexp: IRInvokeDirectExpression;
+    readonly convert: IRConvertHelper;
+    readonly initexp: IRExpression;
     readonly isconst: boolean;
 
-    constructor(vname: string, vtype: IRTypeSignature, initexp: IRInvokeDirectExpression, isconst: boolean) {
-        super(IRStatementTag.IRVariableInitializationDirectInvokeStatement);
+    constructor(vname: string, vtype: IRTypeSignature, convert: IRConvertHelper, initexp: IRExpression, isconst: boolean) {
+        super(IRStatementTag.IRVariableInitializationWConvertStatement);
         this.vname = vname;
         this.vtype = vtype;
+        this.convert = convert;
         this.initexp = initexp;
         this.isconst = isconst;
     }
 
     override isSimpleStatement(): boolean {
-        return false;
+        return this.initexp.isSimpleExpression();
     }
 
-    static jsonEmit_IRVariableInitializationDirectInvokeStatement(exp: IRVariableInitializationDirectInvokeStatement): object {
+    static jsonEmit_IRVariableInitializationWConvertStatement(exp: IRVariableInitializationWConvertStatement): object {
         return {
             vname: exp.vname,
             vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            initexp: IRInvokeDirectExpression.jsonEmit_IRInvokeDirectExpression(exp.initexp),
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            initexp: IRExpression.jsonEmit_IRExpression(exp.initexp),
             isconst: exp.isconst
         };
     }
 
-    static jsonParse_IRVariableInitializationDirectInvokeStatement(obj: any): IRVariableInitializationDirectInvokeStatement {
+    static jsonParse_IRVariableInitializationWConvertStatement(obj: any): IRVariableInitializationWConvertStatement {
         const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const initexp = IRInvokeDirectExpression.jsonParse_IRInvokeDirectExpression(obj.initexp);
-        return new IRVariableInitializationDirectInvokeStatement(obj.vname, vtype, initexp, obj.isconst);
-    }
-}
-
-class IRVariableInitializationDirectInvokeWithImplicitStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly initexp: IRInvokeImplicitsExpression;
-    readonly isconst: boolean;
-
-    constructor(vname: string, vtype: IRTypeSignature, initexp: IRInvokeImplicitsExpression, isconst: boolean) {
-        super(IRStatementTag.IRVariableInitializationDirectInvokeWithImplicitStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.initexp = initexp;
-        this.isconst = isconst;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableInitializationDirectInvokeWithImplicitStatement(exp: IRVariableInitializationDirectInvokeWithImplicitStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            initexp: IRInvokeImplicitsExpression.jsonEmit_IRInvokeImplicitsExpression(exp.initexp),
-            isconst: exp.isconst
-        };
-    }
-
-    static jsonParse_IRVariableInitializationDirectInvokeWithImplicitStatement(obj: any): IRVariableInitializationDirectInvokeWithImplicitStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const initexp = IRInvokeImplicitsExpression.jsonParse_IRInvokeImplicitsExpression(obj.initexp);
-        return new IRVariableInitializationDirectInvokeWithImplicitStatement(obj.vname, vtype, initexp, obj.isconst);
-    }
-}
-
-class IRVariableInitializationDirectConstructorStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly initexp: IRConstructExpression;
-    readonly isconst: boolean;
-
-    constructor(vname: string, vtype: IRTypeSignature, initexp: IRConstructExpression, isconst: boolean) {
-        super(IRStatementTag.IRVariableInitializationDirectConstructorStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.initexp = initexp;
-        this.isconst = isconst;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableInitializationDirectConstructorStatement(exp: IRVariableInitializationDirectConstructorStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            initexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.initexp),
-            isconst: exp.isconst
-        };
-    }
-
-    static jsonParse_IRVariableInitializationDirectConstructorStatement(obj: any): IRVariableInitializationDirectConstructorStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const initexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.initexp);
-        return new IRVariableInitializationDirectConstructorStatement(obj.vname, vtype, initexp, obj.isconst);
-    }
-}
-
-class IRVariableInitializationDirectConstructorWithBoxStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly fromtype: IRTypeSignature;
-    readonly initexp: IRConstructExpression;
-    readonly isconst: boolean;
-
-    constructor(vname: string, vtype: IRTypeSignature, fromtype: IRTypeSignature, initexp: IRConstructExpression, isconst: boolean) {
-        super(IRStatementTag.IRVariableInitializationDirectConstructorWithBoxStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.fromtype = fromtype;
-        this.initexp = initexp;
-        this.isconst = isconst;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableInitializationDirectConstructorWithBoxStatement(exp: IRVariableInitializationDirectConstructorWithBoxStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.fromtype),
-            initexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.initexp),
-            isconst: exp.isconst
-        };
-    }
-
-    static jsonParse_IRVariableInitializationDirectConstructorWithBoxStatement(obj: any): IRVariableInitializationDirectConstructorWithBoxStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const fromtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.fromtype);
-        const initexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.initexp);
-        return new IRVariableInitializationDirectConstructorWithBoxStatement(obj.vname, vtype, fromtype, initexp, obj.isconst);
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const initexp = IRExpression.jsonParse_IRExpression(obj.initexp);
+        return new IRVariableInitializationWConvertStatement(obj.vname, vtype, convert, initexp, obj.isconst);
     }
 }
 
 class IRVariableAssignmentStatement extends IRAtomicStatement {
     readonly vname: string;
     readonly vtype: IRTypeSignature;
-    readonly aexp: IRSimpleExpression;
+    readonly aexp: IRExpression;
 
-    constructor(vname: string, vtype: IRTypeSignature, aexp: IRSimpleExpression) {
+    constructor(vname: string, vtype: IRTypeSignature, aexp: IRExpression) {
         super(IRStatementTag.IRVariableAssignmentStatement);
         this.vname = vname;
         this.vtype = vtype;
@@ -4766,142 +4555,49 @@ class IRVariableAssignmentStatement extends IRAtomicStatement {
         return {
             vname: exp.vname,
             vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            aexp: IRSimpleExpression.jsonEmit_IRSimpleExpression(exp.aexp)
+            aexp: IRExpression.jsonEmit_IRExpression(exp.aexp)
         };
     }
 
     static jsonParse_IRVariableAssignmentStatement(obj: any): IRVariableAssignmentStatement {
         const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const aexp = IRSimpleExpression.jsonParse_IRSimpleExpression(obj.aexp);
+        const aexp = IRExpression.jsonParse_IRExpression(obj.aexp);
         return new IRVariableAssignmentStatement(obj.vname, vtype, aexp);
     }
 }
 
-class IRVariableAssignmentDirectInvokeStatement extends IRAtomicStatement {
+class IRVariableAssignmentWConvertStatement extends IRAtomicStatement {
     readonly vname: string;
     readonly vtype: IRTypeSignature;
-    readonly aexp: IRInvokeDirectExpression;
+    readonly convert: IRConvertHelper;
+    readonly aexp: IRExpression;
 
-    constructor(vname: string, vtype: IRTypeSignature, aexp: IRInvokeDirectExpression) {
-        super(IRStatementTag.IRVariableAssignmentDirectInvokeStatement);
+    constructor(vname: string, vtype: IRTypeSignature, convert: IRConvertHelper, aexp: IRExpression) {
+        super(IRStatementTag.IRVariableAssignmentWConvertStatement);
         this.vname = vname;
         this.vtype = vtype;
+        this.convert = convert;
         this.aexp = aexp;
     }
 
     override isSimpleStatement(): boolean {
-        return false;
+        return this.aexp.isSimpleExpression();
     }
 
-    static jsonEmit_IRVariableAssignmentDirectInvokeStatement(exp: IRVariableAssignmentDirectInvokeStatement): object {
+    static jsonEmit_IRVariableAssignmentWConvertStatement(exp: IRVariableAssignmentWConvertStatement): object {
         return {
             vname: exp.vname,
             vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            aexp: IRInvokeDirectExpression.jsonEmit_IRInvokeDirectExpression(exp.aexp)
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            aexp: IRExpression.jsonEmit_IRExpression(exp.aexp)
         };
     }
 
-    static jsonParse_IRVariableAssignmentDirectInvokeStatement(obj: any): IRVariableAssignmentDirectInvokeStatement {
+    static jsonParse_IRVariableAssignmentWConvertStatement(obj: any): IRVariableAssignmentWConvertStatement {
         const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const aexp = IRInvokeDirectExpression.jsonParse_IRInvokeDirectExpression(obj.aexp);
-        return new IRVariableAssignmentDirectInvokeStatement(obj.vname, vtype, aexp);
-    }
-}
-
-class IRVariableAssignmentDirectInvokeWithImplicitStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly aexp: IRInvokeImplicitsExpression;
-
-    constructor(vname: string, vtype: IRTypeSignature, aexp: IRInvokeImplicitsExpression) {
-        super(IRStatementTag.IRVariableAssignmentDirectInvokeWithImplicitStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.aexp = aexp;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableAssignmentDirectInvokeWithImplicitStatement(exp: IRVariableAssignmentDirectInvokeWithImplicitStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            aexp: IRInvokeImplicitsExpression.jsonEmit_IRInvokeImplicitsExpression(exp.aexp)
-        };
-    }
-
-    static jsonParse_IRVariableAssignmentDirectInvokeWithImplicitStatement(obj: any): IRVariableAssignmentDirectInvokeWithImplicitStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const aexp = IRInvokeImplicitsExpression.jsonParse_IRInvokeImplicitsExpression(obj.aexp);
-        return new IRVariableAssignmentDirectInvokeWithImplicitStatement(obj.vname, vtype, aexp);
-    }
-}
-
-class IRVariableAssignmentDirectConstructorStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly aexp: IRConstructExpression;
-
-    constructor(vname: string, vtype: IRTypeSignature, aexp: IRConstructExpression) {
-        super(IRStatementTag.IRVariableAssignmentDirectConstructorStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.aexp = aexp;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableAssignmentDirectConstructorStatement(exp: IRVariableAssignmentDirectConstructorStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            aexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.aexp)
-        };
-    }
-
-    static jsonParse_IRVariableAssignmentDirectConstructorStatement(obj: any): IRVariableAssignmentDirectConstructorStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const aexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.aexp);
-        return new IRVariableAssignmentDirectConstructorStatement(obj.vname, vtype, aexp);
-    }
-}
-
-class IRVariableAssignmentDirectConstructorWithBoxStatement extends IRAtomicStatement {
-    readonly vname: string;
-    readonly vtype: IRTypeSignature;
-    readonly fromtype: IRTypeSignature;
-    readonly aexp: IRConstructExpression;
-
-    constructor(vname: string, vtype: IRTypeSignature, fromtype: IRTypeSignature, aexp: IRConstructExpression) {
-        super(IRStatementTag.IRVariableAssignmentDirectConstructorWithBoxStatement);
-        this.vname = vname;
-        this.vtype = vtype;
-        this.fromtype = fromtype;
-        this.aexp = aexp;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRVariableAssignmentDirectConstructorWithBoxStatement(exp: IRVariableAssignmentDirectConstructorWithBoxStatement): object {
-        return {
-            vname: exp.vname,
-            vtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.vtype),
-            fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.fromtype),
-            aexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.aexp)
-        };
-    }
-
-    static jsonParse_IRVariableAssignmentDirectConstructorWithBoxStatement(obj: any): IRVariableAssignmentDirectConstructorWithBoxStatement {
-        const vtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.vtype);
-        const fromtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.fromtype);
-        const aexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.aexp);
-        return new IRVariableAssignmentDirectConstructorWithBoxStatement(obj.vname, vtype, fromtype, aexp);
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const aexp = IRExpression.jsonParse_IRExpression(obj.aexp);
+        return new IRVariableAssignmentWConvertStatement(obj.vname, vtype, convert, aexp);
     }
 }
 
@@ -5000,29 +4696,29 @@ class IRConstructorGenerateDefaultFieldStatement extends IRAtomicStatement {
 //TODO: lots more statement types here
 //
 
-class IRReturnVoidSimpleStatement extends IRReturnSimpleStatement {
+class IRReturnVoidStatement extends IRReturnStatement {
     constructor() {
-        super(IRStatementTag.IRReturnVoidSimpleStatement);
+        super(IRStatementTag.IRReturnVoidStatement);
     }
 
     override isSimpleStatement(): boolean {
         return true;
     }
 
-    static jsonEmit_IRReturnVoidSimpleStatement(exp: IRReturnVoidSimpleStatement): object {
+    static jsonEmit_IRReturnVoidStatement(exp: IRReturnVoidStatement): object {
         return {};
     }
 
-    static jsonParse_IRReturnVoidSimpleStatement(obj: any): IRReturnVoidSimpleStatement {
-        return new IRReturnVoidSimpleStatement();
+    static jsonParse_IRReturnVoidStatement(obj: any): IRReturnVoidStatement {
+        return new IRReturnVoidStatement();
     }
 }
 
-class IRReturnValueSimpleStatement extends IRReturnSimpleStatement {
-    readonly retexp: IRSimpleExpression;
+class IRReturnValueStatement extends IRReturnStatement {
+    readonly retexp: IRExpression;
 
-    constructor(retexp: IRSimpleExpression) {
-        super(IRStatementTag.IRReturnValueSimpleStatement);
+    constructor(retexp: IRExpression) {
+        super(IRStatementTag.IRReturnValueStatement);
         this.retexp = retexp;
     }
 
@@ -5030,118 +4726,43 @@ class IRReturnValueSimpleStatement extends IRReturnSimpleStatement {
         return this.retexp.isSimpleExpression();
     }
 
-    static jsonEmit_IRReturnValueSimpleStatement(exp: IRReturnValueSimpleStatement): object {
+    static jsonEmit_IRReturnValueStatement(exp: IRReturnValueStatement): object {
         return {
-            retexp: IRSimpleExpression.jsonEmit_IRSimpleExpression(exp.retexp)
+            retexp: IRExpression.jsonEmit_IRExpression(exp.retexp)
         };
     }
 
-    static jsonParse_IRReturnValueSimpleStatement(obj: any): IRReturnValueSimpleStatement {
-        const retexp = IRSimpleExpression.jsonParse_IRSimpleExpression(obj.retexp);
-        return new IRReturnValueSimpleStatement(retexp);
+    static jsonParse_IRReturnValueStatement(obj: any): IRReturnValueStatement {
+        const retexp = IRExpression.jsonParse_IRExpression(obj.retexp);
+        return new IRReturnValueStatement(retexp);
     }
 }
 
-class IRReturnDirectInvokeStatement extends IRReturnSimpleStatement {
-    readonly retexp: IRInvokeDirectExpression;
+class IRReturnValueWConvertStatement extends IRReturnStatement {
+    readonly convert: IRConvertHelper;
+    readonly retexp: IRExpression;
 
-    constructor(retexp: IRInvokeDirectExpression) {
-        super(IRStatementTag.IRReturnDirectInvokeStatement);
+    constructor(convert: IRConvertHelper, retexp: IRExpression) {
+        super(IRStatementTag.IRReturnValueWConvertStatement);
+        this.convert = convert;
         this.retexp = retexp;
     }
 
     override isSimpleStatement(): boolean {
-        return false;
+        return this.retexp.isSimpleExpression();
     }
 
-    static jsonEmit_IRReturnDirectInvokeStatement(exp: IRReturnDirectInvokeStatement): object {
+    static jsonEmit_IRReturnValueWConvertStatement(exp: IRReturnValueWConvertStatement): object {
         return {
-            retexp: IRInvokeDirectExpression.jsonEmit_IRInvokeDirectExpression(exp.retexp)
+            convert: IRConvertHelper.jsonEmit_IRConvertHelper(exp.convert),
+            retexp: IRExpression.jsonEmit_IRExpression(exp.retexp)
         };
     }
 
-    static jsonParse_IRReturnDirectInvokeStatement(obj: any): IRReturnDirectInvokeStatement {
-        const retexp = IRInvokeDirectExpression.jsonParse_IRInvokeDirectExpression(obj.retexp);
-        return new IRReturnDirectInvokeStatement(retexp);
-    }
-}
-
-class IRReturnDirectInvokeImplicitsStatement extends IRReturnSimpleStatement {
-    readonly retexp: IRInvokeImplicitsExpression;
-
-    constructor(retexp: IRInvokeImplicitsExpression) {
-        super(IRStatementTag.IRReturnDirectInvokeImplicitsStatement);
-        this.retexp = retexp;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRReturnDirectInvokeImplicitsStatement(exp: IRReturnDirectInvokeImplicitsStatement): object {
-        return {
-            retexp: IRInvokeImplicitsExpression.jsonEmit_IRInvokeImplicitsExpression(exp.retexp)
-        };
-    }
-
-    static jsonParse_IRReturnDirectInvokeImplicitsStatement(obj: any): IRReturnDirectInvokeImplicitsStatement {
-        const retexp = IRInvokeImplicitsExpression.jsonParse_IRInvokeImplicitsExpression(obj.retexp);
-        return new IRReturnDirectInvokeImplicitsStatement(retexp);
-    }
-}
-
-class IRReturnDirectConstructStatement extends IRReturnSimpleStatement {
-    readonly retexp: IRConstructExpression;
-
-    constructor(retexp: IRConstructExpression) {
-        super(IRStatementTag.IRReturnDirectConstructStatement);
-        this.retexp = retexp;
-    }
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRReturnDirectConstructStatement(exp: IRReturnDirectConstructStatement): object {
-        return {
-            retexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.retexp)
-        };
-    }
-
-    static jsonParse_IRReturnDirectConstructStatement(obj: any): IRReturnDirectConstructStatement {
-        const retexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.retexp);
-        return new IRReturnDirectConstructStatement(retexp);
-    }
-}
-
-class IRReturnDirectConstructWithBoxStatement extends IRReturnSimpleStatement {
-    readonly retexp: IRConstructExpression;
-    readonly fromtype: IRTypeSignature;
-    readonly totype: IRTypeSignature;
-
-    constructor(retexp: IRConstructExpression, fromtype: IRTypeSignature, totype: IRTypeSignature) {
-        super(IRStatementTag.IRReturnDirectConstructWithBoxStatement);
-        this.retexp = retexp;
-        this.fromtype = fromtype;
-        this.totype = totype;
-    }
-
-    override isSimpleStatement(): boolean {
-        return false;
-    }
-
-    static jsonEmit_IRReturnDirectConstructWithBoxStatement(exp: IRReturnDirectConstructWithBoxStatement): object {
-        return {
-            retexp: IRConstructExpression.jsonEmit_IRConstructExpression(exp.retexp),
-            fromtype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.fromtype),
-            totype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.totype)
-        };
-    }
-
-    static jsonParse_IRReturnDirectConstructWithBoxStatement(obj: any): IRReturnDirectConstructWithBoxStatement {
-        const retexp = IRConstructExpression.jsonParse_IRConstructExpression(obj.retexp);
-        const fromtype = IRTypeSignature.jsonParse_IRTypeSignature(obj.fromtype);
-        const totype = IRTypeSignature.jsonParse_IRTypeSignature(obj.totype);
-        return new IRReturnDirectConstructWithBoxStatement(retexp, fromtype, totype);
+    static jsonParse_IRReturnValueWConvertStatement(obj: any): IRReturnValueWConvertStatement {
+        const convert = IRConvertHelper.jsonParse_IRConvertHelper(obj.convert);
+        const retexp = IRExpression.jsonParse_IRExpression(obj.retexp);
+        return new IRReturnValueWConvertStatement(convert, retexp);
     }
 }
 
@@ -6134,21 +5755,24 @@ export {
     IRConceptRepresentationOfTypeExpression, IRIsConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRStaticIsTypeSubtypeOfExpression,
     IRBoxEntityToConceptRepresentationExpression, IRUnboxEntityFromConceptRepresentationExpression, IRConvertConceptRepresentationExpression,
 
-    IRStatementTag, IRStatement, IRAtomicStatement, IRReturnSimpleStatement,
+    IRStatementTag, IRStatement, IRAtomicStatement, IRReturnStatement,
+
+    IRConvertHelperTag, IRConvertHelper,
+
     IRErrorCheckStatement, IRErrorBinArithCheckStatement,
 
     IRNopStatement,
-    IRTempAssignStatement, IRTempAssignExpressionStatement, IRTempAssignStdInvokeStatement, IRTempAssignRefInvokeStatement, IRTempAssignDirectConstructorStatement,
+    IRTempAssignStatement, IRTempAssignExpressionStatement, IRTempAssignMultiStepStatement,
 
     IRVariableDeclarationStatement, 
-    IRVariableInitializationStatement, IRVariableInitializationDirectInvokeStatement, IRVariableInitializationDirectInvokeWithImplicitStatement, IRVariableInitializationDirectConstructorStatement, IRVariableInitializationDirectConstructorWithBoxStatement,
-    IRVariableAssignmentStatement, IRVariableAssignmentDirectInvokeStatement, IRVariableAssignmentDirectInvokeWithImplicitStatement, IRVariableAssignmentDirectConstructorStatement, IRVariableAssignmentDirectConstructorWithBoxStatement,
+    IRVariableInitializationStatement, IRVariableInitializationWConvertStatement,
+    IRVariableAssignmentStatement, IRVariableAssignmentWConvertStatement,
     
     IRUpdateLocalDirectStatement, IRUpdateParamDirectStatement,
 
     IRConstructorGenerateDefaultFieldStatement,
 
-    IRReturnVoidSimpleStatement, IRReturnValueSimpleStatement, IRReturnDirectInvokeStatement, IRReturnDirectInvokeImplicitsStatement, IRReturnDirectConstructStatement, IRReturnDirectConstructWithBoxStatement,
+    IRReturnVoidStatement, IRReturnValueStatement, IRReturnValueWConvertStatement,
     
     IRVoidInvokeStatement,
 

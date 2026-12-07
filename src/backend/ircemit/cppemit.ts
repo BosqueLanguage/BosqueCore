@@ -2,7 +2,7 @@ import { TransformCPPNameManager } from "./namemgr.js";
 import { FieldOffsetInfo, LayoutTag, LIST_T_INLINE_CAPACITY, LIST_T_LEAF_CAPACITY, TypeInfo, TypeInfoManager } from "./typeinfomgr.js";
 
 import { MAX_SAFE_INT, MAX_SAFE_NAT, MIN_SAFE_INT } from "../../frontend/assembly.js";
-import { IRExpression, IRExpressionTag, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRLiteralExpression, IRImmediateExpression, IRLiteralTypedExpression, IRLiteralTypedCStringExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessParameterVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessEnumExpression, IRAccessTempVariableExpression, IRSimpleExpression, IRAtomicStatement, IRStatement, IRStatementTag, IRPrefixNotOpExpression, IRPrefixPlusOpExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRReturnValueSimpleStatement, IRErrorAdditionBoundsCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRErrorDivisionByZeroCheckStatement, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRAbortStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRTempAssignExpressionStatement, IRTypeDeclInvariantCheckStatement, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRChkLogicImpliesShortCircuitStatement, IRPreconditionCheckStatement, IRPostconditionCheckStatement, IRVariableInitializationDirectInvokeStatement, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRAssertStatement, IRBuiltinBody, IRStandardBody, IRHoleBody, IRIsNoneOptionExpression, IRBinKeyEqDirectExpression, IRIsOptionEqValueExpression, IRIsSomeNeqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRConstructorSomeTypeExpression, IRLiteralOptionOfNoneExpression, IRConstructOptionFromSomeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRBinKeyNeqDirectExpression, IRBinKeyLessDirectExpression, IRSimpleIfStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IRReturnDirectConstructStatement, IRReturnDirectInvokeStatement, IRReturnDirectInvokeImplicitsStatement, IRVariableInitializationDirectConstructorStatement, IREntityInvariantCheckStatement, IRBoxEntityToConceptRepresentationExpression, IRVariableAssignmentStatement, IRVariableAssignmentDirectInvokeStatement, IRVariableAssignmentDirectConstructorStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRInvokeSimpleExpression, IRVariableInitializationDirectInvokeWithImplicitStatement, IRVariableAssignmentDirectInvokeWithImplicitStatement, IRReturnDirectConstructWithBoxStatement, IRInvokeSimpleWithImplicitsExpression, IRTempAssignRefInvokeStatement, IRTempAssignStdInvokeStatement, IRVoidInvokeStatement, IRVariableInitializationDirectConstructorWithBoxStatement, IRVariableAssignmentDirectConstructorWithBoxStatement, IRLiteralFormatCStringExpression, IRLiteralFormatStringExpression, IRInterpolateFormatCStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRTypeDeclFormatCheckCStringStatement, IRLiteralTypedStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldVirtualExpression, IRIsConceptRepresentationOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRStaticIsTypeSubtypeOfExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConvertConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRBlockStatement, IRErrorExhaustiveStatement, IRTypeDeclNumericRangeCheckStatement, IRTempAssignDirectConstructorStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEntryTypeExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateLocalDirectStatement, IRUpdateParamDirectStatement, IRConstructorAPISuccessTypeExpression, IRInvokeCallAgentOrAPIExpression, IRConstructorListPassthroughExpression, IRConstructorListMixedExpression, IRLiteralByteBufferExpression, IRInterpolateFormatStringExpression, IRTypeDeclFormatCheckUnicodeStringStatement, IRDebugStatement, IRInvokeTaskActionExpression, IRAbstractBody, IRConstructorGenerateDefaultFieldStatement, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression } from "../irdefs/irbody.js";
+import { IRExpression, IRExpressionTag, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRLiteralExpression, IRImmediateExpression, IRLiteralTypedExpression, IRLiteralTypedCStringExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessParameterVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessEnumExpression, IRAccessTempVariableExpression, IRSimpleExpression, IRAtomicStatement, IRStatement, IRStatementTag, IRPrefixNotOpExpression, IRPrefixPlusOpExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRReturnValueStatement, IRErrorAdditionBoundsCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRErrorDivisionByZeroCheckStatement, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRAbortStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRTempAssignExpressionStatement, IRTypeDeclInvariantCheckStatement, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRChkLogicImpliesShortCircuitStatement, IRPreconditionCheckStatement, IRPostconditionCheckStatement, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRAssertStatement, IRBuiltinBody, IRStandardBody, IRHoleBody, IRIsNoneOptionExpression, IRBinKeyEqDirectExpression, IRIsOptionEqValueExpression, IRIsSomeNeqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRConstructorSomeTypeExpression, IRLiteralOptionOfNoneExpression, IRConstructOptionFromSomeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRBinKeyNeqDirectExpression, IRBinKeyLessDirectExpression, IRSimpleIfStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IREntityInvariantCheckStatement, IRBoxEntityToConceptRepresentationExpression, IRVariableAssignmentStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRInvokeSimpleExpression, IRInvokeSimpleWithImplicitsExpression, IRVoidInvokeStatement, IRLiteralFormatCStringExpression, IRLiteralFormatStringExpression, IRInterpolateFormatCStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRTypeDeclFormatCheckCStringStatement, IRLiteralTypedStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldVirtualExpression, IRIsConceptRepresentationOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRStaticIsTypeSubtypeOfExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConvertConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRBlockStatement, IRErrorExhaustiveStatement, IRTypeDeclNumericRangeCheckStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEntryTypeExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateLocalDirectStatement, IRUpdateParamDirectStatement, IRConstructorAPISuccessTypeExpression, IRInvokeCallAgentOrAPIExpression, IRConstructorListPassthroughExpression, IRConstructorListMixedExpression, IRLiteralByteBufferExpression, IRInterpolateFormatStringExpression, IRTypeDeclFormatCheckUnicodeStringStatement, IRDebugStatement, IRInvokeTaskActionExpression, IRAbstractBody, IRConstructorGenerateDefaultFieldStatement, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression, IRTempAssignMultiStepStatement, IRVariableInitializationWConvertStatement, IRVariableAssignmentWConvertStatement, IRReturnValueWConvertStatement, IRConvertHelper, IRConvertHelperTag } from "../irdefs/irbody.js";
 import { IRAbstractCollectionTypeDecl, IRAbstractConceptTypeDecl, IRAbstractEntityTypeDecl, IRAbstractNominalTypeDecl, IRAPIDeniedTypeDecl, IRAPIDroppedTypeDecl, IRAPIErrorTypeDecl, IRAPIRejectedTypeDecl, IRAPIResultEntityTypeDecl, IRAPIResultTypeDecl, IRAPISuccessTypeDecl, IRAssembly, IRConceptTypeDecl, IRConstantDecl, IRConstructableTypeDecl, IRDatatypeMemberEntityTypeDecl, IRDatatypeTypeDecl, IREntityTypeDecl, IREnumTypeDecl, IRFailTypeDecl, IRInternalConceptTypeDecl, IRInvariantDecl, IRInvokeDecl, IRInvokeParameterDecl, IRLambdaParameterPackDecl, IRListTypeDecl, IRMapEntryTypeDecl, IRMapTypeDecl, IRMemberFieldDecl, IROkTypeDecl, IROptionTypeDecl, IRPostConditionDecl, IRPreConditionDecl, IRPrimitiveEntityTypeDecl, IRResultTypeDecl, IRSomeTypeDecl, IRTaskActionDecl, IRTaskDecl, IRTypedeclSimpleTypeDecl, IRTypedeclBoundedTypeDecl, IRTypedeclCStringTypeDecl, IRTypedeclStringTypeDecl, IRValidateDecl, IRTypedeclAbstractTypeDecl, IRVInvokeInfo, IRInvokeMetaDecl, IRSetTypeDecl } from "../irdefs/irassembly.js";
 import { IRDashResultTypeSignature, IREListTypeSignature, IRFormatCStringTypeSignature, IRFormatStringTypeSignature, IRFormatTypeSignature, IRLambdaParameterPackTypeSignature, IRNominalTypeSignature, IRTypeSignature, IRVoidTypeSignature } from "../irdefs/irtype.js";
 import { IRCodeFileInfo, IRCRegex, IRURegex } from "../irdefs/irsupport.js";
@@ -163,7 +163,7 @@ class CPPEmitter {
         }
         else if(ttag === IRExpressionTag.IRLiteralOptionOfNoneExpression) {
             const cexp = exp as IRLiteralOptionOfNoneExpression;
-            return `${TransformCPPNameManager.convertTypeKey(cexp.opttype.tkeystr)}::none`
+            return `${TransformCPPNameManager.convertTypeKey(cexp.opttype.tkeystr)}::none`;
         }
         else if(ttag === IRExpressionTag.IRLiteralBoolExpression) {
             return (exp as IRLiteralBoolExpression).value ? "TRUE" : "FALSE";
@@ -857,6 +857,37 @@ class CPPEmitter {
         }
     }
 
+    private emitConvertHelpOp(expr: IRExpression, conv: IRConvertHelper): string {
+        if(conv.tag === IRConvertHelperTag.OptionOfNone) {
+            const nval = `${TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr)}::none`;
+            return expr instanceof IRSimpleExpression ? nval : `(static_cast<void>(${this.emitExpression(expr, true)}), ${nval})`;
+        }
+        else {
+            const wval = this.emitExpression(expr, true);
+     
+            if(conv.tag === IRConvertHelperTag.FromSomeToOption) {
+                return`${TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr)}{${wval}}`;
+            }
+            else if(conv.tag === IRConvertHelperTag.FromOkToResult) {
+                assert(false, `CPPEmitter: not implemented convert helper tag -- ${conv.tag}`);
+            }
+            else if(conv.tag === IRConvertHelperTag.FromFailToResult) {
+                assert(false, `CPPEmitter: not implemented convert helper tag -- ${conv.tag}`);
+            }
+            else if(conv.tag === IRConvertHelperTag.FromEntityToConcept) {
+                return`${TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr)}{${wval}}`;
+            }
+            else if(conv.tag === IRConvertHelperTag.FromConceptToConcept) {
+                const totype = TransformCPPNameManager.convertTypeKey(conv.totype.tkeystr);
+                const tounion =TransformCPPNameManager.generateNameForUnionType(conv.totype.tkeystr);
+                return `${wval}.convert<${totype}, ${tounion}>()`;
+            }
+            else {
+                assert(false, `CPPEmitter: Unknown IR convert helper tag -- ${conv.tag}`);
+            }
+        }
+    }
+
     private emitAtomicStatement(stmt: IRAtomicStatement): string {
         const ttag = stmt.tag;
 
@@ -870,26 +901,13 @@ class CPPEmitter {
             const wval = this.emitExpression(tase.rhs, true);
             return `${vdecltype} ${TransformCPPNameManager.convertTempVariable(tase.tvid)} = ${wval};`
         }
-        else if(ttag === IRStatementTag.IRTempAssignStdInvokeStatement) {
-            const tasi = stmt as IRTempAssignStdInvokeStatement;
-            
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(tasi.ttype.tkeystr);
-            const wval = this.emitExpression(tasi.rhs, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertTempVariable(tasi.tvid)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRTempAssignRefInvokeStatement) {
-            const tare = stmt as IRTempAssignRefInvokeStatement;
-            
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(tare.ttype.tkeystr);
-            const wval = this.emitExpression(tare.rhs, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertTempVariable(tare.tvid)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRTempAssignDirectConstructorStatement) {
-            const tadc = stmt as IRTempAssignDirectConstructorStatement;
+        else if(ttag === IRStatementTag.IRTempAssignMultiStepStatement) {
+            const tams = stmt as IRTempAssignMultiStepStatement;
 
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(tadc.ttype.tkeystr);
-            const wval = this.emitExpression(tadc.rhs, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertTempVariable(tadc.tvid)} = ${wval};`
+            const vdecltype = this.typeInfoManager.emitTypeAsStd(tams.ttype.tkeystr);
+            const rhsops = tams.rhsops.map((op) => this.emitAtomicStatement(op)).join(" ");
+            const rhsexp = this.emitExpression(tams.rhsexp, true);
+            return `${vdecltype} ${TransformCPPNameManager.convertTempVariable(tams.tvid)}; { ${rhsops} ${TransformCPPNameManager.convertTempVariable(tams.tvid)} = ${rhsexp}; }`
         }
         else if(ttag === IRStatementTag.IRVariableDeclarationStatement) {
             const vdeclstmt = stmt as IRVariableDeclarationStatement;
@@ -901,68 +919,27 @@ class CPPEmitter {
             const vistmt = stmt as IRVariableInitializationStatement;
 
             const vdecltype = this.typeInfoManager.emitTypeAsStd(vistmt.vtype.tkeystr);
-            const wval = this.emitIRSimpleExpression(vistmt.initexp, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableInitializationDirectInvokeStatement) {
-            const vistmt = stmt as IRVariableInitializationDirectInvokeStatement;
-
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(vistmt.vtype.tkeystr);
             const wval = this.emitExpression(vistmt.initexp, true);
             return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
         }
-        else if(ttag === IRStatementTag.IRVariableInitializationDirectInvokeWithImplicitStatement) {
-            const vistmt = stmt as IRVariableInitializationDirectInvokeWithImplicitStatement;
-
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(vistmt.vtype.tkeystr);
-            const wval = this.emitExpression(vistmt.initexp, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableInitializationDirectConstructorStatement) {
-            const vistmt = stmt as IRVariableInitializationDirectConstructorStatement;
-
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(vistmt.vtype.tkeystr);
-            const wval = this.emitExpression(vistmt.initexp, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableInitializationDirectConstructorWithBoxStatement) {
-            const vistmt = stmt as IRVariableInitializationDirectConstructorWithBoxStatement;
-
-            const vdecltype = this.typeInfoManager.emitTypeAsStd(vistmt.vtype.tkeystr);
-            const ctype = TransformCPPNameManager.convertTypeKey(vistmt.vtype.tkeystr); 
-            const wval = this.emitExpression(vistmt.initexp, true);
-            return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${ctype}{${wval}};`
+        else if(ttag === IRStatementTag.IRVariableInitializationWConvertStatement) {
+            const vivcstmt = stmt as IRVariableInitializationWConvertStatement;
+            
+            const vdecltype = this.typeInfoManager.emitTypeAsStd(vivcstmt.vtype.tkeystr);
+            const wval = this.emitConvertHelpOp(vivcstmt.initexp, vivcstmt.convert);
+            return `${vdecltype} ${TransformCPPNameManager.convertIdentifier(vivcstmt.vname)} = ${wval};`
         }
         else if(ttag === IRStatementTag.IRVariableAssignmentStatement) {
             const vistmt = stmt as IRVariableAssignmentStatement;
 
-            const wval = this.emitIRSimpleExpression(vistmt.aexp, true);
-            return `${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableAssignmentDirectInvokeStatement) {
-            const vistmt = stmt as IRVariableAssignmentDirectInvokeStatement;
-
             const wval = this.emitExpression(vistmt.aexp, true);
             return `${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
         }
-        else if(ttag === IRStatementTag.IRVariableAssignmentDirectInvokeWithImplicitStatement) {
-            const vistmt = stmt as IRVariableAssignmentDirectInvokeWithImplicitStatement;
+        else if(ttag === IRStatementTag.IRVariableAssignmentWConvertStatement) {
+            const vawcstmt = stmt as IRVariableAssignmentWConvertStatement;
 
-            const wval = this.emitExpression(vistmt.aexp, true);
-            return `${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableAssignmentDirectConstructorStatement) {
-            const vistmt = stmt as IRVariableAssignmentDirectConstructorStatement;
-
-            const wval = this.emitExpression(vistmt.aexp, true);
-            return `${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${wval};`
-        }
-        else if(ttag === IRStatementTag.IRVariableAssignmentDirectConstructorWithBoxStatement) {
-            const vistmt = stmt as IRVariableAssignmentDirectConstructorWithBoxStatement;
-
-            const ctype = TransformCPPNameManager.convertTypeKey(vistmt.vtype.tkeystr); 
-            const wval = this.emitExpression(vistmt.aexp, true);
-            return `${TransformCPPNameManager.convertIdentifier(vistmt.vname)} = ${ctype}{${wval}};`
+            const wval = this.emitConvertHelpOp(vawcstmt.aexp, vawcstmt.convert);
+            return `${TransformCPPNameManager.convertIdentifier(vawcstmt.vname)} = ${wval};`
         }
         else if(ttag === IRStatementTag.IRUpdateLocalDirectStatement) {
             const uldstmt = stmt as IRUpdateLocalDirectStatement;
@@ -998,29 +975,16 @@ class CPPEmitter {
 
             return `${this.typeInfoManager.emitTypeAsStd(icgdf.fieldtype.tkeystr)} ${TransformCPPNameManager.convertTempVariable(icgdf.tvar)} = ${ddf}(${cargs.join(", ")});`;
         }
-        else if(ttag === IRStatementTag.IRReturnVoidSimpleStatement) {
+        else if(ttag === IRStatementTag.IRReturnVoidStatement) {
             return "return;";
         }
-        else if(ttag === IRStatementTag.IRReturnValueSimpleStatement) {
-            const ires = stmt as IRReturnValueSimpleStatement;
-            return `return ${this.emitIRSimpleExpression(ires.retexp, true)};`;
-        }
-        else if(ttag === IRStatementTag.IRReturnDirectInvokeStatement) {
-            const ires = stmt as IRReturnDirectInvokeStatement;
+        else if(ttag === IRStatementTag.IRReturnValueStatement) {
+            const ires = stmt as IRReturnValueStatement;
             return `return ${this.emitExpression(ires.retexp, true)};`;
         }
-        else if(ttag === IRStatementTag.IRReturnDirectInvokeImplicitsStatement) {
-            const irdiiis = stmt as IRReturnDirectInvokeImplicitsStatement;
-            return `return ${this.emitExpression(irdiiis.retexp, true)};`;
-        }
-        else if(ttag === IRStatementTag.IRReturnDirectConstructStatement) {
-            const irdcs = stmt as IRReturnDirectConstructStatement;
-            return `return ${this.emitExpression(irdcs.retexp, true)};`;
-        }
-        else if(ttag === IRStatementTag.IRReturnDirectConstructWithBoxStatement) {
-            const irdcwbs = stmt as IRReturnDirectConstructWithBoxStatement;
-            const ctype = TransformCPPNameManager.convertTypeKey(irdcwbs.totype.tkeystr); 
-            return `return ${ctype}{${this.emitExpression(irdcwbs.retexp, true)}};`;
+        else if(ttag === IRStatementTag.IRReturnValueWConvertStatement) {
+            const irvwcs = stmt as IRReturnValueWConvertStatement;
+            return `return ${this.emitConvertHelpOp(irvwcs.retexp, irvwcs.convert)};`;
         }
         else if(ttag === IRStatementTag.IRVoidInvokeStatement) {
             const ivis = stmt as IRVoidInvokeStatement;
