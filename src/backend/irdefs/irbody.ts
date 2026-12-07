@@ -183,7 +183,6 @@ abstract class IRExpression {
         else if(expr instanceof IRLiteralBoolExpression) {
             return ["LiteralBoolExpression", IRLiteralBoolExpression.jsonEmit_IRLiteralBoolExpression(expr)];
         }
-        
         else if(expr instanceof IRLiteralNatExpression) {
             return ["LiteralNatExpression", IRLiteralNatExpression.jsonEmit_IRLiteralNatExpression(expr)];
         }
@@ -1701,7 +1700,7 @@ class IRLiteralNatExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralNatExpression(exp: IRLiteralNatExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
@@ -1717,7 +1716,7 @@ class IRLiteralIntExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralIntExpression(exp: IRLiteralIntExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
@@ -1733,7 +1732,7 @@ class IRLiteralChkNatExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralChkNatExpression(exp: IRLiteralChkNatExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
@@ -1749,7 +1748,7 @@ class IRLiteralChkIntExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralChkIntExpression(exp: IRLiteralChkIntExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 

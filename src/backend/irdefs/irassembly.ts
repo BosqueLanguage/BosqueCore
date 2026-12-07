@@ -123,6 +123,26 @@ class IRInvokeParameterDecl {
         this.skind = skind;
         this.defaultValue = defaultValue;
     }
+
+    static jsonEmit_IRInvokeParameterDecl(p: IRInvokeParameterDecl): object {
+        return {
+        name: p.name,
+        ptype: IRTypeSignature.jsonEmit_IRTypeSignature(p.type),
+        pkind: p.pkind == undefined ? "Assembly::InvokeParameterKind#std" : `Assembly::InvokeParameterKind#${p.pkind.replace("?", "_p")}`,
+        skind: p.skind == undefined ? null : ["some", `Assembly::InvokeParameterSpecialKind#${p.skind}`]
+            //defaultValue: xxx
+        };
+    }
+
+    static jsonParse_IRInvokeParameterDecl(obj: any): IRInvokeParameterDecl {
+        return new IRInvokeParameterDecl(
+            obj.name,
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.ptype),
+            obj.pkind == "Assembly::InvokeParameterKind#std" ? undefined : obj.pkind.replace("Assembly::InvokeParameterKind#", "").replace("_p", "?"),
+            obj.skind == null ? undefined : obj.skind[1].replace("Assembly::InvokeParameterSpecialKind#", ""),
+            undefined
+        );
+    }
 }
 
 abstract class IRInvokeMetaDecl {
@@ -150,6 +170,83 @@ abstract class IRInvokeMetaDecl {
         this.docstr = docstr;
         this.file = file;
         this.sinfo = sinfo;
+    }
+
+    static jsonEmitMeta_IRInvokeMetaDecl(tsig: IRInvokeMetaDecl): object {
+        return { 
+            ikey: tsig.ikey, 
+
+            //readonly recursive: "recursive" | "recursive?" | undefined;
+            params: tsig.params.map((p: IRInvokeParameterDecl) => IRInvokeParameterDecl.jsonEmit_IRInvokeParameterDecl(p)),
+            resultType: IRTypeSignature.jsonEmit_IRTypeSignature(tsig.resultType),
+
+            //readonly preconditions: IRPreConditionDecl[];
+            //readonly postconditions: IRPostConditionDecl[];
+
+            docstr: tsig.docstr == undefined ? null : ["some", tsig.docstr.text],
+
+            file: tsig.file,
+            sinfo: tsig.sinfo.jsonEmit()
+        };
+    }
+
+    static jsonParseMeta_IRInvokeMetaDecl(obj: any): [string, "recursive" | "recursive?" | undefined,IRInvokeParameterDecl[], IRTypeSignature, IRPreConditionDecl[], IRPostConditionDecl[], IRDeclarationDocString | undefined, string, IRSourceInfo] {
+        return [
+            obj.ikey,
+            undefined,
+            obj.params.map((p: any) => IRInvokeParameterDecl.jsonParse_IRInvokeParameterDecl(p)),
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.resultType),
+            [], //obj.preconditions,
+            [], //obj.postconditions,
+            obj.docstr == null ? undefined : new IRDeclarationDocString(obj.docstr[1]),
+            obj.file,
+            IRSourceInfo.jsonParse(obj.sinfo)
+        ]
+    }
+
+    static jsonEmit_IRInvokeMetaDecl(isig: IRInvokeMetaDecl): object {
+        if(isig instanceof IRTestDecl) {
+            assert(false, "IRTestDecl emission not implemented yet");
+        }
+        else if(isig instanceof IRExampleDecl) {
+            assert(false, "IRExampleDecl emission not implemented yet");
+        }
+        else if(isig instanceof IRInvokeDecl) {
+            return IRInvokeDecl.jsonEmit_IRInvokeDecl(isig);
+        }
+        else if(isig instanceof IRTaskActionDecl) {
+            assert(false, "IRTaskActionDecl emission not implemented yet");
+        }
+        else if(isig instanceof IRVInvokeInfo) {
+            assert(false, "IRVInvokeInfo emission not implemented yet");
+        }
+        else {
+            assert(false, "Unknown IRInvokeMetaDecl subclass");
+        }
+    }
+
+    static jsonParse_IRInvokeMetaDecl(obj: any): IRInvokeMetaDecl {
+        const kind = (obj as any[])[0] as string;
+        const data = (obj as any[])[1];
+
+        if(kind === "Assembly::IRTestDecl") {
+            assert(false, "IRTestDecl parsing not implemented yet");
+        }
+        else if(kind === "Assembly::IRExampleDecl") {
+            assert(false, "IRExampleDecl parsing not implemented yet");
+        }
+        else if(kind === "Assembly::IRInvokeDecl") {
+            return IRInvokeDecl.jsonParse_IRInvokeDecl(data);
+        }
+        else if(kind === "Assembly::IRTaskActionDecl") {
+            assert(false, "IRTaskActionDecl parsing not implemented yet");
+        }
+        else if(kind === "Assembly::IRVInvokeInfo") {
+            assert(false, "IRVInvokeInfo parsing not implemented yet");
+        }
+        else {
+            assert(false, "Unknown IRInvokeMetaDecl kind");
+        }
     }
 }
 
@@ -220,6 +317,20 @@ class IRInvokeDecl extends IRInvokeMetaDecl {
         super(ikey, recursive, params, resultType, preconditions, postconditions, docstr, file, sinfo);
         this.body = body;
     }
+
+    static jsonEmit_IRInvokeDecl(isig: IRInvokeDecl): object {
+        const imeta = IRInvokeMetaDecl.jsonEmitMeta_IRInvokeMetaDecl(isig);
+        const bbody = IRBody.jsonEmit_IRBody(isig.body);
+
+        return {...imeta, body: bbody};
+    }
+
+    static jsonParse_IRInvokeDecl(data: any): IRInvokeDecl {
+        const nmeta = IRInvokeMetaDecl.jsonParseMeta_IRInvokeMetaDecl(data);
+        const bbody = IRBody.jsonParse_IRBody(data.body);
+
+        return new IRInvokeDecl(...nmeta, bbody);
+    }
 }
 
 class IRTaskActionDecl extends IRInvokeMetaDecl {
@@ -268,8 +379,6 @@ abstract class IRAbstractNominalTypeDecl {
 
     readonly allInvariants: { containingtype: IRNominalTypeSignature, ii: number }[];
     readonly allValidates: { containingtype: IRNominalTypeSignature, ii: number }[];
-    
-    //TODO vtable info here
 
     readonly docstr: IRDeclarationDocString | undefined;
     readonly metatags: IRDeclarationMetaTag[];
@@ -289,8 +398,6 @@ abstract class IRAbstractNominalTypeDecl {
         this.allValidates = allValidates;
         this.docstr = docstr;
         this.metatags = metatags;
-
-        //TODO vtable info here
 
         this.file = file;
         this.sinfo = sinfo;
@@ -313,8 +420,6 @@ abstract class IRAbstractNominalTypeDecl {
 
             //readonly allInvariants: { containingtype: IRNominalTypeSignature, ii: number }[];
             //readonly allValidates: { containingtype: IRNominalTypeSignature, ii: number }[];
-    
-            //TODO vtable info here
 
             docstr: tsig.docstr == undefined ? null : ["some", tsig.docstr.text],
             //readonly metatags: IRDeclarationMetaTag[];
@@ -1954,7 +2059,7 @@ class IRAssembly {
             //this.tests.map((t) => t.toBAPI()).join(","),
             //this.examples.map((e) => e.toBAPI()).join(","),
             
-            //this.invokes.map((i) => i.toBAPI()).join(","),
+            invokes: this.invokes.map((i) => IRInvokeDecl.jsonEmit_IRInvokeDecl(i)),
             //this.taskactions.map((ta) => ta.toBAPI()).join(","),
 
             primitives: this.primitives.map((p) => IRPrimitiveEntityTypeDecl.jsonEmit_IRPrimitiveEntityTypeDecl(p)),
@@ -1978,11 +2083,9 @@ class IRAssembly {
             //this.apis.map((api) => api.toBAPI()).join(","),
             //this.agents.map((ag) => ag.toBAPI()).join(","),
             //this.tasks.map((t) => t.toBAPI()).join(",")
+            //readonly alllambdas: Map<string, IRLambdaParameterPackDecl> = new Map<string, IRLambdaParameterPackDecl>();
 
             alltypesigs: this.typedeporder.map((tt) => [tt.tkeystr, IRTypeSignature.jsonEmit_IRTypeSignature(tt)]),
-            alltypes: Array.from(this.alltypes.entries()).map(([k, v]) => [k, IRAbstractNominalTypeDecl.jsonEmit_IRAbstractNominalTypeDecl(v)]),
-            //readonly allinvokes: Map<string, IRInvokeMetaDecl> = new Map<string, IRInvokeMetaDecl>();
-            //readonly alllambdas: Map<string, IRLambdaParameterPackDecl> = new Map<string, IRLambdaParameterPackDecl>();
 
             elists: this.elists.map((el) => IREListTypeSignature.jsonEmit(el)),
             //this.dashtypes.map((dt) => dt.toBAPI()).join(","),
@@ -1995,8 +2098,8 @@ class IRAssembly {
             //this.concretesubtypes.entries().map(([k, v]) => `Assembly::ConcreteSubtypes{${k}, [${v.map((t) => t.toBAPI()).join(",")}]}`).join(","),
             //this.concretesupertypes.entries().map(([k, v]) => `Assembly::ConcreteSupertypes{${k}, [${v.map((t) => t.toBAPI()).join(",")}]}`).join(","),
 
-            //this.typedeporder.map((t) => `Assembly::TypeDependencyOrder{${t.toBAPI()}}`).join(","),
-            //this.typedepcycles.map((c) => `Assembly::TypeDependencyCycle{[${c.map((t) => t.toBAPI()).join(",")}]} `).join(","),
+            typedeporder: this.typedeporder.map((t) => IRTypeSignature.jsonEmit_IRTypeSignature(t)),
+            typedepcycles: this.typedepcycles.map((c) => c.map((t) => IRTypeSignature.jsonEmit_IRTypeSignature(t))),
 
             code: this.code.map((c) => c.jsonEmit()),
             macrodefs: this.macrodefs
@@ -2012,16 +2115,18 @@ class IRAssembly {
         irasm.cregexps.push(...obj.cregexps.map((c: any) => IRCRegex.jsonParse(c)));
         irasm.uregexps.push(...obj.uregexps.map((u: any) => IRURegex.jsonParse(u)));
         
+        irasm.invokes.push(...obj.invokes.map((i: any) => IRInvokeMetaDecl.jsonParse_IRInvokeMetaDecl(i)));
+
         irasm.primitives.push(...obj.primitives.map((p: any) => IRPrimitiveEntityTypeDecl.jsonParse_IRPrimitiveEntityTypeDecl(p)));
         
         irasm.enums.push(...obj.enums.map((e: any) => IREnumTypeDecl.jsonParse_IREnumTypeDecl(e)));
-
         irasm.simpletypedecls.push(...obj.simpletypedecls.map((s: any) => IRTypedeclSimpleTypeDecl.jsonParse_IRTypedeclSimpleTypeDecl(s)));
         irasm.boundedtypedecls.push(...obj.boundedtypedecls.map((b: any) => IRTypedeclBoundedTypeDecl.jsonParse_IRTypedeclBoundedTypeDecl(b)));
         irasm.cstringoftypedecls.push(...obj.cstringoftypedecls.map((c: any) => IRTypedeclCStringTypeDecl.jsonParse_IRTypedeclCStringTypeDecl(c)));
         irasm.stringoftypedecls.push(...obj.stringoftypedecls.map((s: any) => IRTypedeclStringTypeDecl.jsonParse_IRTypedeclStringTypeDecl(s)));
 
         obj.alltypes.forEach(([k, v]: [string, IRAbstractNominalTypeDecl]) => irasm.alltypes.set(k, IRAbstractNominalTypeDecl.jsonParse_IRAbstractNominalTypeDecl(v)));
+        obj.allinvokes.forEach(([k, v]: [string, IRInvokeMetaDecl]) => irasm.allinvokes.set(k, IRInvokeMetaDecl.jsonParse_IRInvokeMetaDecl(v)));
         
         irasm.elists.push(...obj.elists.map((e: any) => IREListTypeSignature.jsonParse(e)));
 
