@@ -4806,7 +4806,7 @@ class Parser {
                 return new ErrorStatement(sinfo);
             }
 
-            if((rhs instanceof PostfixOp) && ((rhs.ops.length !== 1) && !(rhs.ops[0] instanceof PostfixInvoke))) {
+            if((rhs instanceof PostfixOp) && ((rhs.ops.length !== 1) || !(rhs.ops[0] instanceof PostfixInvoke))) {
                 this.recordErrorGeneral(sinfo, "Postfix expression with ref (i.e. not assigned or returned) must be simple -- not later in a chained operation");
                 return new ErrorStatement(sinfo);
             }
