@@ -1289,7 +1289,7 @@ abstract class IRStatement {
             return ["Assembly::AssertStatement", IRAssertStatement.jsonEmit_IRAssertStatement(stmt)];
         }
         else if(stmt instanceof IRDebugStatement) {
-            return ["DebugStatement", IRDebugStatement.jsonEmit_IRDebugStatement(stmt)];
+            return ["Assembly::DebugStatement", IRDebugStatement.jsonEmit_IRDebugStatement(stmt)];
         }
         else {
             assert(false, `Unknown IRStatement type -- ${stmt.tag}`)

@@ -11,16 +11,13 @@ entity CopyPropagationPass {
         assert !this.currentMapping.tempremap.has(tvid);
 
         if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            let nmapping = this.currentMapping.[tempremap = $tempremap.insert(tvid, rhs)];
+            let nmapping = this.currentMapping.[tempremap = $tempremap.add(tvid, rhs)];
             ref this[currentMapping = nmapping];
         }
     }
 
     ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
-        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            let nmapping = this.currentMapping.[localremap = $localremap.insert(vname, rhs)];
-            ref this[currentMapping = nmapping];
-        }
+        ref this.removeLocalFromMapping(vname);
     }
 
     ref method processStatement(s: Assembly::Statement): Assembly::Statement {
@@ -38,18 +35,15 @@ entity CopyPropagationPass {
                 return s;
             }
             Assembly::VariableInitializationStatement => {
-                let ss = $s.remapIdentifierUses(this.currentMapping);
-                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.initexp);
-
-                return ss;
+                return $s.remapIdentifierUses(this.currentMapping);
             }
             Assembly::VariableAssignmentStatement => {
                 let ss = $s.remapIdentifierUses(this.currentMapping);
-                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.aexp);
+                ref this.removeLocalFromMapping($s.vname);
                 
                 return ss;
             }
-            Assembly::ReturnVoidSimpleStatement => {
+            Assembly::ReturnVoidStatement => {
                 return s;
             }
             Assembly::ReturnValueStatement => {

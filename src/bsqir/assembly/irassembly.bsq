@@ -23,7 +23,7 @@ enum InvokeParameterSpecialKind {
 }
 
 entity InvokeParameterDecl {
-    field name: InvokeKey;
+    field name: Identifier;
     field ptype: TypeSignature;
     field pkind: InvokeParameterKind = InvokeParameterKind#std;
     field skind: Option<InvokeParameterSpecialKind> = none;

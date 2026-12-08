@@ -2115,7 +2115,7 @@ class IRAssembly {
         irasm.cregexps.push(...obj.cregexps.map((c: any) => IRCRegex.jsonParse(c)));
         irasm.uregexps.push(...obj.uregexps.map((u: any) => IRURegex.jsonParse(u)));
         
-        irasm.invokes.push(...obj.invokes.map((i: any) => IRInvokeMetaDecl.jsonParse_IRInvokeMetaDecl(i)));
+        irasm.invokes.push(...obj.invokes.map((i: any) => IRInvokeDecl.jsonParse_IRInvokeDecl(i)));
 
         irasm.primitives.push(...obj.primitives.map((p: any) => IRPrimitiveEntityTypeDecl.jsonParse_IRPrimitiveEntityTypeDecl(p)));
         
@@ -2125,8 +2125,8 @@ class IRAssembly {
         irasm.cstringoftypedecls.push(...obj.cstringoftypedecls.map((c: any) => IRTypedeclCStringTypeDecl.jsonParse_IRTypedeclCStringTypeDecl(c)));
         irasm.stringoftypedecls.push(...obj.stringoftypedecls.map((s: any) => IRTypedeclStringTypeDecl.jsonParse_IRTypedeclStringTypeDecl(s)));
 
-        obj.alltypes.forEach(([k, v]: [string, IRAbstractNominalTypeDecl]) => irasm.alltypes.set(k, IRAbstractNominalTypeDecl.jsonParse_IRAbstractNominalTypeDecl(v)));
-        obj.allinvokes.forEach(([k, v]: [string, IRInvokeMetaDecl]) => irasm.allinvokes.set(k, IRInvokeMetaDecl.jsonParse_IRInvokeMetaDecl(v)));
+        [...irasm.primitives, ...irasm.enums, ...irasm.simpletypedecls, ...irasm.boundedtypedecls, ...irasm.cstringoftypedecls, ...irasm.stringoftypedecls].forEach((t) => irasm.alltypes.set(t.tkey, t));
+        irasm.invokes.forEach((i) => irasm.allinvokes.set(i.ikey, i));
         
         irasm.elists.push(...obj.elists.map((e: any) => IREListTypeSignature.jsonParse(e)));
 

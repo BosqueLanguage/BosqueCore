@@ -34,6 +34,27 @@ entity IdentifierUseRemapper {
     field capturedremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
     field localremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
     field tempremap: Map<Nat, Expression> = Map<Nat, Expression>{};
+
+    function getIdentifierName(e: Expression): Option<CString> {
+        match(e) {
+            AccessParameterVariableExpression => { return some($e.pname.value); }
+            AccessLocalVariableExpression => { return some($e.vname.value); }
+            AccessCapturedVariableExpression => { return some($e.vname.value); }
+            _ => { return none; }
+        }
+    }
+
+    ref method removeIDNameFromMapping(vid: CString) {
+        ref this[paramremap = $paramremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
+        ref this[capturedremap = $capturedremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
+        ref this[localremap = $localremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
+        ref this[tempremap = $tempremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
+    }
+
+    ref method removeLocalFromMapping(vname: VarIdentifier) {
+        ref this[localremap = $localremap.remove(vname)];
+        ref this.removeIDNameFromMapping(vname.value);
+    }
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -256,7 +277,7 @@ entity VariableAssignmentStatement provides AtomicStatement {
     }
 }
 
-entity ReturnVoidSimpleStatement provides ReturnStatement {
+entity ReturnVoidStatement provides ReturnStatement {
     override method isTerminalFlow(): Bool {
         return true;
     }
