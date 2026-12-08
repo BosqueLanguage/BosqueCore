@@ -175,19 +175,14 @@ namespace ᐸRuntimeᐳ
         std::fill(valptrs, valptrs + tinfo->ftablecount, nullptr);
 
         for(size_t i = 0; i < tinfo->ftablecount; ++i) {
-            const TypeInfo* ofinfo = TypeInfo::getTypeInfoForID(tinfo->ftable[i].fieldbsqtypeid);
-            std::string fieldname = tinfo->ftable[i].fname;
+            const TypeLayoutInfo& finfo = tinfo->ftable[i];
+            std::string fieldname = finfo.fname;
 
             if(j.contains(fieldname)) {
-                auto finfo = std::find_if(tinfo->ftable, tinfo->ftable + tinfo->ftablecount, [&j, &fieldname](const TypeLayoutInfo& fi) {
-                    return fi.fname == fieldname;
-                });
-                bsq_validate(finfo != tinfo->ftable + tinfo->ftablecount, "BAPI -> BSQ", 0, nullptr, "Field name does not exist in entity");
-                
-                const TypeInfo* ftypeinfo = TypeInfo::getTypeInfoForID(finfo->fieldbsqtypeid);
+                const TypeInfo* ftypeinfo = TypeInfo::getTypeInfoForID(finfo.fieldbsqtypeid);
 
-                void* valpos = (void*)((uint64_t*)valdata + finfo->slotoffset);
-                valptrs[std::distance(tinfo->ftable, finfo)] = valpos;
+                void* valpos = (void*)((uint64_t*)valdata + finfo.slotoffset);
+                valptrs[i] = valpos;
                 ftypeinfo->opdispatch.jsonParseToBSQFp(ftypeinfo, j[fieldname], (void*)valpos);
             }
         }

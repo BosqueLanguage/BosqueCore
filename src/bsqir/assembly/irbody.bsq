@@ -122,7 +122,7 @@ concept TempAssignStatement provides AtomicStatement {
 }
 
 %** Represent return statement that do not involve any ref/out/out?/inout parameters **%
-concept ReturnSimpleStatement provides AtomicStatement {
+concept ReturnStatement provides AtomicStatement {
 }
 
 entity NopStatement provides AtomicStatement {
@@ -175,16 +175,16 @@ entity VariableAssignmentStatement provides AtomicStatement {
     }
 }
 
-entity ReturnVoidSimpleStatement provides ReturnSimpleStatement {
-    override method updateUseDef(): ReturnSimpleStatement {
+entity ReturnVoidSimpleStatement provides ReturnStatement {
+    override method updateUseDef(): ReturnStatement {
         return this;
     }
 }
 
-entity ReturnValueSimpleStatement provides ReturnSimpleStatement {
+entity ReturnValueStatement provides ReturnStatement {
     field retexp: SimpleExpression;
     
-    override method updateUseDef(): ReturnSimpleStatement {
+    override method updateUseDef(): ReturnStatement {
         return this.[usedef = this.retexp.computeUseDef()];
     }
 }

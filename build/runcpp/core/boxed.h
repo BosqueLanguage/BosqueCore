@@ -308,6 +308,7 @@ namespace ᐸRuntimeᐳ
 
         std::string tstr = j[0].get<std::string>();
         std::optional<const TypeInfo*> ofinfo_opt = TypeInfo::tryGetTypeInfoForKey(tstr);
+
         bsq_validate(ofinfo_opt.has_value(), "JSON -> BSQ", 0, nullptr, "Expected valid type for Concept");
 
         const TypeInfo* ofinfo = ofinfo_opt.value();
