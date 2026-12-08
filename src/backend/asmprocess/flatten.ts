@@ -4172,12 +4172,12 @@ class ASMToIRConverter {
         const doc = mdecl.attributes.find((a) => a.name === "doc");
         const docstring = (doc !== undefined) ? new IRDeclarationDocString(doc.text as string) :  undefined;
 
-        let defaultinfo: { stmts: IRStatement[], value: IRSimpleExpression, isconst: boolean } | undefined = undefined;
+        let defaultinfo: { stmts: IRStatement[], value: IRExpression, isconst: boolean } | undefined = undefined;
         if(mdecl.defaultValue !== undefined) {
             const crexp = this.assembly.tryReduceConstantExpression(mdecl.defaultValue, this.currentBinds);
         
             this.pushStatementBlock();
-            const eexp = this.flattenExpression(mdecl.defaultValue);
+            const eexp = this.flattenExpression(crexp ?? mdecl.defaultValue);
             const fexp = this.makeCoercionExplicitAsNeeded(eexp, mdecl.defaultValue.getType(), mdecl.declaredType);
             const stmts = this.popStatementBlock();
             

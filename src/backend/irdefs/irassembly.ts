@@ -1,6 +1,6 @@
 import { IRCRegex, IRURegex, IRSourceInfo, IRCodeFileInfo } from "./irsupport.js";
 import { IRDashResultTypeSignature, IREListTypeSignature, IRFormatTypeSignature, IRLambdaParameterPackTypeSignature, IRNominalTypeSignature, IRTypeSignature } from "./irtype.js";
-import { IRAtomicStatement, IRBody, IRImmediateExpression, IRLiteralCRegexExpression, IRLiteralFormatCStringExpression, IRLiteralFormatStringExpression, IRLiteralUnicodeRegexExpression, IRSimpleExpression, IRStatement } from "./irbody.js";
+import { IRAtomicStatement, IRBody, IRExpression, IRImmediateExpression, IRLiteralCRegexExpression, IRLiteralFormatCStringExpression, IRLiteralFormatStringExpression, IRLiteralUnicodeRegexExpression, IRSimpleExpression, IRStatement } from "./irbody.js";
 
 import assert from "node:assert";
 
@@ -348,12 +348,12 @@ class IRMemberFieldDecl {
     readonly enclosingType: IRNominalTypeSignature;
     readonly fname: string;
     readonly declaredType: IRTypeSignature;
-    readonly defaultValue: { stmts: IRStatement[], value: IRSimpleExpression, isconst: boolean } | undefined;
+    readonly defaultValue: { stmts: IRStatement[], value: IRExpression, isconst: boolean } | undefined;
 
     readonly docstr: IRDeclarationDocString | undefined;
     readonly metatags: IRDeclarationMetaTag[];
 
-    constructor(fkey: string, enclosingType: IRNominalTypeSignature, fname: string, declaredType: IRTypeSignature, defaultValue: { stmts: IRStatement[], value: IRSimpleExpression, isconst: boolean } | undefined, docstr: IRDeclarationDocString | undefined, metatags: IRDeclarationMetaTag[]) {
+    constructor(fkey: string, enclosingType: IRNominalTypeSignature, fname: string, declaredType: IRTypeSignature, defaultValue: { stmts: IRStatement[], value: IRExpression, isconst: boolean } | undefined, docstr: IRDeclarationDocString | undefined, metatags: IRDeclarationMetaTag[]) {
         this.fkey = fkey;
         this.enclosingType = enclosingType;
         this.fname = fname;

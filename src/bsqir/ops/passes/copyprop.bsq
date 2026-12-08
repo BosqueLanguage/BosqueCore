@@ -1,1 +1,83 @@
 namespace Transform;
+
+entity CopyPropagationPass {
+    field currentMapping: Assembly::IdentifierUseRemapper = Assembly::IdentifierUseRemapper{};
+
+    function isRHSCopyPropable(rhs: Assembly::Expression): Bool {
+        return rhs.?<Assembly::ImmediateExpression>;
+    }
+
+    ref method updateTempMappingAsNeeded(tvid: Nat, rhs: Assembly::Expression) {
+        assert !this.currentMapping.tempremap.has(tvid);
+
+        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
+            let nmapping = this.currentMapping.[tempremap = $tempremap.insert(tvid, rhs)];
+            ref this[currentMapping = nmapping];
+        }
+    }
+
+    ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
+        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
+            let nmapping = this.currentMapping.[localremap = $localremap.insert(vname, rhs)];
+            ref this[currentMapping = nmapping];
+        }
+    }
+
+    ref method processStatement(s: Assembly::Statement): Assembly::Statement {
+        match(s) {
+            Assembly::NopStatement => { 
+                return s; 
+            }
+            Assembly::TempAssignExpressionStatement => { 
+                let ss = $s.remapIdentifierUses(this.currentMapping);
+                ref this.updateTempMappingAsNeeded($s.tvid, $s.rhs);
+                
+                return ss;
+            }
+            Assembly::VariableDeclarationStatement => {
+                return s;
+            }
+            Assembly::VariableInitializationStatement => {
+                let ss = $s.remapIdentifierUses(this.currentMapping);
+                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.initexp);
+
+                return ss;
+            }
+            Assembly::VariableAssignmentStatement => {
+                let ss = $s.remapIdentifierUses(this.currentMapping);
+                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.aexp);
+                
+                return ss;
+            }
+            Assembly::ReturnVoidSimpleStatement => {
+                return s;
+            }
+            Assembly::ReturnValueStatement => {
+                return $s.remapIdentifierUses(this.currentMapping);
+            }
+        }
+    }
+
+    function processBody(b: Assembly::StandardBody): Assembly::StandardBody {
+        ref cpp = CopyPropagationPass{};
+        let newstmts = b.statements.transduce<CopyPropagationPass, Assembly::Statement>(fn(ref e, s) => { return ref e.processStatement(s); }, ref cpp);
+
+        return Assembly::StandardBody{newstmts};
+    }
+
+    function processInvoke(invk: Assembly::InvokeDecl): Assembly::InvokeDecl {
+        if($bb = invk.body)@!<Assembly::StandardBody> {
+            return invk;
+        }
+        else {
+            let nbody = CopyPropagationPass::processBody($bb);
+            return invk.[body = nbody];
+        }
+    }
+
+    function processAssembly(asm: Assembly::BapiAssembly): Assembly::BapiAssembly {
+        let ninvks = asm.invokes.map<Assembly::InvokeDecl>(fn(invk) => CopyPropagationPass::processInvoke(invk));
+        return asm.[invokes = ninvks];
+    }
+}
+    

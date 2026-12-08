@@ -1,3 +1,7 @@
 declare namespace Transform {
     using Assembly;
 }
+
+function optimize(asm: Assembly::BapiAssembly): Assembly::BapiAssembly {
+    return CopyPropagationPass::processAssembly(asm);
+}

@@ -16,8 +16,24 @@ entity UseDefInfo {
     const empty: UseDefInfo = UseDefInfo{};
 
     function union(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
-        abort;
+        return UseDefInfo{
+            Set<ConstKey>::union(ud1.usedconsts, ud2.usedconsts),
+            Set<Nat>::union(ud1.usedtemps, ud2.usedtemps),
+            Set<VarIdentifier>::union(ud1.usedparams, ud2.usedparams),
+            Set<VarIdentifier>::union(ud1.usedlocals, ud2.usedlocals),
+            Set<Nat>::union(ud1.declaredtemps, ud2.declaredtemps),
+            Set<VarIdentifier>::union(ud1.declaredlocals, ud2.declaredlocals),
+            Set<VarIdentifier>::union(ud1.modifiedparams, ud2.modifiedparams),
+            Set<VarIdentifier>::union(ud1.modifiedlocals, ud2.modifiedlocals)
+        };
     }
+}
+
+entity IdentifierUseRemapper {
+    field paramremap: Map<Identifier, Expression> = Map<Identifier, Expression>{};
+    field capturedremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
+    field localremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
+    field tempremap: Map<Nat, Expression> = Map<Nat, Expression>{};
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -29,6 +45,8 @@ entity UseDefInfo {
 %** Root Expression Concept Type **%
 concept Expression {
     abstract method computeUseDef(): UseDefInfo;
+
+    abstract method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression;
 }
 
 %** Simple Expressions are safe to evaluate (never return bottom value) and do not involve calls or allocating constructors. **%
@@ -68,6 +86,10 @@ of
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
     }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
+        return this;
+    }
 }
 
 entity AccessConstantExpression provides ImmediateExpression {
@@ -75,6 +97,10 @@ entity AccessConstantExpression provides ImmediateExpression {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[usedconsts = Set<ConstKey>{this.constkey}];
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
+        return this;
     }
 }
 
@@ -84,6 +110,10 @@ entity AccessEnumExpression provides ImmediateExpression {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
+        return this;
     }
 }
 
@@ -97,6 +127,15 @@ of
     override method computeUseDef(): UseDefInfo {
         abort;
     }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
+        match(this) {
+            AccessParameterVariableExpression => { if(!remapper.paramremap.has($this.pname)) { return this; } else { return remapper.paramremap.get($this.pname); } }
+            AccessLocalVariableExpression => { if(!remapper.localremap.has($this.vname)) { return this; } else { return remapper.localremap.get($this.vname); } }
+            AccessCapturedVariableExpression => { if(!remapper.capturedremap.has($this.vname)) { return this; } else { return remapper.capturedremap.get($this.vname); } }
+            AccessTempVariableExpression => { if(!remapper.tempremap.has($this.tvid)) { return this; } else { return remapper.tempremap.get($this.tvid); } }
+        }
+    }
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -107,7 +146,10 @@ of
 
 %** Root Statement Concept Type **%
 concept Statement {
+    abstract method isTerminalFlow(): Bool;
+
     abstract method computeUseDef(): UseDefInfo;
+    abstract method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement;
 }
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
@@ -125,18 +167,34 @@ concept ReturnStatement provides AtomicStatement {
 }
 
 entity NopStatement provides AtomicStatement {
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        return this;
     }
 }
 
 entity TempAssignExpressionStatement provides TempAssignStatement {
     field rhs: Expression;
 
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
     override method computeUseDef(): UseDefInfo {
         let nusedef = this.rhs.computeUseDef();
-
         return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        let nexp = this.rhs.remapIdentifierUses(remapper);
+        return this.[rhs = nexp];
     }
 }
 
@@ -144,47 +202,88 @@ entity VariableDeclarationStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
 
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        return this;
     }
 }
 
 entity VariableInitializationStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
-    field initexp: SimpleExpression;
+    field initexp: Expression;
     field isconst: Bool;
+
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
 
     override method computeUseDef(): UseDefInfo {
         let nusedef = this.initexp.computeUseDef();
-
         return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        let nexp = this.initexp.remapIdentifierUses(remapper);
+        return this.[initexp = nexp];
     }
 }
 
 entity VariableAssignmentStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
-    field aexp: SimpleExpression;
+    field aexp: Expression;
     
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
     override method computeUseDef(): UseDefInfo {
         let nusedef = this.aexp.computeUseDef();
-
         return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        let nexp = this.aexp.remapIdentifierUses(remapper);
+        return this.[aexp = nexp];
     }
 }
 
 entity ReturnVoidSimpleStatement provides ReturnStatement {
+    override method isTerminalFlow(): Bool {
+        return true;
+    }
+
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        return this;
     }
 }
 
 entity ReturnValueStatement provides ReturnStatement {
-    field retexp: SimpleExpression;
+    field retexp: Expression;
     
+    override method isTerminalFlow(): Bool {
+        return true;
+    }
+
     override method computeUseDef(): UseDefInfo {
         return this.retexp.computeUseDef();
+    }
+
+    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
+        let nexp = this.retexp.remapIdentifierUses(remapper);
+        return this.[retexp = nexp];
     }
 }
 
@@ -199,4 +298,13 @@ concept Body {
 
 entity StandardBody provides Body {
     field statements: List<Statement>;
+
+    method computeAllUseDef(): UseDefInfo {
+        return this.statements.mapreduce<UseDefInfo>(fn(s) => s.computeUseDef(), fn(ud1, ud2) => UseDefInfo::union(ud1, ud2), UseDefInfo::empty);
+    }
+
+    method remapIdentifierUses(remapper: IdentifierUseRemapper): Body {
+        let nstatements = this.statements.map<Statement>(fn(s) => s.remapIdentifierUses(remapper));
+        return this.[statements = nstatements];
+    }
 }
