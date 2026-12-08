@@ -39,6 +39,11 @@ describe ("CPPExec -- Entity Constructor", () => {
         runTestSet(`${bbar} ${sbfoo} public function main(v: Int): Foo { return Foo{a = Bar{1i, 2i, 3i}, b = Bar{4i, 5i, v}}; }`, [['3i', 'Main::Foo{ Main::Bar{ 1i, 2i, 3i }, Main::Bar{ 4i, 5i, 3i } }']], []);
         runTestSet(`${bbar} ${lbfoo} public function main(v: Int): Foo { return Foo{1i, v, 3i, Bar{4i, 5i, v}, Bar{6i, 7i, v}}; }`, [['5i', 'Main::Foo{ 1i, 5i, 3i, Main::Bar{ 4i, 5i, 5i }, Main::Bar{ 6i, 7i, 5i } }']], []); 
     });
+
+    it("should parse fields after a reference and evaluate an inherited default", function () {
+        const code = `entity Big { field a: Int; field b: Int; field c: Int; field d: Int; field e: Int; field f: Int; } concept First { field payload: Big; } concept Second { field base: ChkInt; field next: ChkInt = $base + 1I; } entity Foo provides First, Second { } public function main(v: Foo): Foo { return v; }`;
+        runTestSet(code, [['Main::Foo{Main::Big{1i, 2i, 3i, 4i, 5i, 6i}, 17I}', 'Main::Foo{ Main::Big{ 1i, 2i, 3i, 4i, 5i, 6i }, 17I, 18I }']], []);
+    });
 });
 
 describe ("CPPExec -- Entity w/ Invariant Constructor", () => {

@@ -27,7 +27,7 @@ namespace ᐸRuntimeᐳ
 
     size_t writeChkNatNumberSafe(XChkNat val, std::array<char, 64>& numbuf, bool addsuffix)
     {
-        std::string ll = std::format("{}", val.value);
+        std::string ll = std::format("{}", static_cast<__int128_t>(val.value));
         if(addsuffix) {
             return std::snprintf(numbuf.data(), numbuf.size(), "%sN", ll.c_str());
         }
@@ -38,7 +38,7 @@ namespace ᐸRuntimeᐳ
 
     size_t writeChkIntNumberSafe(XChkInt val, std::array<char, 64>& numbuf, bool addsuffix)
     {
-        std::string ll = std::format("{}", val.value);
+        std::string ll = std::format("{}", static_cast<__int128_t>(val.value));
         if(addsuffix) {
             return std::snprintf(numbuf.data(), numbuf.size(), "%sI", ll.c_str());
         }
@@ -234,7 +234,7 @@ namespace ᐸRuntimeᐳ
     {
         XChkNat n = *(XChkNat*)valptr;
         if(JSON_MIN_SAFE_INTEGER <= n.value && n.value <= JSON_MAX_SAFE_INTEGER) {
-            return json(n.value);
+            return json(static_cast<int64_t>(n.value));
         }
         else {
             if(n.isBottom()) {
@@ -332,7 +332,7 @@ namespace ᐸRuntimeᐳ
     {
         XChkInt n = *(XChkInt*)valptr;
         if(JSON_MIN_SAFE_INTEGER <= n.value && n.value <= JSON_MAX_SAFE_INTEGER) {
-            return json(n.value);
+            return json(static_cast<int64_t>(n.value));
         }
         else {
             if(n.isBottom()) {

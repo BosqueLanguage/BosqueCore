@@ -15,7 +15,7 @@ entity UseDefInfo {
 
     const empty: UseDefInfo = UseDefInfo{};
 
-    function meld(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
+    function union(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
         abort;
     }
 }
@@ -107,12 +107,11 @@ of
 
 %** Root Statement Concept Type **%
 concept Statement {
-    abstract method updateUseDef(): Statement;
+    abstract method computeUseDef(): UseDefInfo;
 }
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
 concept AtomicStatement provides Statement {
-    field usedef: UseDefInfo = UseDefInfo::empty;
 }
 
 %** Represent temporary variable assignment statements **%
@@ -126,18 +125,18 @@ concept ReturnStatement provides AtomicStatement {
 }
 
 entity NopStatement provides AtomicStatement {
-    override method updateUseDef(): AtomicStatement {
-        return this;
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
     }
 }
 
 entity TempAssignExpressionStatement provides TempAssignStatement {
     field rhs: Expression;
 
-    override method updateUseDef(): TempAssignStatement {
+    override method computeUseDef(): UseDefInfo {
         let nusedef = this.rhs.computeUseDef();
 
-        return this.[usedef = nusedef.[declaredtemps = Set<Nat>{this.tvid}]];
+        return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
     }
 }
 
@@ -145,8 +144,8 @@ entity VariableDeclarationStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
 
-    override method updateUseDef(): AtomicStatement {
-        return this.[usedef = UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}]];
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
@@ -156,10 +155,10 @@ entity VariableInitializationStatement provides AtomicStatement {
     field initexp: SimpleExpression;
     field isconst: Bool;
 
-    override method updateUseDef(): AtomicStatement {
+    override method computeUseDef(): UseDefInfo {
         let nusedef = this.initexp.computeUseDef();
 
-        return this.[usedef = nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}]];
+        return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
@@ -168,24 +167,24 @@ entity VariableAssignmentStatement provides AtomicStatement {
     field vtype: TypeSignature;
     field aexp: SimpleExpression;
     
-    override method updateUseDef(): AtomicStatement {
+    override method computeUseDef(): UseDefInfo {
         let nusedef = this.aexp.computeUseDef();
 
-        return this.[usedef = nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}]];
+        return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
 entity ReturnVoidSimpleStatement provides ReturnStatement {
-    override method updateUseDef(): ReturnStatement {
-        return this;
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
     }
 }
 
 entity ReturnValueStatement provides ReturnStatement {
     field retexp: SimpleExpression;
     
-    override method updateUseDef(): ReturnStatement {
-        return this.[usedef = this.retexp.computeUseDef()];
+    override method computeUseDef(): UseDefInfo {
+        return this.retexp.computeUseDef();
     }
 }
 
@@ -200,9 +199,4 @@ concept Body {
 
 entity StandardBody provides Body {
     field statements: List<Statement>;
-
-    method computeUseDefInfo(): StandardBody {
-        let nstatements = this.statements.map<Statement>(fn(s) => s.updateUseDef());
-        return this.[statements = nstatements];
-    }
 }
