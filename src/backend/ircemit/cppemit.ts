@@ -1663,13 +1663,25 @@ class CPPEmitter {
             const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
             bstr = `l.reduce_std<${isSimple}>(init, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
         }
+        else if(body.builtin === "list_reducereversefun") {
+            const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
+            bstr = `l.reduce_std_reverse<${isSimple}>(init, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
+        }
         else if(body.builtin === "list_refducefun") {
             const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
             bstr = `l.reduce_envref<${isSimple}>(ev, [&ᐸclosureᐳ = op](${params}){ ${fn}(ᐸclosureᐳ, ${args}); })`;
         }
+        else if(body.builtin === "list_refducereversefun") {
+            const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
+            bstr = `l.reduce_envref_reverse<${isSimple}>(ev, [&ᐸclosureᐳ = op](${params}){ ${fn}(ᐸclosureᐳ, ${args}); })`;
+        }
         else if(body.builtin === "list_refreducefun") {
             const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
             bstr = `l.reduce_full<${isSimple}>(ev, init, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
+        }
+        else if(body.builtin === "list_refreducereversefun") {
+            const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
+            bstr = `l.reduce_full_reverse<${isSimple}>(ev, init, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
         }
         else if(body.builtin === "list_transducefun") {
             const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
@@ -1677,6 +1689,13 @@ class CPPEmitter {
             const utype = body.biterms.find((bt) => bt[0] === "U") as [string, IRTypeSignature];
             const ptid = this.typeInfoManager.getTypeInfo(invk.resultType.tkeystr).bsqtypeid;
             bstr = `l.transduce<${isSimple}, ${this.typeInfoManager.emitTypeAsStd(etype[1].tkeystr)}, ${this.typeInfoManager.emitTypeAsStd(utype[1].tkeystr)}, ${ptid}>(ev, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
+        }
+        else if(body.builtin === "list_transducereversefun") {
+            const [fn, isSimple, params, args] = this.getParamInforForLambda(invk, "op");
+            const etype = body.biterms.find((bt) => bt[0] === "E") as [string, IRTypeSignature];
+            const utype = body.biterms.find((bt) => bt[0] === "U") as [string, IRTypeSignature];
+            const ptid = this.typeInfoManager.getTypeInfo(invk.resultType.tkeystr).bsqtypeid;
+            bstr = `l.transduce_reverse<${isSimple}, ${this.typeInfoManager.emitTypeAsStd(etype[1].tkeystr)}, ${this.typeInfoManager.emitTypeAsStd(utype[1].tkeystr)}, ${ptid}>(ev, [&ᐸclosureᐳ = op](${params}){ return ${fn}(ᐸclosureᐳ, ${args}); })`;
         }
         else if(body.builtin === "list_mapreducefun") {
             const [ffn, fisSimple, fparams, fargs] = this.getParamInforForLambda(invk, "f");

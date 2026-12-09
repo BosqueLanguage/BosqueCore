@@ -367,10 +367,22 @@ namespace ᐸRuntimeᐳ
             return std::accumulate(this->data.cbegin(), this->data.cbegin() + this->dcount, init, op);
         }
 
+        template<bool SafeSimpleFn, typename U, typename Fn>
+        U reduce_std_reverse(const U& init, Fn op) const
+        {
+            return std::accumulate(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), init, op);
+        }
+
         template<bool SafeSimpleFn, typename E, typename Fn>
         void reduce_envref(E& ev, Fn op) const
         {
             std::for_each(this->data.cbegin(), this->data.cbegin() + this->dcount, [&ev, op](const T& x) { op(ev, x); });
+        }
+
+        template<bool SafeSimpleFn, typename E, typename Fn>
+        void reduce_envref_reverse(E& ev, Fn op) const
+        {
+            std::for_each(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), [&ev, op](const T& x) { op(ev, x); });
         }
 
         template<bool SafeSimpleFn, typename E, typename U, typename Fn>
@@ -380,11 +392,28 @@ namespace ᐸRuntimeᐳ
         }
 
         template<bool SafeSimpleFn, typename E, typename U, typename Fn>
+        U reduce_full_reverse(E& ev, const U& init, Fn op) const
+        {
+            return std::accumulate(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), init, [&ev, op](const U& acc, const T& x) { return op(ev, acc, x); });
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, typename Fn>
         PosRBData<U, K> transduce(E& ev, Fn op) const
         {
             std::array<U, K> result{};
             std::transform(this->data.cbegin(), this->data.cbegin() + this->dcount, result.begin(), [&ev, op](const T& x) { return op(ev, x); });
             
+            return PosRBData<U, K>(this->color, this->bheight, this->dcount, result);
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, typename Fn>
+        PosRBData<U, K> transduce_reverse(E& ev, Fn op) const
+        {
+            std::array<U, K> result{};
+            
+            std::transform(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), result.begin(), [&ev, op](const T& x) { return op(ev, x); });
+            std::reverse(result.begin(), result.begin() + this->dcount);
+
             return PosRBData<U, K>(this->color, this->bheight, this->dcount, result);
         }
 
@@ -1932,6 +1961,25 @@ private:
             }
         }
 
+        template<bool SafeSimpleFn, typename U, typename Fn>
+        static U recreduce_std_reverse(const PosRBNode<T, K>* curr, const U& acc, Fn op)
+        {
+            if(curr == nullptr) {
+                return acc;
+            }
+
+            if(isLeafType(curr)) {
+                return curr->data.template reduce_std_reverse<SafeSimpleFn>(acc, op);
+            }
+            else {
+                U rightacc = recreduce_std_reverse<SafeSimpleFn, U, Fn>(reprGetRight(curr), acc, op);
+                U midacc = curr->data.template reduce_std_reverse<SafeSimpleFn>(rightacc, op);
+                U leftacc = recreduce_std_reverse<SafeSimpleFn, U, Fn>(reprGetLeft(curr), midacc, op);
+
+                return leftacc;
+            }
+        }
+
         template<bool SafeSimpleFn, typename E, typename Fn>
         static void recreduce_envref(const PosRBNode<T, K>* curr, E& ev, Fn op)
         {
@@ -1946,6 +1994,23 @@ private:
                 recreduce_envref<SafeSimpleFn>(reprGetLeft(curr), ev, op);
                 curr->data.template reduce_envref<SafeSimpleFn>(ev, op);
                 recreduce_envref<SafeSimpleFn>(reprGetRight(curr), ev, op);
+            }
+        }
+
+        template<bool SafeSimpleFn, typename E, typename Fn>
+        static void recreduce_envref_reverse(const PosRBNode<T, K>* curr, E& ev, Fn op)
+        {
+            if(curr == nullptr) {
+                return;
+            }
+
+            if(isLeafType(curr)) {
+                curr->data.template reduce_envref_reverse<SafeSimpleFn>(ev, op);
+            }
+            else {
+                recreduce_envref_reverse<SafeSimpleFn>(reprGetRight(curr), ev, op);
+                curr->data.template reduce_envref_reverse<SafeSimpleFn>(ev, op);
+                recreduce_envref_reverse<SafeSimpleFn>(reprGetLeft(curr), ev, op);
             }
         }
 
@@ -1968,6 +2033,25 @@ private:
             }
         }
 
+        template<bool SafeSimpleFn, typename E, typename U, typename Fn>
+        static U recreduce_full_reverse(const PosRBNode<T, K>* curr, E& ev, const U& acc, Fn op)
+        {
+            if(curr == nullptr) {
+                return acc;
+            }
+
+            if(isLeafType(curr)) {
+                return curr->data.template reduce_full_reverse<SafeSimpleFn>(ev, acc, op);
+            }
+            else {
+                U rightacc = recreduce_full_reverse<SafeSimpleFn>(reprGetRight(curr), ev, acc, op);
+                U midacc = curr->data.template reduce_full_reverse<SafeSimpleFn>(ev, rightacc, op);
+                U leftacc = recreduce_full_reverse<SafeSimpleFn>(reprGetLeft(curr), ev, midacc, op);
+
+                return leftacc;
+            }
+        }
+
         template<bool SafeSimpleFn, typename E, typename U, uint32_t UTreeID, typename Fn>
         static PosRBNode<U, K>* rectransduce(const PosRBNode<T, K>* curr, E& ev, Fn op)
         {
@@ -1982,6 +2066,25 @@ private:
                 const PosRBNode<U, K>* nleft = rectransduce<SafeSimpleFn, E, U, UTreeID, Fn>(reprGetLeft(curr), ev, op);
                 const PosRBData<U, K> ndata = curr->data.template transduce<SafeSimpleFn, E, U, Fn>(ev, op);
                 const PosRBNode<U, K>* nright = rectransduce<SafeSimpleFn, E, U, UTreeID, Fn>(reprGetRight(curr), ev, op);
+
+                return PosRBTree<U, K, UTreeID>::mkcopynode(curr->data.color, nleft, nright, ndata);
+            }
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, uint32_t UTreeID, typename Fn>
+        static PosRBNode<U, K>* rectransduce_reverse(const PosRBNode<T, K>* curr, E& ev, Fn op)
+        {
+            if(curr == nullptr) {
+                return nullptr;
+            }
+
+            if(isLeafType(curr)) {
+                return PosRBTree<U, K, UTreeID>::mkcopynode(curr->data.color, nullptr, nullptr, curr->data.template transduce_reverse<SafeSimpleFn, E, U, Fn>(ev, op));
+            }
+            else {
+                const PosRBNode<U, K>* nright = rectransduce_reverse<SafeSimpleFn, E, U, UTreeID, Fn>(reprGetRight(curr), ev, op);
+                const PosRBData<U, K> ndata = curr->data.template transduce_reverse<SafeSimpleFn, E, U, Fn>(ev, op);
+                const PosRBNode<U, K>* nleft = rectransduce_reverse<SafeSimpleFn, E, U, UTreeID, Fn>(reprGetLeft(curr), ev, op);
 
                 return PosRBTree<U, K, UTreeID>::mkcopynode(curr->data.color, nleft, nright, ndata);
             }
@@ -2356,10 +2459,22 @@ private:
             return recreduce_std<SafeSimpleFn, U, Fn>(this->root, init, op);
         }
 
+        template<bool SafeSimpleFn, typename U, typename Fn>
+        U reduce_std_reverse(const U& init, Fn op) const
+        {
+            return recreduce_std_reverse<SafeSimpleFn, U, Fn>(this->root, init, op);
+        }
+
         template<bool SafeSimpleFn, typename E, typename Fn>
         void reduce_envref(E& ev, Fn op) const
         {
             recreduce_envref<SafeSimpleFn, E, Fn>(this->root, ev, op);
+        }
+
+        template<bool SafeSimpleFn, typename E, typename Fn>
+        void reduce_envref_reverse(E& ev, Fn op) const
+        {
+            recreduce_envref_reverse<SafeSimpleFn, E, Fn>(this->root, ev, op);
         }
 
         template<bool SafeSimpleFn, typename E, typename U, typename Fn>
@@ -2368,10 +2483,22 @@ private:
             return recreduce_full<SafeSimpleFn, E, U, Fn>(this->root, ev, init, op);
         }
 
+        template<bool SafeSimpleFn, typename E, typename U, typename Fn>
+        U reduce_full_reverse(E& ev, const U& init, Fn op) const
+        {
+            return recreduce_full_reverse<SafeSimpleFn, E, U, Fn>(this->root, ev, init, op);
+        }
+
         template<bool SafeSimpleFn, typename E, typename U, uint32_t UTreeID, typename Fn>
         PosRBTree<U, K, UTreeID> transduce(E& ev, Fn op) const
         {
             return PosRBTree<U, K, UTreeID>{rectransduce<SafeSimpleFn, E, U, UTreeID, Fn>(this->root, ev, op)};
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, uint32_t UTreeID, typename Fn>
+        PosRBTree<U, K, UTreeID> transduce_reverse(E& ev, Fn op) const
+        {
+            return PosRBTree<U, K, UTreeID>{rectransduce_reverse<SafeSimpleFn, E, U, UTreeID, Fn>(this->root, ev, op)};
         }
 
         template<bool SafeSimpleFn, typename U, typename Fn, typename Op>
