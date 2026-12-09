@@ -1,1 +1,23 @@
 namespace Transform;
+
+entity DeadadAssignmentEliminationPass {
+    field terminallive: Set<Assembly::Identifier>; %%The params that are ref/out/inout and thus implicitly live at return statements
+
+    field liveparams: Set<Assembly::Identifier> = Set<Assembly::Identifier>{};
+    field livecaptured: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
+    field livelocals: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
+    field livetemps: Set<Nat> = Set<Nat>{};
+
+    ref method processStatement(stmt: Assembly::Statement) {
+        if(stmt)@<ReturnStatement> {
+            this.liveparams = this.terminallive; %%At return we restore the the implicitly live parameters
+        }
+
+        let usedefinfo = stmt.computeUseDef();
+
+        %%Remove any killed variables/temps from the live sets
+        ref this[liveparams = $liveparams.difference(usedefinfo.getKilledParams()), livelocals = $livelocals.difference(usedefinfo.getKilledLocals()), livetemps = $livetemps.difference(usedefinfo.getKilledTemps())];
+
+        xxxx;
+    }
+}
