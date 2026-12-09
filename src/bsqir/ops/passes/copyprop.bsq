@@ -39,7 +39,7 @@ entity CopyPropagationPass {
     ref method removeLocalFromMapping(vname: Assembly::VarIdentifier) {
         let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
         let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
-        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value).remove(vname);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value).clear(vname);
         let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
@@ -49,7 +49,7 @@ entity CopyPropagationPass {
         let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
         let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
         let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid).remove(tid);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid).clear(tid);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
@@ -68,18 +68,17 @@ entity CopyPropagationPass {
         }
     }
 
-    ref method addLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
+    ref method addLocalVarMapping(vname: Assembly::VarIdentifier) {
         let ncurrentlocalscope = this.currentlocalscope.add(vname);
         ref this[currentlocalscope = ncurrentlocalscope];
-
-        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            ref this.addLocalToMapping(vname, rhs);
-        }
     }
 
     ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
         ref this.removeLocalFromMapping(vname);
-        ref this.addLocalVarMappingAsNeeded(vname, rhs);
+        
+        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
+            ref this.addLocalToMapping(vname, rhs);
+        }
     }
 
     method processExpression(e: Assembly::Expression): Assembly::Expression {
@@ -122,13 +121,15 @@ entity CopyPropagationPass {
                 return ss;
             }
             Assembly::VariableDeclarationStatement => {
+                ref this.addLocalVarMapping($s.vname);
                 return s;
             }
             Assembly::VariableInitializationStatement => {
                 %%TODO check if any ref vars (or inout parameters) are involved
 
                 let ss = $s.[initexp = this.processExpression($initexp)];
-                ref this.addLocalVarMappingAsNeeded($s.vname, $s.initexp);
+                ref this.addLocalVarMapping($s.vname);
+                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.initexp);
 
                 return ss;
             }

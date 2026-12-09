@@ -1705,7 +1705,7 @@ class IRLiteralNatExpression extends IRLiteralIntegralNumberExpression {
     }
 
     static jsonParse_IRLiteralNatExpression(obj: any): IRLiteralNatExpression {
-        return new IRLiteralNatExpression(`${obj.value}n`);
+        return new IRLiteralNatExpression(`${obj.value}`);
     }
 }
 
@@ -1721,7 +1721,7 @@ class IRLiteralIntExpression extends IRLiteralIntegralNumberExpression {
     }
 
     static jsonParse_IRLiteralIntExpression(obj: any): IRLiteralIntExpression {
-        return new IRLiteralIntExpression(`${obj.value}i`);
+        return new IRLiteralIntExpression(`${obj.value}`);
     }
 }
 
@@ -1737,7 +1737,7 @@ class IRLiteralChkNatExpression extends IRLiteralIntegralNumberExpression {
     }
 
     static jsonParse_IRLiteralChkNatExpression(obj: any): IRLiteralChkNatExpression {
-        return new IRLiteralChkNatExpression(`${obj.value}N`);
+        return new IRLiteralChkNatExpression(`${obj.value}`);
     }
 }
 
@@ -1753,7 +1753,7 @@ class IRLiteralChkIntExpression extends IRLiteralIntegralNumberExpression {
     }
 
     static jsonParse_IRLiteralChkIntExpression(obj: any): IRLiteralChkIntExpression {
-        return new IRLiteralChkIntExpression(`${obj.value}I`);
+        return new IRLiteralChkIntExpression(`${obj.value}`);
     }
 }
 
@@ -1800,7 +1800,7 @@ class IRLiteralFloatExpression extends IRLiteralFloatingPointExpression {
     }
 
     static jsonParse_IRLiteralFloatExpression(obj: any): IRLiteralFloatExpression {
-        return new IRLiteralFloatExpression(`${obj.value}f`);
+        return new IRLiteralFloatExpression(`${obj.value}`);
     }
 }
 
