@@ -21,6 +21,6 @@ describe ("List -- transduce op", () => {
 
         runTestSet(`${edecl} public function main(z: Int): Bool { ref ev = Foo{0i}; let rr = List<Int>{2i, z, 3i}.transduceReverse<Foo, Bool>(fn(ref ev, y) => { ref ev[f = $f + 1i]; return y >= 0i; }, ref ev); return rr.allOf(pred(b) => b) & ev.f == 3i; }`, [['-1i', 'false'], ['1i', 'true']], []); 
 
-        runTestSet(`${edecl} public function main(): List<Int> { ref ev = Foo{0i}; return List<Int>{1i, 2i, 3i}.transduceReverse<Foo, Int>(fn(ref ev, y) => { ref ev[f = $f + 1i]; return y + ev.f; }, ref ev); }`, [[undefined, 'List<Int>{ 4i, 4i, 4i }']], []); 
+        runTestSet(`${edecl} public function main(): List<Int> { ref ev = Foo{0i}; return List<Int>{2i, 2i, 1i}.transduceReverse<Foo, Int>(fn(ref ev, y) => { ref ev[f = $f + 1i]; return y + ev.f; }, ref ev); }`, [[undefined, 'List<Int>{ 5i, 4i, 2i }']], []); 
     });
 });

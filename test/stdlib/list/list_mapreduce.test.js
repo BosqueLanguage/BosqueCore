@@ -11,7 +11,7 @@ describe ("List -- mapreduce op", () => {
 
     it("should mapreduce index list", function () {
         runTestSet(`public function main(): Bool { return List<Nat>{}.mapreduceIndex<Bool>(fn(v: Nat, n: Nat) => v >= n, fn(acc: Bool, v: Bool) => acc & v, true); }`, [[undefined, 'true']], []);  
-        runTestSet(`public function main(z: Nat): Bool { return List<Nat>{1n, z, 3n}.mapreduceIndex<Bool>(fn(v: Nat, n: Nat) => v <= n, fn(acc: Bool, v: Bool) => acc | v, true); }`, [['0n', 'false'], ['1n', 'true']], []);  
+        runTestSet(`public function main(z: Nat): Bool { return List<Nat>{1n, z, 3n}.mapreduceIndex<Bool>(fn(v: Nat, n: Nat) => v <= n, fn(acc: Bool, v: Bool) => acc | v, false); }`, [['0n', 'true'], ['2n', 'false']], []);  
     });
 }); 
 

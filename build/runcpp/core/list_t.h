@@ -1179,6 +1179,7 @@ namespace ᐸRuntimeᐳ
 
                 std::array<U, ListTTreeContent<U, TYPE_ID_LIST_U>::MAX_LEAF_CAPACITY> result{};
                 std::transform(std::reverse_iterator(ddend), std::reverse_iterator(ddbegin), result.begin(), [op, &ev](const T& x) { return op(ev, x); });
+                std::reverse(result.begin(), result.begin() + this->ulist.inlinelist.count);
                 
                 if(this->ulist.inlinelist.count <= ListTInlineContent<U>::MAX_INLINE_CAPACITY) {
                     return XList<U, TYPE_ID_LIST_U>{ListTInlineContent<U>(result.data(), this->ulist.inlinelist.count)};

@@ -410,8 +410,10 @@ namespace ᐸRuntimeᐳ
         PosRBData<U, K> transduce_reverse(E& ev, Fn op) const
         {
             std::array<U, K> result{};
-            std::transform(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), result.begin(), [&ev, op](const T& x) { return op(ev, x); });
             
+            std::transform(std::reverse_iterator(this->data.cbegin() + this->dcount), std::reverse_iterator(this->data.cbegin()), result.begin(), [&ev, op](const T& x) { return op(ev, x); });
+            std::reverse(result.begin(), result.begin() + this->dcount);
+
             return PosRBData<U, K>(this->color, this->bheight, this->dcount, result);
         }
 
@@ -2472,7 +2474,7 @@ private:
         template<bool SafeSimpleFn, typename E, typename Fn>
         void reduce_envref_reverse(E& ev, Fn op) const
         {
-            recreduce_envref<SafeSimpleFn, E, Fn>(this->root, ev, op);
+            recreduce_envref_reverse<SafeSimpleFn, E, Fn>(this->root, ev, op);
         }
 
         template<bool SafeSimpleFn, typename E, typename U, typename Fn>
