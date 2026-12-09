@@ -1780,6 +1780,14 @@ class CPPEmitter {
         else if(body.builtin === "map_resetref") {
             bstr = `m = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
         }
+        else if(body.builtin === "map_filter") {
+            const [pred, isSimple, params, args] = this.getParamInforForLambda(invk, "p");
+            bstr = `m.filter<${isSimple}>([&ᐸclosureᐳ = p](${params}){ return ${pred}(ᐸclosureᐳ, ${args}); })`;
+        }
+        else if(body.builtin === "map_filterref") {
+            const [pred, isSimple, params, args] = this.getParamInforForLambda(invk, "p");
+            bstr = `m = m.filter<${isSimple}>([&ᐸclosureᐳ = p](${params}){ return ${pred}(ᐸclosureᐳ, ${args}); })`;
+        }
         else if(body.builtin === "map_keylist") {
             bstr = `m.keylist<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
         }
