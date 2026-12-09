@@ -8,6 +8,11 @@ describe ("List -- mapreduce op", () => {
         runTestSet(`public function main(z: Int): Bool { return List<Int>{}.mapreduce<Bool>(fn(v: Int) => v >= 1i, fn(acc: Bool, v: Bool) => acc & v, true); }`, [['1i', 'true']], []);  
         runTestSet(`public function main(z: Int): Bool { return List<Int>{1i, z, 3i}.mapreduce<Bool>(fn(v: Int) => v >= 1i, fn(acc: Bool, v: Bool) => acc & v, true); }`, [['1i', 'true'], ['0i', 'false']], []);  
     });
+
+    it("should mapreduce index list", function () {
+        runTestSet(`public function main(): Bool { return List<Nat>{}.mapreduceIndex<Bool>(fn(v: Nat, n: Nat) => v >= n, fn(acc: Bool, v: Bool) => acc & v, true); }`, [[undefined, 'true']], []);  
+        runTestSet(`public function main(z: Nat): Bool { return List<Nat>{1n, z, 3n}.mapreduceIndex<Bool>(fn(v: Nat, n: Nat) => v <= n, fn(acc: Bool, v: Bool) => acc | v, true); }`, [['0n', 'false'], ['1n', 'true']], []);  
+    });
 }); 
 
 describe ("List -- flatmap basic", () => {

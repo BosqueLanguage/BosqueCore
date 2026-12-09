@@ -1061,6 +1061,22 @@ namespace ᐸRuntimeᐳ
             }
         }
 
+        template<bool SafeSimpleFn, typename U, typename Fn>
+        U reduce_std_reverse(const U& init, Fn op) const
+        {
+            assert(!this->ulist.empty());
+
+            if(this->ulist.isInline()) {
+                auto ddbegin = this->ulist.inlinelist.data.cbegin();
+                auto ddend = this->ulist.inlinelist.data.cbegin() + this->ulist.inlinelist.count;
+
+                return std::accumulate(std::reverse_iterator(ddend), std::reverse_iterator(ddbegin), init, op);
+            }
+            else {
+                return this->ulist.treelist.postree.template reduce_std_reverse<SafeSimpleFn>(init, op);
+            }
+        }
+
         //refduce(E&, fn(ref E, T) -> Void) -> Void
         template<bool SafeSimpleFn, typename E, typename Fn>
         void reduce_envref(E& ev, Fn op) const
@@ -1078,6 +1094,22 @@ namespace ᐸRuntimeᐳ
             }
         }
 
+        template<bool SafeSimpleFn, typename E, typename Fn>
+        void reduce_envref_reverse(E& ev, Fn op) const
+        {
+            assert(!this->ulist.empty());
+
+            if(this->ulist.isInline()) {
+                auto ddbegin = this->ulist.inlinelist.data.cbegin();
+                auto ddend = this->ulist.inlinelist.data.cbegin() + this->ulist.inlinelist.count;
+
+                std::for_each(std::reverse_iterator(ddend), std::reverse_iterator(ddbegin), [&ev, &op](const T& x) { op(ev, x); });
+            }
+            else {
+                this->ulist.treelist.postree.template reduce_envref_reverse<SafeSimpleFn>(ev, op);
+            }
+        }
+
         //refreduce(E&, U, fn(ref E, U, T) -> U) -> U
         template<bool SafeSimpleFn, typename E, typename U, typename Fn>
         U reduce_full(E& ev, const U& init, Fn op) const
@@ -1092,6 +1124,22 @@ namespace ᐸRuntimeᐳ
             }
             else {
                 return this->ulist.treelist.postree.template reduce_full<SafeSimpleFn>(ev, init, op);
+            }
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, typename Fn>
+        U reduce_full_reverse(E& ev, const U& init, Fn op) const
+        {
+            assert(!this->ulist.empty());
+
+            if(this->ulist.isInline()) {
+                auto ddbegin = this->ulist.inlinelist.data.cbegin();
+                auto ddend = this->ulist.inlinelist.data.cbegin() + this->ulist.inlinelist.count;
+
+                return std::accumulate(std::reverse_iterator(ddend), std::reverse_iterator(ddbegin), init, [&ev, &op](const U& acc, const T& x) { return op(ev, acc, x); });
+            }
+            else {
+                return this->ulist.treelist.postree.template reduce_full_reverse<SafeSimpleFn>(ev, init, op);
             }
         }
 
@@ -1117,6 +1165,30 @@ namespace ᐸRuntimeᐳ
             }
             else {
                 return XList<U, TYPE_ID_LIST_U>{this->ulist.treelist.postree.template transduce<SafeSimpleFn, E, U, TYPE_ID_LIST_U, Fn>(ev, op)};
+            }
+        }
+
+        template<bool SafeSimpleFn, typename E, typename U, uint32_t TYPE_ID_LIST_U, typename Fn>
+        XList<U, TYPE_ID_LIST_U> transduce_reverse(E& ev, Fn op) const
+        {
+            assert(!this->ulist.empty());
+
+            if(this->ulist.isInline()) {
+                auto ddbegin = this->ulist.inlinelist.data.cbegin();
+                auto ddend = this->ulist.inlinelist.data.cbegin() + this->ulist.inlinelist.count;
+
+                std::array<U, ListTTreeContent<U, TYPE_ID_LIST_U>::MAX_LEAF_CAPACITY> result{};
+                std::transform(std::reverse_iterator(ddend), std::reverse_iterator(ddbegin), result.begin(), [op, &ev](const T& x) { return op(ev, x); });
+                
+                if(this->ulist.inlinelist.count <= ListTInlineContent<U>::MAX_INLINE_CAPACITY) {
+                    return XList<U, TYPE_ID_LIST_U>{ListTInlineContent<U>(result.data(), this->ulist.inlinelist.count)};
+                }
+                else {
+                    return XList<U, TYPE_ID_LIST_U>{PosRBTree<U, ListTTreeContent<U, TYPE_ID_LIST_U>::MAX_LEAF_CAPACITY, TYPE_ID_LIST_U>::mkinitial(result.data(), result.data() + this->ulist.inlinelist.count)};
+                }
+            }
+            else {
+                return XList<U, TYPE_ID_LIST_U>{this->ulist.treelist.postree.template transduce_reverse<SafeSimpleFn, E, U, TYPE_ID_LIST_U, Fn>(ev, op)};
             }
         }
 

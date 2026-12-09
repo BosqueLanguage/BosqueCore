@@ -40,6 +40,14 @@ __internal __typedeclable __keycomparable __numeric entity Nat {
     const zero: Nat = 0n;
     const one: Nat = 1n;
 
+    function min(x: Nat, y: Nat): Nat {
+        if(x < y) { return x; } else { return y; }
+    }
+
+    function max(x: Nat, y: Nat): Nat {
+        if(x > y) { return x; } else { return y; }
+    }
+
     function square(x: Nat): Nat {
         return x * x;
     }
@@ -64,6 +72,14 @@ __internal __typedeclable __keycomparable __numeric entity Int {
 #else
     const zero: Int = 0i;
     const one: Int = 1i;
+
+    function min(x: Int, y: Int): Int {
+        if(x < y) { return x; } else { return y; }
+    }
+
+    function max(x: Int, y: Int): Int {
+        if(x > y) { return x; } else { return y; }
+    }
 
     function square(x: Int): Int {
         return x * x;
@@ -140,6 +156,14 @@ __internal __typedeclable __numeric entity Float {
         requires Float::isSafeConvertInto<Nat>(f);
     {
         return NumericOps::s_safeConvertFloatInto<Nat>(f);
+    }
+
+    function min(x: Float, y: Float): Float {
+        if(x < y) { return x; } else { return y; }
+    }
+
+    function max(x: Float, y: Float): Float {
+        if(x > y) { return x; } else { return y; }
     }
 
     function square(x: Float): Float {
