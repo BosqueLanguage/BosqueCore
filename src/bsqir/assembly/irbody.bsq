@@ -29,34 +29,6 @@ entity UseDefInfo {
     }
 }
 
-entity IdentifierUseRemapper {
-    field paramremap: Map<Identifier, Expression> = Map<Identifier, Expression>{};
-    field capturedremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
-    field localremap: Map<VarIdentifier, Expression> = Map<VarIdentifier, Expression>{};
-    field tempremap: Map<Nat, Expression> = Map<Nat, Expression>{};
-
-    function getIdentifierName(e: Expression): Option<CString> {
-        match(e) {
-            AccessParameterVariableExpression => { return some($e.pname.value); }
-            AccessLocalVariableExpression => { return some($e.vname.value); }
-            AccessCapturedVariableExpression => { return some($e.vname.value); }
-            _ => { return none; }
-        }
-    }
-
-    ref method removeIDNameFromMapping(vid: CString) {
-        ref this[paramremap = $paramremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
-        ref this[capturedremap = $capturedremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
-        ref this[localremap = $localremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
-        ref this[tempremap = $tempremap.filter(pred(kme) => IdentifierUseRemapper::getIdentifierName(kme.val) !== vid)];
-    }
-
-    ref method removeLocalFromMapping(vname: VarIdentifier) {
-        ref this[localremap = $localremap.remove(vname)];
-        ref this.removeIDNameFromMapping(vname.value);
-    }
-}
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
 %% Expression definitions
@@ -66,8 +38,6 @@ entity IdentifierUseRemapper {
 %** Root Expression Concept Type **%
 concept Expression {
     abstract method computeUseDef(): UseDefInfo;
-
-    abstract method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression;
 }
 
 %** Simple Expressions are safe to evaluate (never return bottom value) and do not involve calls or allocating constructors. **%
@@ -107,10 +77,6 @@ of
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
     }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
-        return this;
-    }
 }
 
 entity AccessConstantExpression provides ImmediateExpression {
@@ -118,10 +84,6 @@ entity AccessConstantExpression provides ImmediateExpression {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[usedconsts = Set<ConstKey>{this.constkey}];
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
-        return this;
     }
 }
 
@@ -131,10 +93,6 @@ entity AccessEnumExpression provides ImmediateExpression {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
-        return this;
     }
 }
 
@@ -147,15 +105,6 @@ of
 & {
     override method computeUseDef(): UseDefInfo {
         abort;
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Expression {
-        match(this) {
-            AccessParameterVariableExpression => { if(!remapper.paramremap.has($this.pname)) { return this; } else { return remapper.paramremap.get($this.pname); } }
-            AccessLocalVariableExpression => { if(!remapper.localremap.has($this.vname)) { return this; } else { return remapper.localremap.get($this.vname); } }
-            AccessCapturedVariableExpression => { if(!remapper.capturedremap.has($this.vname)) { return this; } else { return remapper.capturedremap.get($this.vname); } }
-            AccessTempVariableExpression => { if(!remapper.tempremap.has($this.tvid)) { return this; } else { return remapper.tempremap.get($this.tvid); } }
-        }
     }
 }
 
@@ -170,7 +119,6 @@ concept Statement {
     abstract method isTerminalFlow(): Bool;
 
     abstract method computeUseDef(): UseDefInfo;
-    abstract method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement;
 }
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
@@ -195,10 +143,6 @@ entity NopStatement provides AtomicStatement {
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
     }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        return this;
-    }
 }
 
 entity TempAssignExpressionStatement provides TempAssignStatement {
@@ -212,11 +156,6 @@ entity TempAssignExpressionStatement provides TempAssignStatement {
         let nusedef = this.rhs.computeUseDef();
         return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
     }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        let nexp = this.rhs.remapIdentifierUses(remapper);
-        return this.[rhs = nexp];
-    }
 }
 
 entity VariableDeclarationStatement provides AtomicStatement {
@@ -229,10 +168,6 @@ entity VariableDeclarationStatement provides AtomicStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        return this;
     }
 }
 
@@ -250,11 +185,6 @@ entity VariableInitializationStatement provides AtomicStatement {
         let nusedef = this.initexp.computeUseDef();
         return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        let nexp = this.initexp.remapIdentifierUses(remapper);
-        return this.[initexp = nexp];
-    }
 }
 
 entity VariableAssignmentStatement provides AtomicStatement {
@@ -270,11 +200,6 @@ entity VariableAssignmentStatement provides AtomicStatement {
         let nusedef = this.aexp.computeUseDef();
         return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        let nexp = this.aexp.remapIdentifierUses(remapper);
-        return this.[aexp = nexp];
-    }
 }
 
 entity ReturnVoidStatement provides ReturnStatement {
@@ -284,10 +209,6 @@ entity ReturnVoidStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        return this;
     }
 }
 
@@ -300,11 +221,6 @@ entity ReturnValueStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return this.retexp.computeUseDef();
-    }
-
-    override method remapIdentifierUses(remapper: IdentifierUseRemapper): Statement {
-        let nexp = this.retexp.remapIdentifierUses(remapper);
-        return this.[retexp = nexp];
     }
 }
 
@@ -322,10 +238,5 @@ entity StandardBody provides Body {
 
     method computeAllUseDef(): UseDefInfo {
         return this.statements.mapreduce<UseDefInfo>(fn(s) => s.computeUseDef(), fn(ud1, ud2) => UseDefInfo::union(ud1, ud2), UseDefInfo::empty);
-    }
-
-    method remapIdentifierUses(remapper: IdentifierUseRemapper): Body {
-        let nstatements = this.statements.map<Statement>(fn(s) => s.remapIdentifierUses(remapper));
-        return this.[statements = nstatements];
     }
 }

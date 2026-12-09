@@ -1,23 +1,113 @@
 namespace Transform;
 
 entity CopyPropagationPass {
-    field currentMapping: Assembly::IdentifierUseRemapper = Assembly::IdentifierUseRemapper{};
+    field paramremap: Map<Assembly::Identifier, Assembly::Expression> = Map<Assembly::Identifier, Assembly::Expression>{};
+    field capturedremap: Map<Assembly::VarIdentifier, Assembly::Expression> = Map<Assembly::VarIdentifier, Assembly::Expression>{};
+    field localremap: Map<Assembly::VarIdentifier, Assembly::Expression> = Map<Assembly::VarIdentifier, Assembly::Expression>{};
+    field tempremap: Map<Nat, Assembly::Expression> = Map<Nat, Assembly::Expression>{};
+
+    field scopestack: List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)> = List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)>{};
+    field currentlocalscope: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
+    field currenttempscope: Set<Nat> = Set<Nat>{};
+
+    function getIdentifierName(e: Assembly::Expression): Option<CString> {
+        match(e) {
+            Assembly::AccessParameterVariableExpression => { return some($e.pname.value); }
+            Assembly::AccessLocalVariableExpression => { return some($e.vname.value); }
+            Assembly::AccessCapturedVariableExpression => { return some($e.vname.value); }
+            _ => { return none; }
+        }
+    }
+
+    function getTempId(e: Assembly::Expression): Option<Nat> {
+        match(e) {
+            Assembly::AccessTempVariableExpression => { return some($e.tvid); }
+            _ => { return none; }
+        }
+    }
+
+    ref method addLocalToMappingAndScope(vname: Assembly::VarIdentifier, expr: Assembly::Expression) {
+        let nlocalremap = this.localremap.add(vname, expr);
+        ref this[localremap = nlocalremap];
+    }
+
+    ref method addTempToMappingAnd(tid: Nat, expr: Assembly::Expression) {
+        let ntempremap = this.tempremap.add(tid, expr);
+        ref this[tempremap = ntempremap];
+    }
+
+    ref method removeLocalFromMapping(vname: Assembly::VarIdentifier) {
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.val) !== vname.value);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.val) !== vname.value);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.val) !== vname.value).remove(vname);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.val) !== vname.value);
+
+        ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
+    }
+
+    ref method removeTempFromMapping(tid: Nat) {
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.val) !== tid);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.val) !== tid);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.val) !== tid);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.val) !== tid).remove(tid);
+
+        ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
+    }
+
 
     function isRHSCopyPropable(rhs: Assembly::Expression): Bool {
         return rhs.?<Assembly::ImmediateExpression>;
     }
 
-    ref method updateTempMappingAsNeeded(tvid: Nat, rhs: Assembly::Expression) {
-        assert !this.currentMapping.tempremap.has(tvid);
+    ref method addTempMappingAsNeeded(tvid: Nat, rhs: Assembly::Expression) {
+        let ncurrenttempscope = this.currenttempscope.add(tvid);
+        ref this[currenttempscope = ncurrenttempscope];
 
         if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            let nmapping = this.currentMapping.[tempremap = $tempremap.add(tvid, rhs)];
+            let nmapping = this.currentMapping.addTempToMapping(tvid, rhs);
+            ref this[currentMapping = nmapping];
+        }
+    }
+
+    ref method addLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
+        let ncurrentlocalscope = this.currentlocalscope.add(vname);
+        ref this[currentlocalscope = ncurrentlocalscope];
+
+        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
+            let nmapping = this.currentMapping.addLocalToMapping(vname, rhs);
             ref this[currentMapping = nmapping];
         }
     }
 
     ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
-        ref this.removeLocalFromMapping(vname);
+        ref this[currentMapping = $currentMapping.removeLocalFromMapping(vname)];
+        ref this.addLocalVarMappingAsNeeded(vname, rhs);
+    }
+
+    method processExpression(e: Assembly::Expression): Assembly::Expression {
+        match(e) {
+            Assembly::LiteralExpression => {
+                return e;
+            }
+            Assembly::AccessConstantExpression => {
+                return e;
+            }
+            Assembly::AccessEnumExpression => {
+                return e;
+            }
+            Assembly::AccessParameterVariableExpression => {
+                if(!this.paramremap.has($e.pname)) { return e; } else { return this.paramremap.get($e.pname); }
+            }
+            Assembly::AccessLocalVariableExpression => {
+                if(!this.localremap.has($e.vname)) { return e; } else { return this.localremap.get($e.vname); }
+            }
+            Assembly::AccessCapturedVariableExpression => {
+                if(!this.capturedremap.has($e.vname)) { return e; } else { return this.capturedremap.get($e.vname); }
+            }
+            Assembly::AccessTempVariableExpression => {
+                if(!this.tempremap.has($e.tvid)) { return e; } else { return this.tempremap.get($e.tvid); }
+            }
+        }
     }
 
     ref method processStatement(s: Assembly::Statement): Assembly::Statement {
@@ -26,8 +116,8 @@ entity CopyPropagationPass {
                 return s; 
             }
             Assembly::TempAssignExpressionStatement => { 
-                let ss = $s.remapIdentifierUses(this.currentMapping);
-                ref this.updateTempMappingAsNeeded($s.tvid, $s.rhs);
+                let ss = $s.[rhs = this.processExpression($rhs)];
+                ref this.addTempMappingAsNeeded($s.tvid, $s.rhs);
                 
                 return ss;
             }
@@ -35,19 +125,22 @@ entity CopyPropagationPass {
                 return s;
             }
             Assembly::VariableInitializationStatement => {
-                return $s.remapIdentifierUses(this.currentMapping);
+                let ss = $s.[initexp = this.processExpression($initexp)];
+                ref this.addLocalVarMappingAsNeeded($s.vname, $s.initexp);
+
+                return ss;
             }
             Assembly::VariableAssignmentStatement => {
-                let ss = $s.remapIdentifierUses(this.currentMapping);
-                ref this.removeLocalFromMapping($s.vname);
-                
+                let ss = $s.[aexp = this.processExpression($aexp)];
+                ref this.updateLocalVarMappingAsNeeded($s.vname, $s.aexp);
+
                 return ss;
             }
             Assembly::ReturnVoidStatement => {
                 return s;
             }
             Assembly::ReturnValueStatement => {
-                return $s.remapIdentifierUses(this.currentMapping);
+                return $s.[retexp = this.processExpression($retexp)];
             }
         }
     }
