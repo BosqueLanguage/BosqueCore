@@ -8,6 +8,49 @@ declare namespace Assembly;
 %% Invoke Related Declarations
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+enum InvokeParameterKind {
+    std,
+    ref,
+    out,
+    out_p,
+    inout
+}
+
+enum InvokeParameterSpecialKind {
+    lcapture,
+    this,
+    self
+}
+
+entity InvokeParameterDecl {
+    field name: Identifier;
+    field ptype: TypeSignature;
+    field pkind: InvokeParameterKind = InvokeParameterKind#std;
+    field skind: Option<InvokeParameterSpecialKind> = none;
+
+    %%readonly defaultValue: { stmts: IRStatement[], value: IRSimpleExpression } | undefined;
+}
+
+concept InvokeMetaDecl {
+    field ikey: InvokeKey;
+
+    %%readonly recursive: "recursive" | "recursive?" | undefined;
+    field params: List<InvokeParameterDecl>;
+    field resultType: TypeSignature;
+
+    %%readonly preconditions: IRPreConditionDecl[];
+    %%readonly postconditions: IRPostConditionDecl[];
+
+    field docstr: Option<String>;
+
+    field file: String;
+    field sinfo: SourceInfo;
+}
+
+entity InvokeDecl provides InvokeMetaDecl {
+    field body: Body;
+}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Type Declarations 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -27,8 +70,6 @@ concept AbstractNominalTypeDecl {
 
     %%field allInvariants: { containingtype: IRNominalTypeSignature, ii: number }[];
     %%field allValidates: { containingtype: IRNominalTypeSignature, ii: number }[];
-    
-    %%TODO vtable info here
 
     field docstr: Option<String>;
     %%field metatags: IRDeclarationMetaTag[];
@@ -85,7 +126,7 @@ entity BapiAssembly {
     %%readonly tests: IRTestDecl[] = [];
     %%readonly examples: IRExampleDecl[] = [];
 
-    %%readonly invokes: IRInvokeDecl[] = [];
+    field invokes: List<InvokeDecl>;
     %%readonly taskactions: IRTaskActionDecl[] = [];
 
     field primitives: List<PrimitiveEntityTypeDecl>;
@@ -109,12 +150,10 @@ entity BapiAssembly {
     %%readonly apis: IRAPIDecl[] = [];
     %%readonly agents: IRAgentDecl[] = [];
     %%readonly tasks: IRTaskDecl[] = [];
+    %%readonly alllambdas: List<IRLambdaParameterPackDecl>;
 
     field alltypesigs: Map<TypeKey, TypeSignature>;
-    field alltypes: Map<TypeKey, AbstractNominalTypeDecl>;
-    %%readonly allinvokes: Map<string, IRInvokeMetaDecl> = new Map<string, IRInvokeMetaDecl>();
-    %%readonly alllambdas: Map<string, IRLambdaParameterPackDecl> = new Map<string, IRLambdaParameterPackDecl>();
-
+   
     field elists: List<EListTypeSignature>;
     %%readonly dashtypes: IRDashResultTypeSignature[] = [];
     %%readonly formats: IRFormatTypeSignature[] = [];
@@ -126,8 +165,8 @@ entity BapiAssembly {
     %%readonly concretesubtypes: Map<string, IRTypeSignature[]> = new Map<string, IRTypeSignature[]>();
     %%readonly concretesupertypes: Map<string, IRTypeSignature[]> = new Map<string, IRTypeSignature[]>();
 
-    %%readonly typedeporder: IRTypeSignature[] = [];
-    %%readonly typedepcycles: IRTypeSignature[][] = [];
+    field typedeporder: List<TypeSignature>;
+    field typedepcycles: List<List<TypeSignature>>;
 
     field code: List<CodeFileInfo>;
     field macrodefs: List<CString>;

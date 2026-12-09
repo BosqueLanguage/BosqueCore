@@ -178,365 +178,364 @@ abstract class IRExpression {
 
     static jsonEmit_IRExpression(expr: IRExpression): [string, object] {
         if(expr instanceof IRLiteralNoneExpression) {
-            return ["LiteralNoneExpression", IRLiteralNoneExpression.jsonEmit_IRLiteralNoneExpression(expr)];
+            return ["Assembly::LiteralNoneExpression", IRLiteralNoneExpression.jsonEmit_IRLiteralNoneExpression(expr)];
         }
         else if(expr instanceof IRLiteralBoolExpression) {
-            return ["LiteralBoolExpression", IRLiteralBoolExpression.jsonEmit_IRLiteralBoolExpression(expr)];
+            return ["Assembly::LiteralBoolExpression", IRLiteralBoolExpression.jsonEmit_IRLiteralBoolExpression(expr)];
         }
-        
         else if(expr instanceof IRLiteralNatExpression) {
-            return ["LiteralNatExpression", IRLiteralNatExpression.jsonEmit_IRLiteralNatExpression(expr)];
+            return ["Assembly::LiteralNatExpression", IRLiteralNatExpression.jsonEmit_IRLiteralNatExpression(expr)];
         }
         else if(expr instanceof IRLiteralIntExpression) {
-            return ["LiteralIntExpression", IRLiteralIntExpression.jsonEmit_IRLiteralIntExpression(expr)];
+            return ["Assembly::LiteralIntExpression", IRLiteralIntExpression.jsonEmit_IRLiteralIntExpression(expr)];
         }
         else if(expr instanceof IRLiteralChkNatExpression) {
-            return ["LiteralChkNatExpression", IRLiteralChkNatExpression.jsonEmit_IRLiteralChkNatExpression(expr)];
+            return ["Assembly::LiteralChkNatExpression", IRLiteralChkNatExpression.jsonEmit_IRLiteralChkNatExpression(expr)];
         }
         else if(expr instanceof IRLiteralChkIntExpression) {
-            return ["LiteralChkIntExpression", IRLiteralChkIntExpression.jsonEmit_IRLiteralChkIntExpression(expr)];
+            return ["Assembly::LiteralChkIntExpression", IRLiteralChkIntExpression.jsonEmit_IRLiteralChkIntExpression(expr)];
         }
         else if(expr instanceof IRLiteralRationalExpression) {
-            return ["LiteralRationalExpression", IRLiteralRationalExpression.jsonEmit_IRLiteralRationalExpression(expr)];
+            return ["Assembly::LiteralRationalExpression", IRLiteralRationalExpression.jsonEmit_IRLiteralRationalExpression(expr)];
         }
         else if(expr instanceof IRLiteralFloatExpression) {
-            return ["LiteralFloatExpression", IRLiteralFloatExpression.jsonEmit_IRLiteralFloatExpression(expr)];
+            return ["Assembly::LiteralFloatExpression", IRLiteralFloatExpression.jsonEmit_IRLiteralFloatExpression(expr)];
         }
         else if(expr instanceof IRLiteralDecimalExpression) {
-            return ["LiteralDecimalExpression", IRLiteralDecimalExpression.jsonEmit_IRLiteralDecimalExpression(expr)];
+            return ["Assembly::LiteralDecimalExpression", IRLiteralDecimalExpression.jsonEmit_IRLiteralDecimalExpression(expr)];
         }
         else if(expr instanceof IRLiteralDecimalDegreeExpression) {
-            return ["LiteralDecimalDegreeExpression", IRLiteralDecimalDegreeExpression.jsonEmit_IRLiteralDecimalDegreeExpression(expr)];
+            return ["Assembly::LiteralDecimalDegreeExpression", IRLiteralDecimalDegreeExpression.jsonEmit_IRLiteralDecimalDegreeExpression(expr)];
         }
         else if(expr instanceof IRLiteralLatLongCoordinateExpression) {
-            return ["LiteralLatLongCoordinateExpression", IRLiteralLatLongCoordinateExpression.jsonEmit_IRLiteralLatLongCoordinateExpression(expr)];
+            return ["Assembly::LiteralLatLongCoordinateExpression", IRLiteralLatLongCoordinateExpression.jsonEmit_IRLiteralLatLongCoordinateExpression(expr)];
         }
         else if(expr instanceof IRLiteralComplexExpression) {
-            return ["LiteralComplexExpression", IRLiteralComplexExpression.jsonEmit_IRLiteralComplexExpression(expr)];
+            return ["Assembly::LiteralComplexExpression", IRLiteralComplexExpression.jsonEmit_IRLiteralComplexExpression(expr)];
         }
         else if(expr instanceof IRLiteralByteBufferExpression) {
-            return ["LiteralByteBufferExpression", IRLiteralByteBufferExpression.jsonEmit_IRLiteralByteBufferExpression(expr)];
+            return ["Assembly::LiteralByteBufferExpression", IRLiteralByteBufferExpression.jsonEmit_IRLiteralByteBufferExpression(expr)];
         }
         else if(expr instanceof IRLiteralUUIDv4Expression) {
-            return ["LiteralUUIDv4Expression", IRLiteralUUIDv4Expression.jsonEmit_IRLiteralUUIDv4Expression(expr)];
+            return ["Assembly::LiteralUUIDv4Expression", IRLiteralUUIDv4Expression.jsonEmit_IRLiteralUUIDv4Expression(expr)];
         }
         else if(expr instanceof IRLiteralUUIDv7Expression) {
-            return ["LiteralUUIDv7Expression", IRLiteralUUIDv7Expression.jsonEmit_IRLiteralUUIDv7Expression(expr)];
+            return ["Assembly::LiteralUUIDv7Expression", IRLiteralUUIDv7Expression.jsonEmit_IRLiteralUUIDv7Expression(expr)];
         }
         else if(expr instanceof IRLiteralSHAContentHashExpression) {
-            return ["LiteralSHAContentHashExpression", IRLiteralSHAContentHashExpression.jsonEmit_IRLiteralSHAContentHashExpression(expr)];
+            return ["Assembly::LiteralSHAContentHashExpression", IRLiteralSHAContentHashExpression.jsonEmit_IRLiteralSHAContentHashExpression(expr)];
         }
         else if(expr instanceof IRLiteralTZDateTimeExpression) {
-            return ["LiteralTZDateTimeExpression", IRLiteralTZDateTimeExpression.jsonEmit_IRLiteralTZDateTimeExpression(expr)];
+            return ["Assembly::LiteralTZDateTimeExpression", IRLiteralTZDateTimeExpression.jsonEmit_IRLiteralTZDateTimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralTAITimeExpression) {
-            return ["LiteralTAITimeExpression", IRLiteralTAITimeExpression.jsonEmit_IRLiteralTAITimeExpression(expr)];
+            return ["Assembly::LiteralTAITimeExpression", IRLiteralTAITimeExpression.jsonEmit_IRLiteralTAITimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralPlainDateExpression) {
-            return ["LiteralPlainDateExpression", IRLiteralPlainDateExpression.jsonEmit_IRLiteralPlainDateExpression(expr)];
+            return ["Assembly::LiteralPlainDateExpression", IRLiteralPlainDateExpression.jsonEmit_IRLiteralPlainDateExpression(expr)];
         }
         else if(expr instanceof IRLiteralPlainTimeExpression) {
-            return ["LiteralPlainTimeExpression", IRLiteralPlainTimeExpression.jsonEmit_IRLiteralPlainTimeExpression(expr)];
+            return ["Assembly::LiteralPlainTimeExpression", IRLiteralPlainTimeExpression.jsonEmit_IRLiteralPlainTimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralLogicalTimeExpression) {
-            return ["LiteralLogicalTimeExpression", IRLiteralLogicalTimeExpression.jsonEmit_IRLiteralLogicalTimeExpression(expr)];
+            return ["Assembly::LiteralLogicalTimeExpression", IRLiteralLogicalTimeExpression.jsonEmit_IRLiteralLogicalTimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralISOTimeStampExpression) {
-            return ["LiteralISOTimeStampExpression", IRLiteralISOTimeStampExpression.jsonEmit_IRLiteralISOTimeStampExpression(expr)];
+            return ["Assembly::LiteralISOTimeStampExpression", IRLiteralISOTimeStampExpression.jsonEmit_IRLiteralISOTimeStampExpression(expr)];
         }
         else if(expr instanceof IRLiteralDeltaDateTimeExpression) {
-            return ["LiteralDeltaDateTimeExpression", IRLiteralDeltaDateTimeExpression.jsonEmit_IRLiteralDeltaDateTimeExpression(expr)];
+            return ["Assembly::LiteralDeltaDateTimeExpression", IRLiteralDeltaDateTimeExpression.jsonEmit_IRLiteralDeltaDateTimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralDeltaISOTimeStampExpression) {
-            return ["LiteralDeltaISOTimeStampExpression", IRLiteralDeltaISOTimeStampExpression.jsonEmit_IRLiteralDeltaISOTimeStampExpression(expr)];
+            return ["Assembly::LiteralDeltaISOTimeStampExpression", IRLiteralDeltaISOTimeStampExpression.jsonEmit_IRLiteralDeltaISOTimeStampExpression(expr)];
         }
         else if(expr instanceof IRLiteralDeltaSecondsExpression) {
-            return ["LiteralDeltaSecondsExpression", IRLiteralDeltaSecondsExpression.jsonEmit_IRLiteralDeltaSecondsExpression(expr)];
+            return ["Assembly::LiteralDeltaSecondsExpression", IRLiteralDeltaSecondsExpression.jsonEmit_IRLiteralDeltaSecondsExpression(expr)];
         }
         else if(expr instanceof IRLiteralDeltaLogicalTimeExpression) {
-            return ["LiteralDeltaLogicalTimeExpression", IRLiteralDeltaLogicalTimeExpression.jsonEmit_IRLiteralDeltaLogicalTimeExpression(expr)];
+            return ["Assembly::LiteralDeltaLogicalTimeExpression", IRLiteralDeltaLogicalTimeExpression.jsonEmit_IRLiteralDeltaLogicalTimeExpression(expr)];
         }
         else if(expr instanceof IRLiteralUnicodeRegexExpression) {
-            return ["LiteralUnicodeRegexExpression", IRLiteralUnicodeRegexExpression.jsonEmit_IRLiteralUnicodeRegexExpression(expr)];
+            return ["Assembly::LiteralUnicodeRegexExpression", IRLiteralUnicodeRegexExpression.jsonEmit_IRLiteralUnicodeRegexExpression(expr)];
         }
         else if(expr instanceof IRLiteralCRegexExpression) {
-            return ["LiteralCRegexExpression", IRLiteralCRegexExpression.jsonEmit_IRLiteralCRegexExpression(expr)];
+            return ["Assembly::LiteralCRegexExpression", IRLiteralCRegexExpression.jsonEmit_IRLiteralCRegexExpression(expr)];
         }
         else if(expr instanceof IRLiteralByteExpression) {
-            return ["LiteralByteExpression", IRLiteralByteExpression.jsonEmit_IRLiteralByteExpression(expr)];
+            return ["Assembly::LiteralByteExpression", IRLiteralByteExpression.jsonEmit_IRLiteralByteExpression(expr)];
         }
         else if(expr instanceof IRLiteralCCharExpression) {
-            return ["LiteralCCharExpression", IRLiteralCCharExpression.jsonEmit_IRLiteralCCharExpression(expr)];
+            return ["Assembly::LiteralCCharExpression", IRLiteralCCharExpression.jsonEmit_IRLiteralCCharExpression(expr)];
         }
         else if(expr instanceof IRLiteralUnicodeCharExpression) {
-            return ["LiteralUnicodeCharExpression", IRLiteralUnicodeCharExpression.jsonEmit_IRLiteralUnicodeCharExpression(expr)];
+            return ["Assembly::LiteralUnicodeCharExpression", IRLiteralUnicodeCharExpression.jsonEmit_IRLiteralUnicodeCharExpression(expr)];
         }
         else if(expr instanceof IRLiteralCStringExpression) {
-            return ["LiteralCStringExpression", IRLiteralCStringExpression.jsonEmit_IRLiteralCStringExpression(expr)];
+            return ["Assembly::LiteralCStringExpression", IRLiteralCStringExpression.jsonEmit_IRLiteralCStringExpression(expr)];
         }
         else if(expr instanceof IRLiteralStringExpression) {
-            return ["LiteralStringExpression", IRLiteralStringExpression.jsonEmit_IRLiteralStringExpression(expr)];
+            return ["Assembly::LiteralStringExpression", IRLiteralStringExpression.jsonEmit_IRLiteralStringExpression(expr)];
         }
         else if(expr instanceof IRLiteralFormatStringExpression) {
-            return ["LiteralFormatStringExpression", IRLiteralFormatStringExpression.jsonEmit_IRLiteralFormatStringExpression(expr)];
+            return ["Assembly::LiteralFormatStringExpression", IRLiteralFormatStringExpression.jsonEmit_IRLiteralFormatStringExpression(expr)];
         }
         else if(expr instanceof IRLiteralFormatCStringExpression) {
-            return ["LiteralFormatCStringExpression", IRLiteralFormatCStringExpression.jsonEmit_IRLiteralFormatCStringExpression(expr)];
+            return ["Assembly::LiteralFormatCStringExpression", IRLiteralFormatCStringExpression.jsonEmit_IRLiteralFormatCStringExpression(expr)];
         }
         else if(expr instanceof IRLiteralTypedExpression) {
-            return ["LiteralTypedExpression", IRLiteralTypedExpression.jsonEmit_IRLiteralTypedExpression(expr)];
+            return ["Assembly::LiteralTypedExpression", IRLiteralTypedExpression.jsonEmit_IRLiteralTypedExpression(expr)];
         }
         else if(expr instanceof IRLiteralTypedStringExpression) {
-            return ["LiteralTypedStringExpression", IRLiteralTypedStringExpression.jsonEmit_IRLiteralTypedStringExpression(expr)];
+            return ["Assembly::LiteralTypedStringExpression", IRLiteralTypedStringExpression.jsonEmit_IRLiteralTypedStringExpression(expr)];
         }
         else if(expr instanceof IRLiteralTypedCStringExpression) {
-            return ["LiteralTypedCStringExpression", IRLiteralTypedCStringExpression.jsonEmit_IRLiteralTypedCStringExpression(expr)];
+            return ["Assembly::LiteralTypedCStringExpression", IRLiteralTypedCStringExpression.jsonEmit_IRLiteralTypedCStringExpression(expr)];
         }
         else if(expr instanceof IRAccessEnvHasExpression) {
-            return ["AccessEnvHasExpression", IRAccessEnvHasExpression.jsonEmit_IRAccessEnvHasExpression(expr)];
+            return ["Assembly::AccessEnvHasExpression", IRAccessEnvHasExpression.jsonEmit_IRAccessEnvHasExpression(expr)];
         }
         else if(expr instanceof IRAccessEnvGetExpression) {
-            return ["AccessEnvGetExpression", IRAccessEnvGetExpression.jsonEmit_IRAccessEnvGetExpression(expr)];
+            return ["Assembly::AccessEnvGetExpression", IRAccessEnvGetExpression.jsonEmit_IRAccessEnvGetExpression(expr)];
         }
         else if(expr instanceof IRAccessEnvTryGetExpression) {
-            return ["AccessEnvTryGetExpression", IRAccessEnvTryGetExpression.jsonEmit_IRAccessEnvTryGetExpression(expr)];
+            return ["Assembly::AccessEnvTryGetExpression", IRAccessEnvTryGetExpression.jsonEmit_IRAccessEnvTryGetExpression(expr)];
         }
         else if(expr instanceof IRTaskAccessIDExpression) {
-            return ["TaskAccessIDExpression", IRTaskAccessIDExpression.jsonEmit_IRTaskAccessIDExpression(expr)];
+            return ["Assembly::TaskAccessIDExpression", IRTaskAccessIDExpression.jsonEmit_IRTaskAccessIDExpression(expr)];
         }
         else if(expr instanceof IRTaskAccessParentIDExpression) {
-            return ["TaskAccessParentIDExpression", IRTaskAccessParentIDExpression.jsonEmit_IRTaskAccessParentIDExpression(expr)];
+            return ["Assembly::TaskAccessParentIDExpression", IRTaskAccessParentIDExpression.jsonEmit_IRTaskAccessParentIDExpression(expr)];
         }
         else if(expr instanceof IRAccessConstantExpression) {
-            return ["AccessConstantExpression", IRAccessConstantExpression.jsonEmit_IRAccessConstantExpression(expr)];
+            return ["Assembly::AccessConstantExpression", IRAccessConstantExpression.jsonEmit_IRAccessConstantExpression(expr)];
         }
         else if(expr instanceof IRAccessEnumExpression) {
-            return ["AccessEnumExpression", IRAccessEnumExpression.jsonEmit_IRAccessEnumExpression(expr)];
+            return ["Assembly::AccessEnumExpression", IRAccessEnumExpression.jsonEmit_IRAccessEnumExpression(expr)];
         }
         else if(expr instanceof IRAccessParameterVariableExpression) {
-            return ["AccessParameterVariableExpression", IRAccessParameterVariableExpression.jsonEmit_IRAccessParameterVariableExpression(expr)];
+            return ["Assembly::AccessParameterVariableExpression", IRAccessParameterVariableExpression.jsonEmit_IRAccessParameterVariableExpression(expr)];
         }
         else if(expr instanceof IRAccessLocalVariableExpression) {
-            return ["AccessLocalVariableExpression", IRAccessLocalVariableExpression.jsonEmit_IRAccessLocalVariableExpression(expr)];
+            return ["Assembly::AccessLocalVariableExpression", IRAccessLocalVariableExpression.jsonEmit_IRAccessLocalVariableExpression(expr)];
         }
         else if(expr instanceof IRAccessCapturedVariableExpression) {
-            return ["AccessCapturedVariableExpression", IRAccessCapturedVariableExpression.jsonEmit_IRAccessCapturedVariableExpression(expr)];
+            return ["Assembly::AccessCapturedVariableExpression", IRAccessCapturedVariableExpression.jsonEmit_IRAccessCapturedVariableExpression(expr)];
         }
         else if(expr instanceof IRAccessTempVariableExpression) {
-            return ["AccessTempVariableExpression", IRAccessTempVariableExpression.jsonEmit_IRAccessTempVariableExpression(expr)];
+            return ["Assembly::AccessTempVariableExpression", IRAccessTempVariableExpression.jsonEmit_IRAccessTempVariableExpression(expr)];
         }
         else if(expr instanceof IRAccessTypeDeclValueExpression) {
-            return ["AccessTypeDeclValueExpression", IRAccessTypeDeclValueExpression.jsonEmit_IRAccessTypeDeclValueExpression(expr)];
+            return ["Assembly::AccessTypeDeclValueExpression", IRAccessTypeDeclValueExpression.jsonEmit_IRAccessTypeDeclValueExpression(expr)];
         }
         else if(expr instanceof IRConstructSafeTypeDeclExpression) {
-            return ["ConstructSafeTypeDeclExpression", IRConstructSafeTypeDeclExpression.jsonEmit_IRConstructSafeTypeDeclExpression(expr)];
+            return ["Assembly::ConstructSafeTypeDeclExpression", IRConstructSafeTypeDeclExpression.jsonEmit_IRConstructSafeTypeDeclExpression(expr)];
         }
         else if(expr instanceof IRConstructorSomeTypeExpression) {
-            return ["ConstructorSomeTypeExpression", IRConstructorSomeTypeExpression.jsonEmit_IRConstructorSomeTypeExpression(expr)];
+            return ["Assembly::ConstructorSomeTypeExpression", IRConstructorSomeTypeExpression.jsonEmit_IRConstructorSomeTypeExpression(expr)];
         }
         else if(expr instanceof IRConstructorOkTypeExpression) {
-            return ["ConstructorOkTypeExpression", IRConstructorOkTypeExpression.jsonEmit_IRConstructorOkTypeExpression(expr)];
+            return ["Assembly::ConstructorOkTypeExpression", IRConstructorOkTypeExpression.jsonEmit_IRConstructorOkTypeExpression(expr)];
         }
         else if(expr instanceof IRConstructorFailTypeExpression) {
-            return ["ConstructorFailTypeExpression", IRConstructorFailTypeExpression.jsonEmit_IRConstructorFailTypeExpression(expr)];
+            return ["Assembly::ConstructorFailTypeExpression", IRConstructorFailTypeExpression.jsonEmit_IRConstructorFailTypeExpression(expr)];
         }
         else if(expr instanceof IRConstructorAPISuccessTypeExpression) {
-            return ["ConstructorAPISuccessTypeExpression", IRConstructorAPISuccessTypeExpression.jsonEmit_IRConstructorAPISuccessTypeExpression(expr)];
+            return ["Assembly::ConstructorAPISuccessTypeExpression", IRConstructorAPISuccessTypeExpression.jsonEmit_IRConstructorAPISuccessTypeExpression(expr)];
         }
         else if(expr instanceof IRConstructorMapEntryTypeExpression) {
-            return ["ConstructorMapEntryTypeExpression", IRConstructorMapEntryTypeExpression.jsonEmit_IRConstructorMapEntryTypeExpression(expr)];
+            return ["Assembly::ConstructorMapEntryTypeExpression", IRConstructorMapEntryTypeExpression.jsonEmit_IRConstructorMapEntryTypeExpression(expr)];
         }
         else if(expr instanceof IRConstructorStandardEntityExpression) {
-            return ["ConstructorStandardEntityExpression", IRConstructorStandardEntityExpression.jsonEmit_IRConstructorStandardEntityExpression(expr)];
+            return ["Assembly::ConstructorStandardEntityExpression", IRConstructorStandardEntityExpression.jsonEmit_IRConstructorStandardEntityExpression(expr)];
         }
         else if(expr instanceof IRConstructorLambdaExpression) {
-            return ["ConstructorLambdaExpression", IRConstructorLambdaExpression.jsonEmit_IRConstructorLambdaExpression(expr)];
+            return ["Assembly::ConstructorLambdaExpression", IRConstructorLambdaExpression.jsonEmit_IRConstructorLambdaExpression(expr)];
         }
         else if(expr instanceof IRConstructorEListExpression) {
-            return ["ConstructorEListExpression", IRConstructorEListExpression.jsonEmit_IRConstructorEListExpression(expr)];
+            return ["Assembly::ConstructorEListExpression", IRConstructorEListExpression.jsonEmit_IRConstructorEListExpression(expr)];
         }
         else if(expr instanceof IRConstructorListEmptyExpression) {
-            return ["ConstructorListEmptyExpression", IRConstructorListEmptyExpression.jsonEmit_IRConstructorListEmptyExpression(expr)];
+            return ["Assembly::ConstructorListEmptyExpression", IRConstructorListEmptyExpression.jsonEmit_IRConstructorListEmptyExpression(expr)];
         }
         else if(expr instanceof IRConstructorListPassthroughExpression) {
-            return ["ConstructorListPassthroughExpression", IRConstructorListPassthroughExpression.jsonEmit_IRConstructorListPassthroughExpression(expr)];
+            return ["Assembly::ConstructorListPassthroughExpression", IRConstructorListPassthroughExpression.jsonEmit_IRConstructorListPassthroughExpression(expr)];
         }
         else if(expr instanceof IRConstructorListSingletonsExpression) {
-            return ["ConstructorListSingletonsExpression", IRConstructorListSingletonsExpression.jsonEmit_IRConstructorListSingletonsExpression(expr)];
+            return ["Assembly::ConstructorListSingletonsExpression", IRConstructorListSingletonsExpression.jsonEmit_IRConstructorListSingletonsExpression(expr)];
         }
         else if(expr instanceof IRConstructorListMixedExpression) {
-            return ["ConstructorListMixedExpression", IRConstructorListMixedExpression.jsonEmit_IRConstructorListMixedExpression(expr)];
+            return ["Assembly::ConstructorListMixedExpression", IRConstructorListMixedExpression.jsonEmit_IRConstructorListMixedExpression(expr)];
         }
         else if(expr instanceof IRConstructorSetEmptyExpression) {
-            return ["ConstructorSetEmptyExpression", IRConstructorSetEmptyExpression.jsonEmit_IRConstructorSetEmptyExpression(expr)];
+            return ["Assembly::ConstructorSetEmptyExpression", IRConstructorSetEmptyExpression.jsonEmit_IRConstructorSetEmptyExpression(expr)];
         }
         else if(expr instanceof IRConstructorSetSingletonsExpression) {
-            return ["ConstructorSetSingletonsExpression", IRConstructorSetSingletonsExpression.jsonEmit_IRConstructorSetSingletonsExpression(expr)];
+            return ["Assembly::ConstructorSetSingletonsExpression", IRConstructorSetSingletonsExpression.jsonEmit_IRConstructorSetSingletonsExpression(expr)];
         }
         else if(expr instanceof IRConstructorMapEmptyExpression) {
-            return ["ConstructorMapEmptyExpression", IRConstructorMapEmptyExpression.jsonEmit_IRConstructorMapEmptyExpression(expr)];
+            return ["Assembly::ConstructorMapEmptyExpression", IRConstructorMapEmptyExpression.jsonEmit_IRConstructorMapEmptyExpression(expr)];
         }
         else if(expr instanceof IRConstructorMapSingletonsExpression) {
-            return ["ConstructorMapSingletonsExpression", IRConstructorMapSingletonsExpression.jsonEmit_IRConstructorMapSingletonsExpression(expr)];
+            return ["Assembly::ConstructorMapSingletonsExpression", IRConstructorMapSingletonsExpression.jsonEmit_IRConstructorMapSingletonsExpression(expr)];
         }
         else if(expr instanceof IRAccessFieldSpecialExpression) {
-            return ["AccessFieldSpecialExpression", IRAccessFieldSpecialExpression.jsonEmit_IRAccessFieldSpecialExpression(expr)];
+            return ["Assembly::AccessFieldSpecialExpression", IRAccessFieldSpecialExpression.jsonEmit_IRAccessFieldSpecialExpression(expr)];
         }
         else if(expr instanceof IRAccessFieldDirectExpression) {
-            return ["AccessFieldDirectExpression", IRAccessFieldDirectExpression.jsonEmit_IRAccessFieldDirectExpression(expr)];
+            return ["Assembly::AccessFieldDirectExpression", IRAccessFieldDirectExpression.jsonEmit_IRAccessFieldDirectExpression(expr)];
         }
         else if(expr instanceof IRAccessFieldVirtualExpression) {
-            return ["AccessFieldVirtualExpression", IRAccessFieldVirtualExpression.jsonEmit_IRAccessFieldVirtualExpression(expr)];
+            return ["Assembly::AccessFieldVirtualExpression", IRAccessFieldVirtualExpression.jsonEmit_IRAccessFieldVirtualExpression(expr)];
         }
         else if(expr instanceof IRAccessEListIndexExpression) {
-            return ["AccessEListIndexExpression", IRAccessEListIndexExpression.jsonEmit_IRAccessEListIndexExpression(expr)];
+            return ["Assembly::AccessEListIndexExpression", IRAccessEListIndexExpression.jsonEmit_IRAccessEListIndexExpression(expr)];
         }
         else if(expr instanceof IRInvokeSimpleExpression) {
-            return ["InvokeSimpleExpression", IRInvokeSimpleExpression.jsonEmit_IRInvokeSimpleExpression(expr)];
+            return ["Assembly::InvokeSimpleExpression", IRInvokeSimpleExpression.jsonEmit_IRInvokeSimpleExpression(expr)];
         }
         else if(expr instanceof IRInvokeSimpleWithImplicitsExpression) {
-            return ["InvokeSimpleWithImplicitsExpression", IRInvokeSimpleWithImplicitsExpression.jsonEmit_IRInvokeSimpleWithImplicitsExpression(expr)];
+            return ["Assembly::InvokeSimpleWithImplicitsExpression", IRInvokeSimpleWithImplicitsExpression.jsonEmit_IRInvokeSimpleWithImplicitsExpression(expr)];
         }
         else if(expr instanceof IRInvokeCallAgentOrAPIExpression) {
-            return ["InvokeCallAgentOrAPIExpression", IRInvokeCallAgentOrAPIExpression.jsonEmit_IRInvokeCallAgentOrAPIExpression(expr)];
+            return ["Assembly::InvokeCallAgentOrAPIExpression", IRInvokeCallAgentOrAPIExpression.jsonEmit_IRInvokeCallAgentOrAPIExpression(expr)];
         }
         else if(expr instanceof IRInvokeTaskActionExpression) {
-            return ["InvokeTaskActionExpression", IRInvokeTaskActionExpression.jsonEmit_IRInvokeTaskActionExpression(expr)];
+            return ["Assembly::InvokeTaskActionExpression", IRInvokeTaskActionExpression.jsonEmit_IRInvokeTaskActionExpression(expr)];
         }
         else if(expr instanceof IRInterpolateFormatCStringExpression) {
-            return ["InterpolateFormatCStringExpression", IRInterpolateFormatCStringExpression.jsonEmit_IRInterpolateFormatCStringExpression(expr)];
+            return ["Assembly::InterpolateFormatCStringExpression", IRInterpolateFormatCStringExpression.jsonEmit_IRInterpolateFormatCStringExpression(expr)];
         }
         else if(expr instanceof IRInterpolateFormatStringExpression) {
-            return ["InterpolateFormatStringExpression", IRInterpolateFormatStringExpression.jsonEmit_IRInterpolateFormatStringExpression(expr)];
+            return ["Assembly::InterpolateFormatStringExpression", IRInterpolateFormatStringExpression.jsonEmit_IRInterpolateFormatStringExpression(expr)];
         }
         else if(expr instanceof IRPrefixNotOpExpression) {
-            return ["PrefixNotOpExpression", IRPrefixNotOpExpression.jsonEmit_IRPrefixNotOpExpression(expr)];
+            return ["Assembly::PrefixNotOpExpression", IRPrefixNotOpExpression.jsonEmit_IRPrefixNotOpExpression(expr)];
         }
         else if(expr instanceof IRPrefixNegateOpExpression) {
-            return ["PrefixNegateOpExpression", IRPrefixNegateOpExpression.jsonEmit_IRPrefixNegateOpExpression(expr)];
+            return ["Assembly::PrefixNegateOpExpression", IRPrefixNegateOpExpression.jsonEmit_IRPrefixNegateOpExpression(expr)];
         }
         else if(expr instanceof IRPrefixPlusOpExpression) {
-            return ["PrefixPlusOpExpression", IRPrefixPlusOpExpression.jsonEmit_IRPrefixPlusOpExpression(expr)];
+            return ["Assembly::PrefixPlusOpExpression", IRPrefixPlusOpExpression.jsonEmit_IRPrefixPlusOpExpression(expr)];
         }
         else if(expr instanceof IRBinAddExpression) {
-            return ["BinAddExpression", IRBinAddExpression.jsonEmit_IRBinAddExpression(expr)];
+            return ["Assembly::BinAddExpression", IRBinAddExpression.jsonEmit_IRBinAddExpression(expr)];
         }
         else if(expr instanceof IRBinSubExpression) {
-            return ["BinSubExpression", IRBinSubExpression.jsonEmit_IRBinSubExpression(expr)];
+            return ["Assembly::BinSubExpression", IRBinSubExpression.jsonEmit_IRBinSubExpression(expr)];
         }
         else if(expr instanceof IRBinMultExpression) {
-            return ["BinMultExpression", IRBinMultExpression.jsonEmit_IRBinMultExpression(expr)];
+            return ["Assembly::BinMultExpression", IRBinMultExpression.jsonEmit_IRBinMultExpression(expr)];
         }
         else if(expr instanceof IRBinDivExpression) {
-            return ["BinDivExpression", IRBinDivExpression.jsonEmit_IRBinDivExpression(expr)];
+            return ["Assembly::BinDivExpression", IRBinDivExpression.jsonEmit_IRBinDivExpression(expr)];
         }
         else if(expr instanceof IRNumericEqExpression) {
-            return ["NumericEqExpression", IRNumericEqExpression.jsonEmit_IRNumericEqExpression(expr)];
+            return ["Assembly::NumericEqExpression", IRNumericEqExpression.jsonEmit_IRNumericEqExpression(expr)];
         }
         else if(expr instanceof IRNumericNeqExpression) {
-            return ["NumericNeqExpression", IRNumericNeqExpression.jsonEmit_IRNumericNeqExpression(expr)];
+            return ["Assembly::NumericNeqExpression", IRNumericNeqExpression.jsonEmit_IRNumericNeqExpression(expr)];
         }
         else if(expr instanceof IRNumericLessExpression) {
-            return ["NumericLessExpression", IRNumericLessExpression.jsonEmit_IRNumericLessExpression(expr)];
+            return ["Assembly::NumericLessExpression", IRNumericLessExpression.jsonEmit_IRNumericLessExpression(expr)];
         }
         else if(expr instanceof IRNumericLessEqExpression) {
-            return ["NumericLessEqExpression", IRNumericLessEqExpression.jsonEmit_IRNumericLessEqExpression(expr)];
+            return ["Assembly::NumericLessEqExpression", IRNumericLessEqExpression.jsonEmit_IRNumericLessEqExpression(expr)];
         }
         else if(expr instanceof IRNumericGreaterExpression) {
-            return ["NumericGreaterExpression", IRNumericGreaterExpression.jsonEmit_IRNumericGreaterExpression(expr)];
+            return ["Assembly::NumericGreaterExpression", IRNumericGreaterExpression.jsonEmit_IRNumericGreaterExpression(expr)];
         }
         else if(expr instanceof IRNumericGreaterEqExpression) {
-            return ["NumericGreaterEqExpression", IRNumericGreaterEqExpression.jsonEmit_IRNumericGreaterEqExpression(expr)];
+            return ["Assembly::NumericGreaterEqExpression", IRNumericGreaterEqExpression.jsonEmit_IRNumericGreaterEqExpression(expr)];
         }
         else if(expr instanceof IRIsNoneOptionExpression) {
-            return ["IsNoneOptionExpression", IRIsNoneOptionExpression.jsonEmit_IRIsNoneOptionExpression(expr)];
+            return ["Assembly::IsNoneOptionExpression", IRIsNoneOptionExpression.jsonEmit_IRIsNoneOptionExpression(expr)];
         }
         else if(expr instanceof IRIsNotNoneOptionExpression) {
-            return ["IsNotNoneOptionExpression", IRIsNotNoneOptionExpression.jsonEmit_IRIsNotNoneOptionExpression(expr)];
+            return ["Assembly::IsNotNoneOptionExpression", IRIsNotNoneOptionExpression.jsonEmit_IRIsNotNoneOptionExpression(expr)];
         }
         else if(expr instanceof IRIsOptionEqValueExpression) {
-            return ["IsOptionEqValueExpression", IRIsOptionEqValueExpression.jsonEmit_IRIsOptionEqValueExpression(expr)];
+            return ["Assembly::IsOptionEqValueExpression", IRIsOptionEqValueExpression.jsonEmit_IRIsOptionEqValueExpression(expr)];
         }
         else if(expr instanceof IRIsOptionNeqValueExpression) {
-            return ["IsOptionNeqValueExpression", IRIsOptionNeqValueExpression.jsonEmit_IRIsOptionNeqValueExpression(expr)];
+            return ["Assembly::IsOptionNeqValueExpression", IRIsOptionNeqValueExpression.jsonEmit_IRIsOptionNeqValueExpression(expr)];
         }
         else if(expr instanceof IRIsSomeEqValueExpression) {
-            return ["IsSomeEqValueExpression", IRIsSomeEqValueExpression.jsonEmit_IRIsSomeEqValueExpression(expr)];
+            return ["Assembly::IsSomeEqValueExpression", IRIsSomeEqValueExpression.jsonEmit_IRIsSomeEqValueExpression(expr)];
         }
         else if(expr instanceof IRIsSomeNeqValueExpression) {
-            return ["IsSomeNeqValueExpression", IRIsSomeNeqValueExpression.jsonEmit_IRIsSomeNeqValueExpression(expr)];
+            return ["Assembly::IsSomeNeqValueExpression", IRIsSomeNeqValueExpression.jsonEmit_IRIsSomeNeqValueExpression(expr)];
         }
         else if(expr instanceof IRBinKeyEqDirectExpression) {
-            return ["BinKeyEqDirectExpression", IRBinKeyEqDirectExpression.jsonEmit_IRBinKeyEqDirectExpression(expr)];
+            return ["Assembly::BinKeyEqDirectExpression", IRBinKeyEqDirectExpression.jsonEmit_IRBinKeyEqDirectExpression(expr)];
         }
         else if(expr instanceof IRBinKeyNeqDirectExpression) {
-            return ["BinKeyNeqDirectExpression", IRBinKeyNeqDirectExpression.jsonEmit_IRBinKeyNeqDirectExpression(expr)];
+            return ["Assembly::BinKeyNeqDirectExpression", IRBinKeyNeqDirectExpression.jsonEmit_IRBinKeyNeqDirectExpression(expr)];
         }
         else if(expr instanceof IRBinKeyLessDirectExpression) {
-            return ["BinKeyLessDirectExpression", IRBinKeyLessDirectExpression.jsonEmit_IRBinKeyLessDirectExpression(expr)];
+            return ["Assembly::BinKeyLessDirectExpression", IRBinKeyLessDirectExpression.jsonEmit_IRBinKeyLessDirectExpression(expr)];
         }
         else if(expr instanceof IRLogicAndExpression) {
-            return ["LogicAndExpression", IRLogicAndExpression.jsonEmit_IRLogicAndExpression(expr)];
+            return ["Assembly::LogicAndExpression", IRLogicAndExpression.jsonEmit_IRLogicAndExpression(expr)];
         }
         else if(expr instanceof IRLogicOrExpression) {
-            return ["LogicOrExpression", IRLogicOrExpression.jsonEmit_IRLogicOrExpression(expr)];
+            return ["Assembly::LogicOrExpression", IRLogicOrExpression.jsonEmit_IRLogicOrExpression(expr)];
         }
         else if(expr instanceof IRLogicSimpleConditionalExpression) {
-            return ["LogicSimpleConditionalExpression", IRLogicSimpleConditionalExpression.jsonEmit_IRLogicSimpleConditionalExpression(expr)];
+            return ["Assembly::LogicSimpleConditionalExpression", IRLogicSimpleConditionalExpression.jsonEmit_IRLogicSimpleConditionalExpression(expr)];
         }
         else if(expr instanceof IRLiteralOptionOfNoneExpression) {
-            return ["LiteralOptionOfNoneExpression", IRLiteralOptionOfNoneExpression.jsonEmit_IRLiteralOptionOfNoneExpression(expr)];
+            return ["Assembly::LiteralOptionOfNoneExpression", IRLiteralOptionOfNoneExpression.jsonEmit_IRLiteralOptionOfNoneExpression(expr)];
         }
         else if(expr instanceof IRConstructOptionFromSomeExpression) {
-            return ["ConstructOptionFromSomeExpression", IRConstructOptionFromSomeExpression.jsonEmit_IRConstructOptionFromSomeExpression(expr)];
+            return ["Assembly::ConstructOptionFromSomeExpression", IRConstructOptionFromSomeExpression.jsonEmit_IRConstructOptionFromSomeExpression(expr)];
         }
         else if(expr instanceof IRExtractSomeFromOptionExpression) {
-            return ["ExtractSomeFromOptionExpression", IRExtractSomeFromOptionExpression.jsonEmit_IRExtractSomeFromOptionExpression(expr)];
+            return ["Assembly::ExtractSomeFromOptionExpression", IRExtractSomeFromOptionExpression.jsonEmit_IRExtractSomeFromOptionExpression(expr)];
         }
         else if(expr instanceof IRExtractSomeValueFromOptionExpression) {
-            return ["ExtractSomeValueFromOptionExpression", IRExtractSomeValueFromOptionExpression.jsonEmit_IRExtractSomeValueFromOptionExpression(expr)];
+            return ["Assembly::ExtractSomeValueFromOptionExpression", IRExtractSomeValueFromOptionExpression.jsonEmit_IRExtractSomeValueFromOptionExpression(expr)];
         }
         else if(expr instanceof IRConstructResultFromOkExpression) {
-            return ["ConstructResultFromOkExpression", IRConstructResultFromOkExpression.jsonEmit_IRConstructResultFromOkExpression(expr)];
+            return ["Assembly::ConstructResultFromOkExpression", IRConstructResultFromOkExpression.jsonEmit_IRConstructResultFromOkExpression(expr)];
         }
         else if(expr instanceof IRConstructResultFromFailExpression) {
-            return ["ConstructResultFromFailExpression", IRConstructResultFromFailExpression.jsonEmit_IRConstructResultFromFailExpression(expr)];
+            return ["Assembly::ConstructResultFromFailExpression", IRConstructResultFromFailExpression.jsonEmit_IRConstructResultFromFailExpression(expr)];
         }
         else if(expr instanceof IRExtractOkFromResultExpression) {
-            return ["ExtractOkFromResultExpression", IRExtractOkFromResultExpression.jsonEmit_IRExtractOkFromResultExpression(expr)];
+            return ["Assembly::ExtractOkFromResultExpression", IRExtractOkFromResultExpression.jsonEmit_IRExtractOkFromResultExpression(expr)];
         }
         else if(expr instanceof IRExtractOkValueFromResultExpression) {
-            return ["ExtractOkValueFromResultExpression", IRExtractOkValueFromResultExpression.jsonEmit_IRExtractOkValueFromResultExpression(expr)];
+            return ["Assembly::ExtractOkValueFromResultExpression", IRExtractOkValueFromResultExpression.jsonEmit_IRExtractOkValueFromResultExpression(expr)];
         }
         else if(expr instanceof IRExtractFailFromResultExpression) {
-            return ["ExtractFailFromResultExpression", IRExtractFailFromResultExpression.jsonEmit_IRExtractFailFromResultExpression(expr)];
+            return ["Assembly::ExtractFailFromResultExpression", IRExtractFailFromResultExpression.jsonEmit_IRExtractFailFromResultExpression(expr)];
         }
         else if(expr instanceof IRExtractFailValueFromResultExpression) {
-            return ["ExtractFailValueFromResultExpression", IRExtractFailValueFromResultExpression.jsonEmit_IRExtractFailValueFromResultExpression(expr)];
+            return ["Assembly::ExtractFailValueFromResultExpression", IRExtractFailValueFromResultExpression.jsonEmit_IRExtractFailValueFromResultExpression(expr)];
         }
         else if(expr instanceof IRIsConceptRepresentationOfTypeExpression) {
-            return ["IsConceptRepresentationOfTypeExpression", IRIsConceptRepresentationOfTypeExpression.jsonEmit_IRIsConceptRepresentationOfTypeExpression(expr)];
+            return ["Assembly::IsConceptRepresentationOfTypeExpression", IRIsConceptRepresentationOfTypeExpression.jsonEmit_IRIsConceptRepresentationOfTypeExpression(expr)];
         }
         else if(expr instanceof IRIsNotConceptRepresentationOfTypeExpression) {
-            return ["IsNotConceptRepresentationOfTypeExpression", IRIsNotConceptRepresentationOfTypeExpression.jsonEmit_IRIsNotConceptRepresentationOfTypeExpression(expr)];
+            return ["Assembly::IsNotConceptRepresentationOfTypeExpression", IRIsNotConceptRepresentationOfTypeExpression.jsonEmit_IRIsNotConceptRepresentationOfTypeExpression(expr)];
         }
         else if(expr instanceof IRIsConceptRepresentationSubtypeOfTypeExpression) {
-            return ["IsConceptRepresentationSubtypeOfTypeExpression", IRIsConceptRepresentationSubtypeOfTypeExpression.jsonEmit_IRIsConceptRepresentationSubtypeOfTypeExpression(expr)];
+            return ["Assembly::IsConceptRepresentationSubtypeOfTypeExpression", IRIsConceptRepresentationSubtypeOfTypeExpression.jsonEmit_IRIsConceptRepresentationSubtypeOfTypeExpression(expr)];
         }
         else if(expr instanceof IRIsNotConceptRepresentationSubtypeOfTypeExpression) {
-            return ["IsNotConceptRepresentationSubtypeOfTypeExpression", IRIsNotConceptRepresentationSubtypeOfTypeExpression.jsonEmit_IRIsNotConceptRepresentationSubtypeOfTypeExpression(expr)];
+            return ["Assembly::IsNotConceptRepresentationSubtypeOfTypeExpression", IRIsNotConceptRepresentationSubtypeOfTypeExpression.jsonEmit_IRIsNotConceptRepresentationSubtypeOfTypeExpression(expr)];
         }
         else if(expr instanceof IRStaticIsTypeSubtypeOfExpression) {
-            return ["StaticIsTypeSubtypeOfExpression", IRStaticIsTypeSubtypeOfExpression.jsonEmit_IRStaticIsTypeSubtypeOfExpression(expr)];
+            return ["Assembly::StaticIsTypeSubtypeOfExpression", IRStaticIsTypeSubtypeOfExpression.jsonEmit_IRStaticIsTypeSubtypeOfExpression(expr)];
         }
         else if(expr instanceof IRBoxEntityToConceptRepresentationExpression) {
-            return ["BoxEntityToConceptRepresentationExpression", IRBoxEntityToConceptRepresentationExpression.jsonEmit_IRBoxEntityToConceptRepresentationExpression(expr)];
+            return ["Assembly::BoxEntityToConceptRepresentationExpression", IRBoxEntityToConceptRepresentationExpression.jsonEmit_IRBoxEntityToConceptRepresentationExpression(expr)];
         }
         else if(expr instanceof IRUnboxEntityFromConceptRepresentationExpression) {
-            return ["UnboxEntityFromConceptRepresentationExpression", IRUnboxEntityFromConceptRepresentationExpression.jsonEmit_IRUnboxEntityFromConceptRepresentationExpression(expr)];
+            return ["Assembly::UnboxEntityFromConceptRepresentationExpression", IRUnboxEntityFromConceptRepresentationExpression.jsonEmit_IRUnboxEntityFromConceptRepresentationExpression(expr)];
         }
         else if(expr instanceof IRConvertConceptRepresentationExpression) {
-            return ["ConvertConceptRepresentationExpression", IRConvertConceptRepresentationExpression.jsonEmit_IRConvertConceptRepresentationExpression(expr)];
+            return ["Assembly::ConvertConceptRepresentationExpression", IRConvertConceptRepresentationExpression.jsonEmit_IRConvertConceptRepresentationExpression(expr)];
         }
         else {
             assert(false, `Unknown IRExpression kind: ${expr.tag}`);
@@ -548,355 +547,355 @@ abstract class IRExpression {
         const value = obj[1];
 
         switch(kind) {
-            case "LiteralNoneExpression": {
+            case "Assembly::LiteralNoneExpression": {
                 return IRLiteralNoneExpression.jsonParse_IRLiteralNoneExpression(value);
             }
-            case "LiteralBoolExpression": {
+            case "Assembly::LiteralBoolExpression": {
                 return IRLiteralBoolExpression.jsonParse_IRLiteralBoolExpression(value);
             }
-            case "LiteralNatExpression": {
+            case "Assembly::LiteralNatExpression": {
                 return IRLiteralNatExpression.jsonParse_IRLiteralNatExpression(value);
             }
-            case "LiteralIntExpression": {
+            case "Assembly::LiteralIntExpression": {
                 return IRLiteralIntExpression.jsonParse_IRLiteralIntExpression(value);
             }
-            case "LiteralChkNatExpression": {
+            case "Assembly::LiteralChkNatExpression": {
                 return IRLiteralChkNatExpression.jsonParse_IRLiteralChkNatExpression(value);
             }
-            case "LiteralChkIntExpression": {
+            case "Assembly::LiteralChkIntExpression": {
                 return IRLiteralChkIntExpression.jsonParse_IRLiteralChkIntExpression(value);
             }
-            case "LiteralRationalExpression": {
+            case "Assembly::LiteralRationalExpression": {
                 return IRLiteralRationalExpression.jsonParse_IRLiteralRationalExpression(value);
             }
-            case "LiteralFloatExpression": {
+            case "Assembly::LiteralFloatExpression": {
                 return IRLiteralFloatExpression.jsonParse_IRLiteralFloatExpression(value);
             }
-            case "LiteralDecimalExpression": {
+            case "Assembly::LiteralDecimalExpression": {
                 return IRLiteralDecimalExpression.jsonParse_IRLiteralDecimalExpression(value);
             }
-            case "LiteralDecimalDegreeExpression": {
+            case "Assembly::LiteralDecimalDegreeExpression": {
                 return IRLiteralDecimalDegreeExpression.jsonParse_IRLiteralDecimalDegreeExpression(value);
             }
-            case "LiteralLatLongCoordinateExpression": {
+            case "Assembly::LiteralLatLongCoordinateExpression": {
                 return IRLiteralLatLongCoordinateExpression.jsonParse_IRLiteralLatLongCoordinateExpression(value);
             }
-            case "LiteralComplexExpression": {
+            case "Assembly::LiteralComplexExpression": {
                 return IRLiteralComplexExpression.jsonParse_IRLiteralComplexExpression(value);
             }
-            case "LiteralByteBufferExpression": {
+            case "Assembly::LiteralByteBufferExpression": {
                 return IRLiteralByteBufferExpression.jsonParse_IRLiteralByteBufferExpression(value);
             }
-            case "LiteralUUIDv4Expression": {
+            case "Assembly::LiteralUUIDv4Expression": {
                 return IRLiteralUUIDv4Expression.jsonParse_IRLiteralUUIDv4Expression(value);
             }
-            case "LiteralUUIDv7Expression": {
+            case "Assembly::LiteralUUIDv7Expression": {
                 return IRLiteralUUIDv7Expression.jsonParse_IRLiteralUUIDv7Expression(value);
             }
-            case "LiteralSHAContentHashExpression": {
+            case "Assembly::LiteralSHAContentHashExpression": {
                 return IRLiteralSHAContentHashExpression.jsonParse_IRLiteralSHAContentHashExpression(value);
             }
-            case "LiteralTZDateTimeExpression": {
+            case "Assembly::LiteralTZDateTimeExpression": {
                 return IRLiteralTZDateTimeExpression.jsonParse_IRLiteralTZDateTimeExpression(value);
             }
-            case "LiteralTAITimeExpression": {
+            case "Assembly::LiteralTAITimeExpression": {
                 return IRLiteralTAITimeExpression.jsonParse_IRLiteralTAITimeExpression(value);
             }
-            case "LiteralPlainDateExpression": {
+            case "Assembly::LiteralPlainDateExpression": {
                 return IRLiteralPlainDateExpression.jsonParse_IRLiteralPlainDateExpression(value);
             }
-            case "LiteralPlainTimeExpression": {
+            case "Assembly::LiteralPlainTimeExpression": {
                 return IRLiteralPlainTimeExpression.jsonParse_IRLiteralPlainTimeExpression(value);
             }
-            case "LiteralLogicalTimeExpression": {
+            case "Assembly::LiteralLogicalTimeExpression": {
                 return IRLiteralLogicalTimeExpression.jsonParse_IRLiteralLogicalTimeExpression(value);
             }
-            case "LiteralISOTimeStampExpression": {
+            case "Assembly::LiteralISOTimeStampExpression": {
                 return IRLiteralISOTimeStampExpression.jsonParse_IRLiteralISOTimeStampExpression(value);
             }
-            case "LiteralDeltaDateTimeExpression": {
+            case "Assembly::LiteralDeltaDateTimeExpression": {
                 return IRLiteralDeltaDateTimeExpression.jsonParse_IRLiteralDeltaDateTimeExpression(value);
             }
-            case "LiteralDeltaISOTimeStampExpression": {
+            case "Assembly::LiteralDeltaISOTimeStampExpression": {
                 return IRLiteralDeltaISOTimeStampExpression.jsonParse_IRLiteralDeltaISOTimeStampExpression(value);
             }
-            case "LiteralDeltaSecondsExpression": {
+            case "Assembly::LiteralDeltaSecondsExpression": {
                 return IRLiteralDeltaSecondsExpression.jsonParse_IRLiteralDeltaSecondsExpression(value);
             }
-            case "LiteralDeltaLogicalTimeExpression": {
+            case "Assembly::LiteralDeltaLogicalTimeExpression": {
                 return IRLiteralDeltaLogicalTimeExpression.jsonParse_IRLiteralDeltaLogicalTimeExpression(value);
             }
-            case "LiteralUnicodeRegexExpression": {
+            case "Assembly::LiteralUnicodeRegexExpression": {
                 return IRLiteralUnicodeRegexExpression.jsonParse_IRLiteralUnicodeRegexExpression(value);
             }
-            case "LiteralCRegexExpression": {
+            case "Assembly::LiteralCRegexExpression": {
                 return IRLiteralCRegexExpression.jsonParse_IRLiteralCRegexExpression(value);
             }
-            case "LiteralByteExpression": {
+            case "Assembly::LiteralByteExpression": {
                 return IRLiteralByteExpression.jsonParse_IRLiteralByteExpression(value);
             }
-            case "LiteralCCharExpression": {
+            case "Assembly::LiteralCCharExpression": {
                 return IRLiteralCCharExpression.jsonParse_IRLiteralCCharExpression(value);
             }
-            case "LiteralUnicodeCharExpression": {
+            case "Assembly::LiteralUnicodeCharExpression": {
                 return IRLiteralUnicodeCharExpression.jsonParse_IRLiteralUnicodeCharExpression(value);
             }
-            case "LiteralCStringExpression": {
+            case "Assembly::LiteralCStringExpression": {
                 return IRLiteralCStringExpression.jsonParse_IRLiteralCStringExpression(value);
             }
-            case "LiteralStringExpression": {
+            case "Assembly::LiteralStringExpression": {
                 return IRLiteralStringExpression.jsonParse_IRLiteralStringExpression(value);
             }
-            case "LiteralFormatStringExpression": {
+            case "Assembly::LiteralFormatStringExpression": {
                 return IRLiteralFormatStringExpression.jsonParse_IRLiteralFormatStringExpression(value);
             }
-            case "LiteralFormatCStringExpression": {
+            case "Assembly::LiteralFormatCStringExpression": {
                 return IRLiteralFormatCStringExpression.jsonParse_IRLiteralFormatCStringExpression(value);
             }
-            case "LiteralTypedExpression": {
+            case "Assembly::LiteralTypedExpression": {
                 return IRLiteralTypedExpression.jsonParse_IRLiteralTypedExpression(value);
             }
-            case "LiteralTypedStringExpression": {
+            case "Assembly::LiteralTypedStringExpression": {
                 return IRLiteralTypedStringExpression.jsonParse_IRLiteralTypedStringExpression(value);
             }
-            case "LiteralTypedCStringExpression": {
+            case "Assembly::LiteralTypedCStringExpression": {
                 return IRLiteralTypedCStringExpression.jsonParse_IRLiteralTypedCStringExpression(value);
             }
-            case "AccessEnvHasExpression": {
+            case "Assembly::AccessEnvHasExpression": {
                 return IRAccessEnvHasExpression.jsonParse_IRAccessEnvHasExpression(value);
             }
-            case "AccessEnvGetExpression": {
+            case "Assembly::AccessEnvGetExpression": {
                 return IRAccessEnvGetExpression.jsonParse_IRAccessEnvGetExpression(value);
             }
-            case "AccessEnvTryGetExpression": {
+            case "Assembly::AccessEnvTryGetExpression": {
                 return IRAccessEnvTryGetExpression.jsonParse_IRAccessEnvTryGetExpression(value);
             }
-            case "TaskAccessIDExpression": {
+            case "Assembly::TaskAccessIDExpression": {
                 return IRTaskAccessIDExpression.jsonParse_IRTaskAccessIDExpression(value);
             }
-            case "TaskAccessParentIDExpression": {
+            case "Assembly::TaskAccessParentIDExpression": {
                 return IRTaskAccessParentIDExpression.jsonParse_IRTaskAccessParentIDExpression(value);
             }
-            case "AccessConstantExpression": {
+            case "Assembly::AccessConstantExpression": {
                 return IRAccessConstantExpression.jsonParse_IRAccessConstantExpression(value);
             }
-            case "AccessEnumExpression": {
+            case "Assembly::AccessEnumExpression": {
                 return IRAccessEnumExpression.jsonParse_IRAccessEnumExpression(value);
             }
-            case "AccessParameterVariableExpression": {
+            case "Assembly::AccessParameterVariableExpression": {
                 return IRAccessParameterVariableExpression.jsonParse_IRAccessParameterVariableExpression(value);
             }
-            case "AccessLocalVariableExpression": {
+            case "Assembly::AccessLocalVariableExpression": {
                 return IRAccessLocalVariableExpression.jsonParse_IRAccessLocalVariableExpression(value);
             }
-            case "AccessCapturedVariableExpression": {
+            case "Assembly::AccessCapturedVariableExpression": {
                 return IRAccessCapturedVariableExpression.jsonParse_IRAccessCapturedVariableExpression(value);
             }
-            case "AccessTempVariableExpression": {
+            case "Assembly::AccessTempVariableExpression": {
                 return IRAccessTempVariableExpression.jsonParse_IRAccessTempVariableExpression(value);
             }
-            case "AccessTypeDeclValueExpression": {
+            case "Assembly::AccessTypeDeclValueExpression": {
                 return IRAccessTypeDeclValueExpression.jsonParse_IRAccessTypeDeclValueExpression(value);
             }
-            case "ConstructSafeTypeDeclExpression": {
+            case "Assembly::ConstructSafeTypeDeclExpression": {
                 return IRConstructSafeTypeDeclExpression.jsonParse_IRConstructSafeTypeDeclExpression(value);
             }
-            case "ConstructSomeTypeExpression": {
+            case "Assembly::ConstructSomeTypeExpression": {
                 return IRConstructorSomeTypeExpression.jsonParse_IRConstructorSomeTypeExpression(value);
             }
-            case "ConstructOkTypeExpression": {
+            case "Assembly::ConstructOkTypeExpression": {
                 return IRConstructorOkTypeExpression.jsonParse_IRConstructorOkTypeExpression(value);
             }
-            case "ConstructFailTypeExpression": {
+            case "Assembly::ConstructFailTypeExpression": {
                 return IRConstructorFailTypeExpression.jsonParse_IRConstructorFailTypeExpression(value);
             }
-            case "ConstructAPISuccessTypeExpression": {
+            case "Assembly::ConstructAPISuccessTypeExpression": {
                 return IRConstructorAPISuccessTypeExpression.jsonParse_IRConstructorAPISuccessTypeExpression(value);
             }
-            case "ConstructMapEntryTypeExpression": {
+            case "Assembly::ConstructMapEntryTypeExpression": {
                 return IRConstructorMapEntryTypeExpression.jsonParse_IRConstructorMapEntryTypeExpression(value);
             }
-            case "ConstructStandardEntityExpression": {
+            case "Assembly::ConstructStandardEntityExpression": {
                 return IRConstructorStandardEntityExpression.jsonParse_IRConstructorStandardEntityExpression(value);
             }
-            case "ConstructLambdaExpression": {
+            case "Assembly::ConstructLambdaExpression": {
                 return IRConstructorLambdaExpression.jsonParse_IRConstructorLambdaExpression(value);
             }
-            case "ConstructEListExpression": {
+            case "Assembly::ConstructEListExpression": {
                 return IRConstructorEListExpression.jsonParse_IRConstructorEListExpression(value);
             }
-            case "ConstructListEmptyExpression": {
+            case "Assembly::ConstructListEmptyExpression": {
                 return IRConstructorListEmptyExpression.jsonParse_IRConstructorListEmptyExpression(value);
             }
-            case "ConstructListPassthroughExpression": {
+            case "Assembly::ConstructListPassthroughExpression": {
                 return IRConstructorListPassthroughExpression.jsonParse_IRConstructorListPassthroughExpression(value);
             }
-            case "ConstructListSingletonsExpression": {
+            case "Assembly::ConstructListSingletonsExpression": {
                 return IRConstructorListSingletonsExpression.jsonParse_IRConstructorListSingletonsExpression(value);
             }
-            case "ConstructListMixedExpression": {
+            case "Assembly::ConstructListMixedExpression": {
                 return IRConstructorListMixedExpression.jsonParse_IRConstructorListMixedExpression(value);
             }
-            case "ConstructSetEmptyExpression": {
+            case "Assembly::ConstructSetEmptyExpression": {
                 return IRConstructorSetEmptyExpression.jsonParse_IRConstructorSetEmptyExpression(value);
             }
-            case "ConstructSetSingletonsExpression": {
+            case "Assembly::ConstructSetSingletonsExpression": {
                 return IRConstructorSetSingletonsExpression.jsonParse_IRConstructorSetSingletonsExpression(value);
             }
-            case "ConstructMapEmptyExpression": {
+            case "Assembly::ConstructMapEmptyExpression": {
                 return IRConstructorMapEmptyExpression.jsonParse_IRConstructorMapEmptyExpression(value);
             }
-            case "ConstructMapSingletonsExpression": {
+            case "Assembly::ConstructMapSingletonsExpression": {
                 return IRConstructorMapSingletonsExpression.jsonParse_IRConstructorMapSingletonsExpression(value);
             }
-            case "AccessFieldSpecialExpression": {
+            case "Assembly::AccessFieldSpecialExpression": {
                 return IRAccessFieldSpecialExpression.jsonParse_IRAccessFieldSpecialExpression(value);
             }
-            case "AccessFieldDirectExpression": {
+            case "Assembly::AccessFieldDirectExpression": {
                 return IRAccessFieldDirectExpression.jsonParse_IRAccessFieldDirectExpression(value);
             }
-            case "AccessFieldVirtualExpression": {
+            case "Assembly::AccessFieldVirtualExpression": {
                 return IRAccessFieldVirtualExpression.jsonParse_IRAccessFieldVirtualExpression(value);
             }
-            case "AccessEListIndexExpression": {
+            case "Assembly::AccessEListIndexExpression": {
                 return IRAccessEListIndexExpression.jsonParse_IRAccessEListIndexExpression(value);
             }
-            case "InvokeSimpleExpression": {
+            case "Assembly::InvokeSimpleExpression": {
                 return IRInvokeSimpleExpression.jsonParse_IRInvokeSimpleExpression(value);
             }
-            case "InvokeSimpleWithImplicitsExpression": {
+            case "Assembly::InvokeSimpleWithImplicitsExpression": {
                 return IRInvokeSimpleWithImplicitsExpression.jsonParse_IRInvokeSimpleWithImplicitsExpression(value);
             }
-            case "InvokeCallAgentOrAPIExpression": {
+            case "Assembly::InvokeCallAgentOrAPIExpression": {
                 return IRInvokeCallAgentOrAPIExpression.jsonParse_IRInvokeCallAgentOrAPIExpression(value);
             }
-            case "InvokeTaskActionExpression": {
+            case "Assembly::InvokeTaskActionExpression": {
                 return IRInvokeTaskActionExpression.jsonParse_IRInvokeTaskActionExpression(value);
             }
-            case "InterpolateFormatCStringExpression": {
+            case "Assembly::InterpolateFormatCStringExpression": {
                 return IRInterpolateFormatCStringExpression.jsonParse_IRInterpolateFormatCStringExpression(value);
             }
-            case "InterpolateFormatStringExpression": {
+            case "Assembly::InterpolateFormatStringExpression": {
                 return IRInterpolateFormatStringExpression.jsonParse_IRInterpolateFormatStringExpression(value);
             }
-            case "PrefixNotOpExpression": {
+            case "Assembly::PrefixNotOpExpression": {
                 return IRPrefixNotOpExpression.jsonParse_IRPrefixNotOpExpression(value);
             }
-            case "PrefixNegateOpExpression": {
+            case "Assembly::PrefixNegateOpExpression": {
                 return IRPrefixNegateOpExpression.jsonParse_IRPrefixNegateOpExpression(value);
             }
-            case "PrefixPlusOpExpression": {
+            case "Assembly::PrefixPlusOpExpression": {
                 return IRPrefixPlusOpExpression.jsonParse_IRPrefixPlusOpExpression(value);
             }
-            case "BinAddExpression": {
+            case "Assembly::BinAddExpression": {
                 return IRBinAddExpression.jsonParse_IRBinAddExpression(value);
             }
-            case "BinSubExpression": {
+            case "Assembly::BinSubExpression": {
                 return IRBinSubExpression.jsonParse_IRBinSubExpression(value);
             }
-            case "BinMultExpression": {
+            case "Assembly::BinMultExpression": {
                 return IRBinMultExpression.jsonParse_IRBinMultExpression(value);
             }
-            case "BinDivExpression": {
+            case "Assembly::BinDivExpression": {
                 return IRBinDivExpression.jsonParse_IRBinDivExpression(value);
             }
-            case "NumericEqExpression": {
+            case "Assembly::NumericEqExpression": {
                 return IRNumericEqExpression.jsonParse_IRNumericEqExpression(value);
             }
-            case "NumericNeqExpression": {
+            case "Assembly::NumericNeqExpression": {
                 return IRNumericNeqExpression.jsonParse_IRNumericNeqExpression(value);
             }
-            case "NumericLessExpression": {
+            case "Assembly::NumericLessExpression": {
                 return IRNumericLessExpression.jsonParse_IRNumericLessExpression(value);
             }
-            case "NumericLessEqExpression": {
+            case "Assembly::NumericLessEqExpression": {
                 return IRNumericLessEqExpression.jsonParse_IRNumericLessEqExpression(value);
             }
-            case "NumericGreaterExpression": {
+            case "Assembly::NumericGreaterExpression": {
                 return IRNumericGreaterExpression.jsonParse_IRNumericGreaterExpression(value);
             }
-            case "NumericGreaterEqExpression": {
+            case "Assembly::NumericGreaterEqExpression": {
                 return IRNumericGreaterEqExpression.jsonParse_IRNumericGreaterEqExpression(value);
             }
-            case "IsNoneOptionExpression": {
+            case "Assembly::IsNoneOptionExpression": {
                 return IRIsNoneOptionExpression.jsonParse_IRIsNoneOptionExpression(value);
             }
-            case "IsNotNoneOptionExpression": {
+            case "Assembly::IsNotNoneOptionExpression": {
                 return IRIsNotNoneOptionExpression.jsonParse_IRIsNotNoneOptionExpression(value);
             }
-            case "IsOptionEqValueExpression": {
+            case "Assembly::IsOptionEqValueExpression": {
                 return IRIsOptionEqValueExpression.jsonParse_IRIsOptionEqValueExpression(value);
             }
-            case "IsOptionNeqValueExpression": {
+            case "Assembly::IsOptionNeqValueExpression": {
                 return IRIsOptionNeqValueExpression.jsonParse_IRIsOptionNeqValueExpression(value);
             }
-            case "IsSomeEqValueExpression": {
+            case "Assembly::IsSomeEqValueExpression": {
                 return IRIsSomeEqValueExpression.jsonParse_IRIsSomeEqValueExpression(value);
             }
-            case "IsSomeNeqValueExpression": {
+            case "Assembly::IsSomeNeqValueExpression": {
                 return IRIsSomeNeqValueExpression.jsonParse_IRIsSomeNeqValueExpression(value);
             }
-            case "LogicAndExpression": {
+            case "Assembly::LogicAndExpression": {
                 return IRLogicAndExpression.jsonParse_IRLogicAndExpression(value);
             }
-            case "LogicOrExpression": {
+            case "Assembly::LogicOrExpression": {
                 return IRLogicOrExpression.jsonParse_IRLogicOrExpression(value);
             }
-            case "LogicSimpleConditionalExpression": {
+            case "Assembly::LogicSimpleConditionalExpression": {
                 return IRLogicSimpleConditionalExpression.jsonParse_IRLogicSimpleConditionalExpression(value);
             }
-            case "LiteralOptionOfNoneExpression": {
+            case "Assembly::LiteralOptionOfNoneExpression": {
                 return IRLiteralOptionOfNoneExpression.jsonParse_IRLiteralOptionOfNoneExpression(value);
             }
-            case "ConstructOptionFromSomeExpression": {
+            case "Assembly::ConstructOptionFromSomeExpression": {
                 return IRConstructOptionFromSomeExpression.jsonParse_IRConstructOptionFromSomeExpression(value);
             }
-            case "ExtractSomeFromOptionExpression": {
+            case "Assembly::ExtractSomeFromOptionExpression": {
                 return IRExtractSomeFromOptionExpression.jsonParse_IRExtractSomeFromOptionExpression(value);
             }
-            case "ExtractSomeValueFromOptionExpression": {
+            case "Assembly::ExtractSomeValueFromOptionExpression": {
                 return IRExtractSomeValueFromOptionExpression.jsonParse_IRExtractSomeValueFromOptionExpression(value);
             }
-            case "ConstructResultFromOkExpression": {
+            case "Assembly::ConstructResultFromOkExpression": {
                 return IRConstructResultFromOkExpression.jsonParse_IRConstructResultFromOkExpression(value);
             }
-            case "ConstructResultFromFailExpression": {
+            case "Assembly::ConstructResultFromFailExpression": {
                 return IRConstructResultFromFailExpression.jsonParse_IRConstructResultFromFailExpression(value);
             }
-            case "ExtractOkFromResultExpression": {
+            case "Assembly::ExtractOkFromResultExpression": {
                 return IRExtractOkFromResultExpression.jsonParse_IRExtractOkFromResultExpression(value);
             }
-            case "ExtractOkValueFromResultExpression": {
+            case "Assembly::ExtractOkValueFromResultExpression": {
                 return IRExtractOkValueFromResultExpression.jsonParse_IRExtractOkValueFromResultExpression(value);
             }
-            case "ExtractFailFromResultExpression": {
+            case "Assembly::ExtractFailFromResultExpression": {
                 return IRExtractFailFromResultExpression.jsonParse_IRExtractFailFromResultExpression(value);
             }
-            case "ExtractFailValueFromResultExpression": {
+            case "Assembly::ExtractFailValueFromResultExpression": {
                 return IRExtractFailValueFromResultExpression.jsonParse_IRExtractFailValueFromResultExpression(value);
             }
-            case "IsConceptRepresentationOfTypeExpression": {
+            case "Assembly::IsConceptRepresentationOfTypeExpression": {
                 return IRIsConceptRepresentationOfTypeExpression.jsonParse_IRIsConceptRepresentationOfTypeExpression(value);
             }
-            case "IsNotConceptRepresentationOfTypeExpression": {
+            case "Assembly::IsNotConceptRepresentationOfTypeExpression": {
                 return IRIsNotConceptRepresentationOfTypeExpression.jsonParse_IRIsNotConceptRepresentationOfTypeExpression(value);
             }
-            case "IsConceptRepresentationSubtypeOfTypeExpression": {
+            case "Assembly::IsConceptRepresentationSubtypeOfTypeExpression": {
                 return IRIsConceptRepresentationSubtypeOfTypeExpression.jsonParse_IRIsConceptRepresentationSubtypeOfTypeExpression(value);
             }
-            case "IsNotConceptRepresentationSubtypeOfTypeExpression": {
+            case "Assembly::IsNotConceptRepresentationSubtypeOfTypeExpression": {
                 return IRIsNotConceptRepresentationSubtypeOfTypeExpression.jsonParse_IRIsNotConceptRepresentationSubtypeOfTypeExpression(value);
             }
-            case "StaticIsTypeSubtypeOfExpression": {
+            case "Assembly::StaticIsTypeSubtypeOfExpression": {
                 return IRStaticIsTypeSubtypeOfExpression.jsonParse_IRStaticIsTypeSubtypeOfExpression(value);
             }
-            case "BoxEntityToConceptRepresentationExpression": {
+            case "Assembly::BoxEntityToConceptRepresentationExpression": {
                 return IRBoxEntityToConceptRepresentationExpression.jsonParse_IRBoxEntityToConceptRepresentationExpression(value);
             }
-            case "UnboxEntityFromConceptRepresentationExpression": {
+            case "Assembly::UnboxEntityFromConceptRepresentationExpression": {
                 return IRUnboxEntityFromConceptRepresentationExpression.jsonParse_IRUnboxEntityFromConceptRepresentationExpression(value);
             }
-            case "ConvertConceptRepresentationExpression": {
+            case "Assembly::ConvertConceptRepresentationExpression": {
                 return IRConvertConceptRepresentationExpression.jsonParse_IRConvertConceptRepresentationExpression(value);
             }
             default: {
@@ -1173,124 +1172,124 @@ abstract class IRStatement {
 
     static jsonEmit_IRStatement(stmt: IRStatement): [string, object] {
         if(stmt instanceof IRNopStatement) {
-            return ["NopStatement", IRNopStatement.jsonEmit_IRNopStatement(stmt)];
+            return ["Assembly::NopStatement", IRNopStatement.jsonEmit_IRNopStatement(stmt)];
         }
         else if(stmt instanceof IRTempAssignExpressionStatement) {
-            return ["TempAssignExpressionStatement", IRTempAssignExpressionStatement.jsonEmit_IRTempAssignExpressionStatement(stmt)];
+            return ["Assembly::TempAssignExpressionStatement", IRTempAssignExpressionStatement.jsonEmit_IRTempAssignExpressionStatement(stmt)];
         }
         else if(stmt instanceof IRTempAssignMultiStepStatement) {
-            return ["TempAssignMultiStepStatement", IRTempAssignMultiStepStatement.jsonEmit_IRTempAssignMultiStepStatement(stmt)];
+            return ["Assembly::TempAssignMultiStepStatement", IRTempAssignMultiStepStatement.jsonEmit_IRTempAssignMultiStepStatement(stmt)];
         }
         else if(stmt instanceof IRVariableDeclarationStatement) {
-            return ["VariableDeclarationStatement", IRVariableDeclarationStatement.jsonEmit_IRVariableDeclarationStatement(stmt)];
+            return ["Assembly::VariableDeclarationStatement", IRVariableDeclarationStatement.jsonEmit_IRVariableDeclarationStatement(stmt)];
         }
         else if(stmt instanceof IRVariableInitializationStatement) {
-            return ["VariableInitializationStatement", IRVariableInitializationStatement.jsonEmit_IRVariableInitializationStatement(stmt)];
+            return ["Assembly::VariableInitializationStatement", IRVariableInitializationStatement.jsonEmit_IRVariableInitializationStatement(stmt)];
         }
         else if(stmt instanceof IRVariableInitializationWConvertStatement) {
-            return ["VariableInitializationWConvertStatement", IRVariableInitializationWConvertStatement.jsonEmit_IRVariableInitializationWConvertStatement(stmt)];
+            return ["Assembly::VariableInitializationWConvertStatement", IRVariableInitializationWConvertStatement.jsonEmit_IRVariableInitializationWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRVariableAssignmentStatement) {
-            return ["VariableAssignmentStatement", IRVariableAssignmentStatement.jsonEmit_IRVariableAssignmentStatement(stmt)];
+            return ["Assembly::VariableAssignmentStatement", IRVariableAssignmentStatement.jsonEmit_IRVariableAssignmentStatement(stmt)];
         }
         else if(stmt instanceof IRVariableAssignmentWConvertStatement) {
-            return ["VariableAssignmentWConvertStatement", IRVariableAssignmentWConvertStatement.jsonEmit_IRVariableAssignmentWConvertStatement(stmt)];
+            return ["Assembly::VariableAssignmentWConvertStatement", IRVariableAssignmentWConvertStatement.jsonEmit_IRVariableAssignmentWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRUpdateLocalDirectStatement) {
-            return ["UpdateLocalDirectStatement", IRUpdateLocalDirectStatement.jsonEmit_IRUpdateLocalDirectStatement(stmt)];
+            return ["Assembly::UpdateLocalDirectStatement", IRUpdateLocalDirectStatement.jsonEmit_IRUpdateLocalDirectStatement(stmt)];
         }
         else if(stmt instanceof IRUpdateParamDirectStatement) {
-            return ["UpdateParamDirectStatement", IRUpdateParamDirectStatement.jsonEmit_IRUpdateParamDirectStatement(stmt)];
+            return ["Assembly::UpdateParamDirectStatement", IRUpdateParamDirectStatement.jsonEmit_IRUpdateParamDirectStatement(stmt)];
         }
         else if(stmt instanceof IRConstructorGenerateDefaultFieldStatement) {
-            return ["ConstructorGenerateDefaultFieldStatement", IRConstructorGenerateDefaultFieldStatement.jsonEmit_IRConstructorGenerateDefaultFieldStatement(stmt)];
+            return ["Assembly::ConstructorGenerateDefaultFieldStatement", IRConstructorGenerateDefaultFieldStatement.jsonEmit_IRConstructorGenerateDefaultFieldStatement(stmt)];
         }
         else if(stmt instanceof IRReturnVoidStatement) {
-            return ["ReturnVoidStatement", IRReturnVoidStatement.jsonEmit_IRReturnVoidStatement(stmt)];
+            return ["Assembly::ReturnVoidStatement", IRReturnVoidStatement.jsonEmit_IRReturnVoidStatement(stmt)];
         }
         else if(stmt instanceof IRReturnValueStatement) {
-            return ["ReturnValueStatement", IRReturnValueStatement.jsonEmit_IRReturnValueStatement(stmt)];
+            return ["Assembly::ReturnValueStatement", IRReturnValueStatement.jsonEmit_IRReturnValueStatement(stmt)];
         }
         else if(stmt instanceof IRReturnValueWConvertStatement) {
-            return ["ReturnValueWConvertStatement", IRReturnValueWConvertStatement.jsonEmit_IRReturnValueWConvertStatement(stmt)];
+            return ["Assembly::ReturnValueWConvertStatement", IRReturnValueWConvertStatement.jsonEmit_IRReturnValueWConvertStatement(stmt)];
         }
         else if(stmt instanceof IRVoidInvokeStatement) {
-            return ["VoidInvokeStatement", IRVoidInvokeStatement.jsonEmit_IRVoidInvokeStatement(stmt)];
+            return ["Assembly::VoidInvokeStatement", IRVoidInvokeStatement.jsonEmit_IRVoidInvokeStatement(stmt)];
         }
         else if(stmt instanceof IRChkLogicImpliesShortCircuitStatement) {
-            return ["ChkLogicImpliesShortCircuitStatement", IRChkLogicImpliesShortCircuitStatement.jsonEmit_IRChkLogicImpliesShortCircuitStatement(stmt)];
+            return ["Assembly::ChkLogicImpliesShortCircuitStatement", IRChkLogicImpliesShortCircuitStatement.jsonEmit_IRChkLogicImpliesShortCircuitStatement(stmt)];
         }
         else if(stmt instanceof IRLogicConditionalStatement) {
-            return ["LogicConditionalStatement", IRLogicConditionalStatement.jsonEmit_IRLogicConditionalStatement(stmt)];
+            return ["Assembly::LogicConditionalStatement", IRLogicConditionalStatement.jsonEmit_IRLogicConditionalStatement(stmt)];
         }
         else if(stmt instanceof IRSimpleIfStatement) {
-            return ["SimpleIfStatement", IRSimpleIfStatement.jsonEmit_IRSimpleIfStatement(stmt)];
+            return ["Assembly::SimpleIfStatement", IRSimpleIfStatement.jsonEmit_IRSimpleIfStatement(stmt)];
         }
         else if(stmt instanceof IRSimpleIfElseStatement) {
-            return ["SimpleIfElseStatement", IRSimpleIfElseStatement.jsonEmit_IRSimpleIfElseStatement(stmt)];
+            return ["Assembly::SimpleIfElseStatement", IRSimpleIfElseStatement.jsonEmit_IRSimpleIfElseStatement(stmt)];
         }
         else if(stmt instanceof IRMatchExactStatement) {
-            return ["MatchExactStatement", IRMatchExactStatement.jsonEmit_IRMatchExactStatement(stmt)];
+            return ["Assembly::MatchExactStatement", IRMatchExactStatement.jsonEmit_IRMatchExactStatement(stmt)];
         }
         else if(stmt instanceof IRMatchGeneralStatement) {
-            return ["MatchGeneralStatement", IRMatchGeneralStatement.jsonEmit_IRMatchGeneralStatement(stmt)];
+            return ["Assembly::MatchGeneralStatement", IRMatchGeneralStatement.jsonEmit_IRMatchGeneralStatement(stmt)];
         }
         else if(stmt instanceof IRBlockStatement) {
-            return ["BlockStatement", IRBlockStatement.jsonEmit_IRBlockStatement(stmt)];
+            return ["Assembly::BlockStatement", IRBlockStatement.jsonEmit_IRBlockStatement(stmt)];
         }
         else if(stmt instanceof IRErrorAdditionBoundsCheckStatement) {
-            return ["ErrorAdditionBoundsCheckStatement", IRErrorAdditionBoundsCheckStatement.jsonEmit_IRErrorAdditionBoundsCheckStatement(stmt)];
+            return ["Assembly::ErrorAdditionBoundsCheckStatement", IRErrorAdditionBoundsCheckStatement.jsonEmit_IRErrorAdditionBoundsCheckStatement(stmt)];
         }
         else if(stmt instanceof IRErrorSubtractionBoundsCheckStatement) {
-            return ["ErrorSubtractionBoundsCheckStatement", IRErrorSubtractionBoundsCheckStatement.jsonEmit_IRErrorSubtractionBoundsCheckStatement(stmt)];
+            return ["Assembly::ErrorSubtractionBoundsCheckStatement", IRErrorSubtractionBoundsCheckStatement.jsonEmit_IRErrorSubtractionBoundsCheckStatement(stmt)];
         }
         else if(stmt instanceof IRErrorMultiplicationBoundsCheckStatement) {
-            return ["ErrorMultiplicationBoundsCheckStatement", IRErrorMultiplicationBoundsCheckStatement.jsonEmit_IRErrorMultiplicationBoundsCheckStatement(stmt)];
+            return ["Assembly::ErrorMultiplicationBoundsCheckStatement", IRErrorMultiplicationBoundsCheckStatement.jsonEmit_IRErrorMultiplicationBoundsCheckStatement(stmt)];
         }
         else if(stmt instanceof IRErrorDivisionByZeroCheckStatement) {
-            return ["ErrorDivisionByZeroCheckStatement", IRErrorDivisionByZeroCheckStatement.jsonEmit_IRErrorDivisionByZeroCheckStatement(stmt)];
+            return ["Assembly::ErrorDivisionByZeroCheckStatement", IRErrorDivisionByZeroCheckStatement.jsonEmit_IRErrorDivisionByZeroCheckStatement(stmt)];
         }
         else if(stmt instanceof IRErrorTypeAssertionCheckStatement) {
-            return ["ErrorTypeAssertionCheckStatement", IRErrorTypeAssertionCheckStatement.jsonEmit_IRErrorTypeAssertionCheckStatement(stmt)];
+            return ["Assembly::ErrorTypeAssertionCheckStatement", IRErrorTypeAssertionCheckStatement.jsonEmit_IRErrorTypeAssertionCheckStatement(stmt)];
         }
         else if(stmt instanceof IRErrorExhaustiveStatement) {
-            return ["ErrorExhaustiveStatement", IRErrorExhaustiveStatement.jsonEmit_IRErrorExhaustiveStatement(stmt)];
+            return ["Assembly::ErrorExhaustiveStatement", IRErrorExhaustiveStatement.jsonEmit_IRErrorExhaustiveStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclSizeRangeCheckCStringStatement) {
-            return ["TypeDeclSizeRangeCheckCStringStatement", IRTypeDeclSizeRangeCheckCStringStatement.jsonEmit_IRTypeDeclSizeRangeCheckCStringStatement(stmt)];
+            return ["Assembly::TypeDeclSizeRangeCheckCStringStatement", IRTypeDeclSizeRangeCheckCStringStatement.jsonEmit_IRTypeDeclSizeRangeCheckCStringStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclSizeRangeCheckUnicodeStringStatement) {
-            return ["TypeDeclSizeRangeCheckUnicodeStringStatement", IRTypeDeclSizeRangeCheckUnicodeStringStatement.jsonEmit_IRTypeDeclSizeRangeCheckUnicodeStringStatement(stmt)];
+            return ["Assembly::TypeDeclSizeRangeCheckUnicodeStringStatement", IRTypeDeclSizeRangeCheckUnicodeStringStatement.jsonEmit_IRTypeDeclSizeRangeCheckUnicodeStringStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclNumericRangeCheckStatement) {
-            return ["TypeDeclNumericRangeCheckStatement", IRTypeDeclNumericRangeCheckStatement.jsonEmit_IRTypeDeclNumericRangeCheckStatement(stmt)];
+            return ["Assembly::TypeDeclNumericRangeCheckStatement", IRTypeDeclNumericRangeCheckStatement.jsonEmit_IRTypeDeclNumericRangeCheckStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclFormatCheckCStringStatement) {
-            return ["TypeDeclFormatCheckCStringStatement", IRTypeDeclFormatCheckCStringStatement.jsonEmit_IRTypeDeclFormatCheckCStringStatement(stmt)];
+            return ["Assembly::TypeDeclFormatCheckCStringStatement", IRTypeDeclFormatCheckCStringStatement.jsonEmit_IRTypeDeclFormatCheckCStringStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclFormatCheckUnicodeStringStatement) {
-            return ["TypeDeclFormatCheckUnicodeStringStatement", IRTypeDeclFormatCheckUnicodeStringStatement.jsonEmit_IRTypeDeclFormatCheckUnicodeStringStatement(stmt)];
+            return ["Assembly::TypeDeclFormatCheckUnicodeStringStatement", IRTypeDeclFormatCheckUnicodeStringStatement.jsonEmit_IRTypeDeclFormatCheckUnicodeStringStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclInvariantCheckStatement) {
-            return ["TypeDeclInvariantCheckStatement", IRTypeDeclInvariantCheckStatement.jsonEmit_IRTypeDeclInvariantCheckStatement(stmt)];
+            return ["Assembly::TypeDeclInvariantCheckStatement", IRTypeDeclInvariantCheckStatement.jsonEmit_IRTypeDeclInvariantCheckStatement(stmt)];
         }
         else if(stmt instanceof IREntityInvariantCheckStatement) {
-            return ["EntityInvariantCheckStatement", IREntityInvariantCheckStatement.jsonEmit_IREntityInvariantCheckStatement(stmt)];
+            return ["Assembly::EntityInvariantCheckStatement", IREntityInvariantCheckStatement.jsonEmit_IREntityInvariantCheckStatement(stmt)];
         }
         else if(stmt instanceof IRPreconditionCheckStatement) {
-            return ["PreconditionCheckStatement", IRPreconditionCheckStatement.jsonEmit_IRPreconditionCheckStatement(stmt)];
+            return ["Assembly::PreconditionCheckStatement", IRPreconditionCheckStatement.jsonEmit_IRPreconditionCheckStatement(stmt)];
         }
         else if(stmt instanceof IRPostconditionCheckStatement) {
-            return ["PostconditionCheckStatement", IRPostconditionCheckStatement.jsonEmit_IRPostconditionCheckStatement(stmt)];
+            return ["Assembly::PostconditionCheckStatement", IRPostconditionCheckStatement.jsonEmit_IRPostconditionCheckStatement(stmt)];
         }
         else if(stmt instanceof IRAbortStatement) {
-            return ["AbortStatement", IRAbortStatement.jsonEmit_IRAbortStatement(stmt)];
+            return ["Assembly::AbortStatement", IRAbortStatement.jsonEmit_IRAbortStatement(stmt)];
         }
         else if(stmt instanceof IRAssertStatement) {
-            return ["AssertStatement", IRAssertStatement.jsonEmit_IRAssertStatement(stmt)];
+            return ["Assembly::AssertStatement", IRAssertStatement.jsonEmit_IRAssertStatement(stmt)];
         }
         else if(stmt instanceof IRDebugStatement) {
-            return ["DebugStatement", IRDebugStatement.jsonEmit_IRDebugStatement(stmt)];
+            return ["Assembly::DebugStatement", IRDebugStatement.jsonEmit_IRDebugStatement(stmt)];
         }
         else {
             assert(false, `Unknown IRStatement type -- ${stmt.tag}`)
@@ -1302,124 +1301,124 @@ abstract class IRStatement {
         const value = obj[1];
 
         switch(kind) {
-            case "NopStatement": {
+            case "Assembly::NopStatement": {
                 return IRNopStatement.jsonParse_IRNopStatement(value);
             }
-            case "TempAssignExpressionStatement": {
+            case "Assembly::TempAssignExpressionStatement": {
                 return IRTempAssignExpressionStatement.jsonParse_IRTempAssignExpressionStatement(value);
             }
-            case "TempAssignMultiStepStatement": {
+            case "Assembly::TempAssignMultiStepStatement": {
                 return IRTempAssignMultiStepStatement.jsonParse_IRTempAssignMultiStepStatement(value);
             }
-            case "VariableDeclarationStatement": {
+            case "Assembly::VariableDeclarationStatement": {
                 return IRVariableDeclarationStatement.jsonParse_IRVariableDeclarationStatement(value);
             }
-            case "VariableInitializationStatement": {
+            case "Assembly::VariableInitializationStatement": {
                 return IRVariableInitializationStatement.jsonParse_IRVariableInitializationStatement(value);
             }
-            case "VariableInitializationWConvertStatement": {
+            case "Assembly::VariableInitializationWConvertStatement": {
                 return IRVariableInitializationWConvertStatement.jsonParse_IRVariableInitializationWConvertStatement(value);
             }
-            case "VariableAssignmentStatement": {
+            case "Assembly::VariableAssignmentStatement": {
                 return IRVariableAssignmentStatement.jsonParse_IRVariableAssignmentStatement(value);
             }
-            case "VariableAssignmentWConvertStatement": {
+            case "Assembly::VariableAssignmentWConvertStatement": {
                 return IRVariableAssignmentWConvertStatement.jsonParse_IRVariableAssignmentWConvertStatement(value);
             }
-            case "UpdateLocalDirectStatement": {
+            case "Assembly::UpdateLocalDirectStatement": {
                 return IRUpdateLocalDirectStatement.jsonParse_IRUpdateLocalDirectStatement(value);
             }
-            case "UpdateParamDirectStatement": {
+            case "Assembly::UpdateParamDirectStatement": {
                 return IRUpdateParamDirectStatement.jsonParse_IRUpdateParamDirectStatement(value);
             }
-            case "ConstructorGenerateDefaultFieldStatement": {
+            case "Assembly::ConstructorGenerateDefaultFieldStatement": {
                 return IRConstructorGenerateDefaultFieldStatement.jsonParse_IRConstructorGenerateDefaultFieldStatement(value);
             }
-            case "ReturnVoidStatement": {
+            case "Assembly::ReturnVoidStatement": {
                 return IRReturnVoidStatement.jsonParse_IRReturnVoidStatement(value);
             }
-            case "ReturnValueStatement": {
+            case "Assembly::ReturnValueStatement": {
                 return IRReturnValueStatement.jsonParse_IRReturnValueStatement(value);
             }
-            case "ReturnValueWConvertStatement": {
+            case "Assembly::ReturnValueWConvertStatement": {
                 return IRReturnValueWConvertStatement.jsonParse_IRReturnValueWConvertStatement(value);
             }
-            case "VoidInvokeStatement": {
+            case "Assembly::VoidInvokeStatement": {
                 return IRVoidInvokeStatement.jsonParse_IRVoidInvokeStatement(value);
             }
-            case "ChkLogicImpliesShortCircuitStatement": {
+            case "Assembly::ChkLogicImpliesShortCircuitStatement": {
                 return IRChkLogicImpliesShortCircuitStatement.jsonParse_IRChkLogicImpliesShortCircuitStatement(value);
             }
-            case "LogicConditionalStatement": {
+            case "Assembly::LogicConditionalStatement": {
                 return IRLogicConditionalStatement.jsonParse_IRLogicConditionalStatement(value);
             }
-            case "SimpleIfStatement": {
+            case "Assembly::SimpleIfStatement": {
                 return IRSimpleIfStatement.jsonParse_IRSimpleIfStatement(value);
             }
-            case "SimpleIfElseStatement": {
+            case "Assembly::SimpleIfElseStatement": {
                 return IRSimpleIfElseStatement.jsonParse_IRSimpleIfElseStatement(value);
             }
-            case "MatchExactStatement": {
+            case "Assembly::MatchExactStatement": {
                 return IRMatchExactStatement.jsonParse_IRMatchExactStatement(value);
             }
-            case "MatchGeneralStatement": {
+            case "Assembly::MatchGeneralStatement": {
                 return IRMatchGeneralStatement.jsonParse_IRMatchGeneralStatement(value);
             }
-            case "BlockStatement": {
+            case "Assembly::BlockStatement": {
                 return IRBlockStatement.jsonParse_IRBlockStatement(value);
             }
-            case "ErrorAdditionBoundsCheckStatement": {
+            case "Assembly::ErrorAdditionBoundsCheckStatement": {
                 return IRErrorAdditionBoundsCheckStatement.jsonParse_IRErrorAdditionBoundsCheckStatement(value);
             }
-            case "ErrorSubtractionBoundsCheckStatement": {
+            case "Assembly::ErrorSubtractionBoundsCheckStatement": {
                 return IRErrorSubtractionBoundsCheckStatement.jsonParse_IRErrorSubtractionBoundsCheckStatement(value);
             }
-            case "ErrorMultiplicationBoundsCheckStatement": {
+            case "Assembly::ErrorMultiplicationBoundsCheckStatement": {
                 return IRErrorMultiplicationBoundsCheckStatement.jsonParse_IRErrorMultiplicationBoundsCheckStatement(value);
             }
-            case "ErrorDivisionByZeroCheckStatement": {
+            case "Assembly::ErrorDivisionByZeroCheckStatement": {
                 return IRErrorDivisionByZeroCheckStatement.jsonParse_IRErrorDivisionByZeroCheckStatement(value);
             }
-            case "ErrorTypeAssertionCheckStatement": {
+            case "Assembly::ErrorTypeAssertionCheckStatement": {
                 return IRErrorTypeAssertionCheckStatement.jsonParse_IRErrorTypeAssertionCheckStatement(value);
             }
-            case "ErrorExhaustiveStatement": {
+            case "Assembly::ErrorExhaustiveStatement": {
                 return IRErrorExhaustiveStatement.jsonParse_IRErrorExhaustiveStatement(value);
             }
-            case "TypeDeclSizeRangeCheckCStringStatement": {
+            case "Assembly::TypeDeclSizeRangeCheckCStringStatement": {
                 return IRTypeDeclSizeRangeCheckCStringStatement.jsonParse_IRTypeDeclSizeRangeCheckCStringStatement(value);
             }
-            case "TypeDeclSizeRangeCheckUnicodeStringStatement": {
+            case "Assembly::TypeDeclSizeRangeCheckUnicodeStringStatement": {
                 return IRTypeDeclSizeRangeCheckUnicodeStringStatement.jsonParse_IRTypeDeclSizeRangeCheckUnicodeStringStatement(value);
             }
-            case "TypeDeclNumericRangeCheckStatement": {
+            case "Assembly::TypeDeclNumericRangeCheckStatement": {
                 return IRTypeDeclNumericRangeCheckStatement.jsonParse_IRTypeDeclNumericRangeCheckStatement(value);
             }
-            case "TypeDeclFormatCheckCStringStatement": {
+            case "Assembly::TypeDeclFormatCheckCStringStatement": {
                 return IRTypeDeclFormatCheckCStringStatement.jsonParse_IRTypeDeclFormatCheckCStringStatement(value);
             }
-            case "TypeDeclFormatCheckUnicodeStringStatement": {
+            case "Assembly::TypeDeclFormatCheckUnicodeStringStatement": {
                 return IRTypeDeclFormatCheckUnicodeStringStatement.jsonParse_IRTypeDeclFormatCheckUnicodeStringStatement(value);
             }
-            case "TypeDeclInvariantCheckStatement": {
+            case "Assembly::TypeDeclInvariantCheckStatement": {
                 return IRTypeDeclInvariantCheckStatement.jsonParse_IRTypeDeclInvariantCheckStatement(value);
             }
-            case "EntityInvariantCheckStatement": {
+            case "Assembly::EntityInvariantCheckStatement": {
                 return IREntityInvariantCheckStatement.jsonParse_IREntityInvariantCheckStatement(value);
             }
-            case "PreconditionCheckStatement": {
+            case "Assembly::PreconditionCheckStatement": {
                 return IRPreconditionCheckStatement.jsonParse_IRPreconditionCheckStatement(value);
             }
-            case "PostconditionCheckStatement": {
+            case "Assembly::PostconditionCheckStatement": {
                 return IRPostconditionCheckStatement.jsonParse_IRPostconditionCheckStatement(value);
             }
-            case "AbortStatement": {
+            case "Assembly::AbortStatement": {
                 return IRAbortStatement.jsonParse_IRAbortStatement(value);
             }
-            case "AssertStatement": {
+            case "Assembly::AssertStatement": {
                 return IRAssertStatement.jsonParse_IRAssertStatement(value);
             }
-            case "DebugStatement": {
+            case "Assembly::DebugStatement": {
                 return IRDebugStatement.jsonParse_IRDebugStatement(value);
             }
             default: {
@@ -1701,12 +1700,12 @@ class IRLiteralNatExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralNatExpression(exp: IRLiteralNatExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
     static jsonParse_IRLiteralNatExpression(obj: any): IRLiteralNatExpression {
-        return new IRLiteralNatExpression(`${obj.value}n`);
+        return new IRLiteralNatExpression(`${obj.value}`);
     }
 }
 
@@ -1717,12 +1716,12 @@ class IRLiteralIntExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralIntExpression(exp: IRLiteralIntExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
     static jsonParse_IRLiteralIntExpression(obj: any): IRLiteralIntExpression {
-        return new IRLiteralIntExpression(`${obj.value}i`);
+        return new IRLiteralIntExpression(`${obj.value}`);
     }
 }
 
@@ -1733,12 +1732,12 @@ class IRLiteralChkNatExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralChkNatExpression(exp: IRLiteralChkNatExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
     static jsonParse_IRLiteralChkNatExpression(obj: any): IRLiteralChkNatExpression {
-        return new IRLiteralChkNatExpression(`${obj.value}N`);
+        return new IRLiteralChkNatExpression(`${obj.value}`);
     }
 }
 
@@ -1749,12 +1748,12 @@ class IRLiteralChkIntExpression extends IRLiteralIntegralNumberExpression {
 
     static jsonEmit_IRLiteralChkIntExpression(exp: IRLiteralChkIntExpression): object {
         return {
-            value: exp.value.slice(0, -1)
+            value: exp.value
         };
     }
 
     static jsonParse_IRLiteralChkIntExpression(obj: any): IRLiteralChkIntExpression {
-        return new IRLiteralChkIntExpression(`${obj.value}I`);
+        return new IRLiteralChkIntExpression(`${obj.value}`);
     }
 }
 
@@ -1801,7 +1800,7 @@ class IRLiteralFloatExpression extends IRLiteralFloatingPointExpression {
     }
 
     static jsonParse_IRLiteralFloatExpression(obj: any): IRLiteralFloatExpression {
-        return new IRLiteralFloatExpression(`${obj.value}f`);
+        return new IRLiteralFloatExpression(`${obj.value}`);
     }
 }
 
@@ -5540,16 +5539,16 @@ abstract class IRBody {
 
     static jsonEmit_IRBody(exp: IRBody): [string, object] {
         if(exp instanceof IRAbstractBody) {
-            return ["AbstractBody", IRAbstractBody.jsonEmit_IRAbstractBody(exp)];
+            return ["Assembly::AbstractBody", IRAbstractBody.jsonEmit_IRAbstractBody(exp)];
         }
         else if(exp instanceof IRBuiltinBody) {
-            return ["BuiltinBody", IRBuiltinBody.jsonEmit_IRBuiltinBody(exp)];
+            return ["Assembly::BuiltinBody", IRBuiltinBody.jsonEmit_IRBuiltinBody(exp)];
         }
         else if(exp instanceof IRHoleBody) {
-            return ["HoleBody", IRHoleBody.jsonEmit_IRHoleBody(exp)];
+            return ["Assembly::HoleBody", IRHoleBody.jsonEmit_IRHoleBody(exp)];
         }
         else if(exp instanceof IRStandardBody) {
-            return ["StandardBody", IRStandardBody.jsonEmit_IRStandardBody(exp)];
+            return ["Assembly::StandardBody", IRStandardBody.jsonEmit_IRStandardBody(exp)];
         }
         else {
             throw new Error(`Unknown body type: ${exp}`);
@@ -5561,16 +5560,16 @@ abstract class IRBody {
         const value = obj[1];
 
         switch(kind) {
-            case "AbstractBody": {
+            case "Assembly::AbstractBody": {
                 return IRAbstractBody.jsonParse_IRAbstractBody(value);
             }
-            case "BuiltinBody": {
+            case "Assembly::BuiltinBody": {
                 return IRBuiltinBody.jsonParse_IRBuiltinBody(value);
             }
-            case "HoleBody": {
+            case "Assembly::HoleBody": {
                 return IRHoleBody.jsonParse_IRHoleBody(value);
             }
-            case "StandardBody": {
+            case "Assembly::StandardBody": {
                 return IRStandardBody.jsonParse_IRStandardBody(value);
             }
             default: {

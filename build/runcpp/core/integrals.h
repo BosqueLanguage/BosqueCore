@@ -199,6 +199,8 @@ namespace ᐸRuntimeᐳ
         friend XBool operator>=(const XInt& lhs, const XInt& rhs) { return XBool::from(!(lhs.value < rhs.value)); }
     };
 
+    // Checked integers occupy two Bosque slots, including when placed after a single slot.
+    #pragma pack(push, 8)
     class XChkNat
     {
     public:
@@ -437,6 +439,8 @@ namespace ᐸRuntimeᐳ
         friend XBool operator>=(const XChkInt& lhs, const XChkInt& rhs) { return XBool::from(!(lhs.value < rhs.value)); }
     };
 
+    #pragma pack(pop)
+
     void jsonParseToBSQ_Nat(const TypeInfo* tinfo, const json& j, void* resptr);
     void parseToBSQ_Nat(const TypeInfo* tinfo, BAPILexer* lexer, void* resptr);
     json bsqToJSON_Nat(const TypeInfo* tinfo, const void* valptr);
@@ -525,4 +529,5 @@ namespace ᐸRuntimeᐳ
     static_assert(sizeof(XInt) == sizeof(int64_t), "Int size incorrect");
     static_assert(sizeof(XChkNat) == sizeof(__int128_t), "ChkNat size incorrect");
     static_assert(sizeof(XChkInt) == sizeof(__int128_t), "ChkInt size incorrect");
+    static_assert(alignof(XChkNat) == alignof(uint64_t) && alignof(XChkInt) == alignof(uint64_t));
 }

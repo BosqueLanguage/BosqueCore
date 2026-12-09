@@ -15,8 +15,17 @@ entity UseDefInfo {
 
     const empty: UseDefInfo = UseDefInfo{};
 
-    function meld(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
-        abort;
+    function union(ud1: UseDefInfo, ud2: UseDefInfo): UseDefInfo {
+        return UseDefInfo{
+            Set<ConstKey>::union(ud1.usedconsts, ud2.usedconsts),
+            Set<Nat>::union(ud1.usedtemps, ud2.usedtemps),
+            Set<VarIdentifier>::union(ud1.usedparams, ud2.usedparams),
+            Set<VarIdentifier>::union(ud1.usedlocals, ud2.usedlocals),
+            Set<Nat>::union(ud1.declaredtemps, ud2.declaredtemps),
+            Set<VarIdentifier>::union(ud1.declaredlocals, ud2.declaredlocals),
+            Set<VarIdentifier>::union(ud1.modifiedparams, ud2.modifiedparams),
+            Set<VarIdentifier>::union(ud1.modifiedlocals, ud2.modifiedlocals)
+        };
     }
 }
 
@@ -107,12 +116,13 @@ of
 
 %** Root Statement Concept Type **%
 concept Statement {
-    abstract method updateUseDef(): Statement;
+    abstract method isTerminalFlow(): Bool;
+
+    abstract method computeUseDef(): UseDefInfo;
 }
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
 concept AtomicStatement provides Statement {
-    field usedef: UseDefInfo = UseDefInfo::empty;
 }
 
 %** Represent temporary variable assignment statements **%
@@ -122,22 +132,29 @@ concept TempAssignStatement provides AtomicStatement {
 }
 
 %** Represent return statement that do not involve any ref/out/out?/inout parameters **%
-concept ReturnSimpleStatement provides AtomicStatement {
+concept ReturnStatement provides AtomicStatement {
 }
 
 entity NopStatement provides AtomicStatement {
-    override method updateUseDef(): AtomicStatement {
-        return this;
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
     }
 }
 
 entity TempAssignExpressionStatement provides TempAssignStatement {
     field rhs: Expression;
 
-    override method updateUseDef(): TempAssignStatement {
-        let nusedef = this.rhs.computeUseDef();
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
 
-        return this.[usedef = nusedef.[declaredtemps = Set<Nat>{this.tvid}]];
+    override method computeUseDef(): UseDefInfo {
+        let nusedef = this.rhs.computeUseDef();
+        return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
     }
 }
 
@@ -145,47 +162,65 @@ entity VariableDeclarationStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
 
-    override method updateUseDef(): AtomicStatement {
-        return this.[usedef = UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}]];
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
 entity VariableInitializationStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
-    field initexp: SimpleExpression;
+    field initexp: Expression;
     field isconst: Bool;
 
-    override method updateUseDef(): AtomicStatement {
-        let nusedef = this.initexp.computeUseDef();
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
 
-        return this.[usedef = nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}]];
+    override method computeUseDef(): UseDefInfo {
+        let nusedef = this.initexp.computeUseDef();
+        return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
 entity VariableAssignmentStatement provides AtomicStatement {
     field vname: VarIdentifier;
     field vtype: TypeSignature;
-    field aexp: SimpleExpression;
+    field aexp: Expression;
     
-    override method updateUseDef(): AtomicStatement {
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
+    override method computeUseDef(): UseDefInfo {
         let nusedef = this.aexp.computeUseDef();
-
-        return this.[usedef = nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}]];
+        return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
 }
 
-entity ReturnVoidSimpleStatement provides ReturnSimpleStatement {
-    override method updateUseDef(): ReturnSimpleStatement {
-        return this;
+entity ReturnVoidStatement provides ReturnStatement {
+    override method isTerminalFlow(): Bool {
+        return true;
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
     }
 }
 
-entity ReturnValueSimpleStatement provides ReturnSimpleStatement {
-    field retexp: SimpleExpression;
+entity ReturnValueStatement provides ReturnStatement {
+    field retexp: Expression;
     
-    override method updateUseDef(): ReturnSimpleStatement {
-        return this.[usedef = this.retexp.computeUseDef()];
+    override method isTerminalFlow(): Bool {
+        return true;
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        return this.retexp.computeUseDef();
     }
 }
 
@@ -201,8 +236,7 @@ concept Body {
 entity StandardBody provides Body {
     field statements: List<Statement>;
 
-    method computeUseDefInfo(): StandardBody {
-        let nstatements = this.statements.map<Statement>(fn(s) => s.updateUseDef());
-        return this.[statements = nstatements];
+    method computeAllUseDef(): UseDefInfo {
+        return this.statements.mapreduce<UseDefInfo>(fn(s) => s.computeUseDef(), fn(ud1, ud2) => UseDefInfo::union(ud1, ud2), UseDefInfo::empty);
     }
 }

@@ -114,6 +114,24 @@ __internal entity Map<K: keytype, V> {
         MapOps::s_map_resetref<K, V>(ref this);
     }
 
+    recursive? method filter(p: recursive? pred(MapEntry<K, V>) -> Bool): Map<K, V> {
+        if(this.empty()) {
+            return Map<K, V>{};
+        }
+        else {
+            return MapOps::s_map_filter<K, V>(this, p);
+        }
+    }
+
+    recursive? ref method filter(p: recursive? pred(MapEntry<K, V>) -> Bool): Map<K, V> {
+        if(this.empty()) {
+            return Map<K, V>{};
+        }
+        else {
+            return MapOps::s_map_filterref<K, V>(ref this, p);
+        }
+    }
+
     method keySet(): Set<K> {
         if(this.empty()) {
             return Set<K>{};

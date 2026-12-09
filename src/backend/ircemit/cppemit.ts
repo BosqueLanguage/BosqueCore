@@ -1780,6 +1780,14 @@ class CPPEmitter {
         else if(body.builtin === "map_resetref") {
             bstr = `m = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
         }
+        else if(body.builtin === "map_filter") {
+            const [pred, isSimple, params, args] = this.getParamInforForLambda(invk, "p");
+            bstr = `m.filter<${isSimple}>([&ᐸclosureᐳ = p](${params}){ return ${pred}(ᐸclosureᐳ, ${args}); })`;
+        }
+        else if(body.builtin === "map_filterref") {
+            const [pred, isSimple, params, args] = this.getParamInforForLambda(invk, "p");
+            bstr = `m = m.filter<${isSimple}>([&ᐸclosureᐳ = p](${params}){ return ${pred}(ᐸclosureᐳ, ${args}); })`;
+        }
         else if(body.builtin === "map_keylist") {
             bstr = `m.keylist<${this.typeInfoManager.emitTypeAsStd(invk.resultType.tkeystr)}>()`;
         }
@@ -3161,7 +3169,7 @@ class CPPEmitter {
                     return `        auto ${dfname} = *((${ftypeof}*)(argptrs[${ii}]));`;
                 }
                 else {
-                    const vval = this.emitIRSimpleExpression(ff.defaultValue.value, true);
+                    const vval = this.emitExpression(ff.defaultValue.value, true);
 
                     if(ff.defaultValue.isconst) {
                         return `        auto ${dfname} = argptrs[${ii}] == nullptr ? ${vval} : *((${ftypeof}*)(argptrs[${ii}]));`;
@@ -3636,11 +3644,11 @@ class CPPEmitter {
         const dfieldimpls = dfields.map((ff) => {
             const dfname = TransformCPPNameManager.generateNameForFieldDefaultFunction(ff.enclosingType.tkeystr, ff.fname, false);
             
-            const dfinfo = ff.defaultValue as { stmts: IRStatement[]; value: IRSimpleExpression; isconst: boolean; };
+            const dfinfo = ff.defaultValue as { stmts: IRStatement[]; value: IRExpression; isconst: boolean; };
             const encltype = this.irasm.alltypes.get(ff.enclosingType.tkeystr) as IRAbstractNominalTypeDecl;
             const rtype = this.typeInfoManager.emitTypeAsReturn(ff.declaredType.tkeystr);
             
-            const rstmt = `return ${this.emitIRSimpleExpression(dfinfo.value, true)};`;
+            const rstmt = `return ${this.emitExpression(dfinfo.value, true)};`;
 
             const ffargs = encltype.fields.filter((f) => f.defaultValue === undefined || f.defaultValue.isconst).map((f) => {
                 const ttype = this.typeInfoManager.emitTypeAsParameter(f.declaredType.tkeystr, false, false);
@@ -3668,11 +3676,11 @@ class CPPEmitter {
         const dfieldimpls = dfields.map((ff) => {
             const pdfname = TransformCPPNameManager.generateNameForFieldDefaultFunction(ff.enclosingType.tkeystr, ff.fname, true);
 
-            const dfinfo = ff.defaultValue as { stmts: IRStatement[]; value: IRSimpleExpression; isconst: boolean; };
+            const dfinfo = ff.defaultValue as { stmts: IRStatement[]; value: IRExpression; isconst: boolean; };
             const encltype = this.irasm.alltypes.get(ff.enclosingType.tkeystr) as IRAbstractNominalTypeDecl;
             const rtype = this.typeInfoManager.emitTypeAsStd(ff.declaredType.tkeystr);
             
-            const rstmt = `*(${rtype}*)resptr = ${this.emitIRSimpleExpression(dfinfo.value, true)};`;
+            const rstmt = `*(${rtype}*)resptr = ${this.emitExpression(dfinfo.value, true)};`;
 
             if(dfinfo.isconst) {
                 return `void ${pdfname}(const void** args, void* resptr) { ${this.emitStatementList(dfinfo.stmts, [], [rstmt], "")} }\n`;

@@ -4,5 +4,5 @@ declare namespace TransformCommand {
 }
 
 public function main(asm: Assembly::BapiAssembly): Assembly::BapiAssembly {
-    return asm;
+    return Transform::optimize(asm);
 }

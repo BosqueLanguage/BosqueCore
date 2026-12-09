@@ -162,6 +162,18 @@ namespace ᐸRuntimeᐳ
             return XMapKV{this->utree.remove(k)};
         }
 
+        template <bool SafeSimpleFn, typename Pred>
+        XMapKV filter(Pred pred) const
+        {
+            XMapKV result{};
+            for(auto it = this->begin(); it != this->end(); ++it) {
+                if((bool)pred(*it)) {
+                    result = result.insert(*it);
+                }
+            }
+            return result;
+        }
+
         template <typename XRList>
         XRList keylist() const
         {

@@ -772,8 +772,7 @@ class TypeInfoManager {
             const fdecl = tdecl.saturatedBFieldInfo[i];
             typeinfo.ftable.push(new FieldOffsetInfo(fdecl.fkey, this.fieldidctr++, new IRNominalTypeSignature(fdecl.containingtype.tkeystr), fdecl.fname, fdecl.ftype, slpos));
 
-            const ftinfo = this.getTypeInfo(fdecl.ftype.tkeystr);
-            slpos += ftinfo.slotcount;
+            slpos += this.getLayoutInfo(fdecl.ftype.tkeystr).slotcount;
         }
     }
 
