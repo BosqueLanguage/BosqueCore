@@ -147,6 +147,7 @@ concept Statement {
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
 concept AtomicStatement provides Statement {
+    abstract method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool;
 }
 
 %** Represent temporary variable assignment statements **%
@@ -167,6 +168,10 @@ entity NopStatement provides AtomicStatement {
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
+    }
 }
 
 entity TempAssignExpressionStatement provides TempAssignStatement {
@@ -180,6 +185,10 @@ entity TempAssignExpressionStatement provides TempAssignStatement {
         let nusedef = this.rhs.computeUseDef();
         return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        abort; %%Not implemented yet
+    }
 }
 
 entity VariableDeclarationStatement provides AtomicStatement {
@@ -192,6 +201,10 @@ entity VariableDeclarationStatement provides AtomicStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
     }
 }
 
@@ -209,6 +222,10 @@ entity VariableInitializationStatement provides AtomicStatement {
         let nusedef = this.initexp.computeUseDef();
         return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        abort; %%Not implemented yet
+    }
 }
 
 entity VariableAssignmentStatement provides AtomicStatement {
@@ -224,6 +241,10 @@ entity VariableAssignmentStatement provides AtomicStatement {
         let nusedef = this.aexp.computeUseDef();
         return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        abort; %%Not implemented yet
+    }
 }
 
 entity ReturnVoidStatement provides ReturnStatement {
@@ -233,6 +254,10 @@ entity ReturnVoidStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return false;
     }
 }
 
@@ -245,6 +270,10 @@ entity ReturnValueStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return this.retexp.computeUseDef();
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        abort; %%Not implemented yet
     }
 }
 

@@ -2,22 +2,34 @@ namespace Transform;
 
 entity DeadadAssignmentEliminationPass {
     field terminallive: Set<Assembly::Identifier>; %%The params that are ref/out/inout and thus implicitly live at return statements
+    field safeinvokes: Set<Assembly::InvokeKey>;
 
     field liveparams: Set<Assembly::Identifier> = Set<Assembly::Identifier>{};
     field livecaptured: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
     field livelocals: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
     field livetemps: Set<Nat> = Set<Nat>{};
 
-    ref method processStatement(stmt: Assembly::Statement) {
+    field assignedparams: Set<Assembly::Identifier> = Set<Assembly::Identifier>{};
+    field assignedlocals: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
+
+    ref method processAtomicStatement(stmt: Assembly::AtomicStatement) {
         if(stmt)@<ReturnStatement> {
             this.liveparams = this.terminallive; %%At return we restore the the implicitly live parameters
         }
 
         let usedefinfo = stmt.computeUseDef();
 
+        %*
+         * If the assigned (killed) variables are not in the live sets then see if this is a side effect-free atomic statement.
+         * If is is, and we don't assign to the variable later, then we can drop the operation entirely.
+         * If it is, but we assign to the variable later, then we can convert the operation to a simple declaration if needed.
+         * If it is not side effect-free, then we cannot eliminate it regardless of liveness.
+        *%
+
         %%Remove any killed variables/temps from the live sets
         ref this[liveparams = $liveparams.difference(usedefinfo.getKilledParams()), livelocals = $livelocals.difference(usedefinfo.getKilledLocals()), livetemps = $livetemps.difference(usedefinfo.getKilledTemps())];
 
+        %%Add any used variables/temps to the live sets
         xxxx;
     }
 }

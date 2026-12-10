@@ -107,7 +107,7 @@ entity CopyPropagationPass {
         }
     }
 
-    ref method processStatement(s: Assembly::Statement): Assembly::Statement {
+    ref method processAtomicStatement(s: Assembly::AtomicStatement): Assembly::AtomicStatement {
         match(s) {
             Assembly::NopStatement => { 
                 return s; 
@@ -148,6 +148,17 @@ entity CopyPropagationPass {
                 %%TODO check if any ref vars (or inout parameters) are involved
 
                 return $s.[retexp = this.processExpression($retexp)];
+            }
+        }
+    }
+
+    ref method processStatement(s: Assembly::Statement): Assembly::Statement {
+        match(s) {
+            Assembly::AtomicStatement => {
+                return this.processAtomicStatement($s);
+            }
+            _ => {
+                abort; %%Not implemented for non-atomic statements yet
             }
         }
     }
