@@ -59,6 +59,8 @@ __internal entity Set<T: keytype> {
         return SetOps::s_set_reset_ref<T>(ref this);
     }
 
+    %%TODO: set equality, subset, and strict subset
+
     function overlaps(s1: Set<T>, s2: Set<T>): Bool {
         return !SetOps::s_set_disjoint<T>(s1, s2);
     }
