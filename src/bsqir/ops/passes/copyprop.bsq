@@ -107,7 +107,7 @@ entity CopyPropagationPass {
         }
     }
 
-    ref method processStatement(s: Assembly::Statement): Assembly::Statement {
+    ref method processAtomicStatement(s: Assembly::AtomicStatement): Assembly::Statement {
         match(s) {
             Assembly::NopStatement => { 
                 return s; 
@@ -152,6 +152,17 @@ entity CopyPropagationPass {
         }
     }
 
+    ref method processStatement(s: Assembly::Statement): Assembly::Statement {
+        match(s) {
+            Assembly::AtomicStatement => {
+                return ref this.processAtomicStatement($s);
+            }
+            _ => {
+                abort; %%Not implemented for non-atomic statements yet
+            }
+        }
+    }
+
     function processBody(b: Assembly::StandardBody): Assembly::StandardBody {
         ref cpp = CopyPropagationPass{};
         let newstmts = b.statements.transduce<CopyPropagationPass, Assembly::Statement>(fn(ref e, s) => { return ref e.processStatement(s); }, ref cpp);
@@ -169,9 +180,9 @@ entity CopyPropagationPass {
         }
     }
 
-    function processAssembly(asm: Assembly::BapiAssembly): Assembly::BapiAssembly {
+    function processAssembly(ref asm: Assembly::BapiAssembly) {
         let ninvks = asm.invokes.map<Assembly::InvokeDecl>(fn(invk) => CopyPropagationPass::processInvoke(invk));
-        return asm.[invokes = ninvks];
+        ref asm[invokes = ninvks];
     }
 }
     

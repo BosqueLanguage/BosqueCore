@@ -3,5 +3,10 @@ declare namespace Transform {
 }
 
 function optimize(asm: Assembly::BapiAssembly): Assembly::BapiAssembly {
-    return CopyPropagationPass::processAssembly(asm);
+    ref optasm = asm;
+
+    CopyPropagationPass::processAssembly(ref optasm);
+    DeadAssignmentEliminationPass::processAssembly(ref optasm);
+
+    return optasm;
 }

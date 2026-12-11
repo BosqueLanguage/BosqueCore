@@ -1511,7 +1511,6 @@ class IRConvertHelper {
     }
 }
 
-/* Represent return statement that do not involve any ref/out/out?/inout parameters */
 abstract class IRReturnStatement extends IRAtomicStatement {
     constructor(tag: IRStatementTag) {
         super(tag);

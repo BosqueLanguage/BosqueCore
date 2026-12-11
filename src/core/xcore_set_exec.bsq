@@ -17,6 +17,9 @@ namespace SetOps {
 
     function s_set_reset_ref<T: keytype>(ref s: Set<T>) = @set_reset_ref;
 
+    function s_set_overlaps<T: keytype>(s1: Set<T>, s2: Set<T>): Bool = @set_overlaps;
+    function s_set_disjoint<T: keytype>(s1: Set<T>, s2: Set<T>): Bool = @set_disjoint;
+
     function s_set_union<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_union;
     function s_set_intersection<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_intersection;
     function s_set_difference<T: keytype>(s1: Set<T>, s2: Set<T>): Set<T> = @set_difference;

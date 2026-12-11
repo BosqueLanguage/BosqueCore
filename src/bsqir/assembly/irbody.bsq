@@ -4,13 +4,13 @@ entity UseDefInfo {
     field usedconsts: Set<ConstKey> = Set<ConstKey>{};
 
     field usedtemps: Set<Nat> = Set<Nat>{};
-    field usedparams: Set<VarIdentifier> = Set<VarIdentifier>{};
+    field usedparams: Set<Identifier> = Set<Identifier>{};
     field usedlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
     field declaredtemps: Set<Nat> = Set<Nat>{};
     field declaredlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
-    field modifiedparams: Set<VarIdentifier> = Set<VarIdentifier>{};
+    field modifiedparams: Set<Identifier> = Set<Identifier>{};
     field modifiedlocals: Set<VarIdentifier> = Set<VarIdentifier>{};
 
     const empty: UseDefInfo = UseDefInfo{};
@@ -19,13 +19,37 @@ entity UseDefInfo {
         return UseDefInfo{
             Set<ConstKey>::union(ud1.usedconsts, ud2.usedconsts),
             Set<Nat>::union(ud1.usedtemps, ud2.usedtemps),
-            Set<VarIdentifier>::union(ud1.usedparams, ud2.usedparams),
+            Set<Identifier>::union(ud1.usedparams, ud2.usedparams),
             Set<VarIdentifier>::union(ud1.usedlocals, ud2.usedlocals),
             Set<Nat>::union(ud1.declaredtemps, ud2.declaredtemps),
             Set<VarIdentifier>::union(ud1.declaredlocals, ud2.declaredlocals),
-            Set<VarIdentifier>::union(ud1.modifiedparams, ud2.modifiedparams),
+            Set<Identifier>::union(ud1.modifiedparams, ud2.modifiedparams),
             Set<VarIdentifier>::union(ud1.modifiedlocals, ud2.modifiedlocals)
         };
+    }
+
+    method getUsedParams(): Set<Identifier> {
+        return this.usedparams;
+    }
+
+    method getKilledParams(): Set<Identifier> {
+        return this.modifiedparams;
+    }
+
+    method getUsedLocals(): Set<VarIdentifier> {
+        return this.usedlocals;
+    }
+
+    method getKilledLocals(): Set<VarIdentifier> {
+        return Set<VarIdentifier>::union(this.modifiedlocals, this.declaredlocals);
+    }
+
+    method getUsedTemps(): Set<Nat> {
+        return this.usedtemps;
+    }
+
+    method getKilledTemps(): Set<Nat> {
+        return this.declaredtemps;
     }
 }
 
@@ -38,10 +62,15 @@ entity UseDefInfo {
 %** Root Expression Concept Type **%
 concept Expression {
     abstract method computeUseDef(): UseDefInfo;
+
+    abstract method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool;
 }
 
 %** Simple Expressions are safe to evaluate (never return bottom value) and do not involve calls or allocating constructors. **%
 concept SimpleExpression provides Expression {
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
+    }
 }
 
 %** This class represents expressions that are guaranteed to be immediate values that do not require (nontrivial) evaluation (i.e., vars, literals, constants) **%
@@ -123,6 +152,7 @@ concept Statement {
 
 %** This class represents statements that are atomic (line statements) and don't have control flow or sub blocks **%
 concept AtomicStatement provides Statement {
+    abstract method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool;
 }
 
 %** Represent temporary variable assignment statements **%
@@ -131,8 +161,11 @@ concept TempAssignStatement provides AtomicStatement {
     field tvid: Nat;
 }
 
-%** Represent return statement that do not involve any ref/out/out?/inout parameters **%
+%** Represent return statements **%
 concept ReturnStatement provides AtomicStatement {
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return false;
+    }
 }
 
 entity NopStatement provides AtomicStatement {
@@ -142,6 +175,10 @@ entity NopStatement provides AtomicStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
     }
 }
 
@@ -156,6 +193,10 @@ entity TempAssignExpressionStatement provides TempAssignStatement {
         let nusedef = this.rhs.computeUseDef();
         return nusedef.[declaredtemps = Set<Nat>{this.tvid}];
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return this.rhs.isSideEffectFree(safeinvokes);
+    }
 }
 
 entity VariableDeclarationStatement provides AtomicStatement {
@@ -168,6 +209,10 @@ entity VariableDeclarationStatement provides AtomicStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty.[declaredlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
     }
 }
 
@@ -185,6 +230,10 @@ entity VariableInitializationStatement provides AtomicStatement {
         let nusedef = this.initexp.computeUseDef();
         return nusedef.[declaredlocals = Set<VarIdentifier>{this.vname}, modifiedlocals = Set<VarIdentifier>{this.vname}];
     }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return this.initexp.isSideEffectFree(safeinvokes);
+    }
 }
 
 entity VariableAssignmentStatement provides AtomicStatement {
@@ -199,6 +248,10 @@ entity VariableAssignmentStatement provides AtomicStatement {
     override method computeUseDef(): UseDefInfo {
         let nusedef = this.aexp.computeUseDef();
         return nusedef.[modifiedlocals = Set<VarIdentifier>{this.vname}];
+    }
+
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return this.aexp.isSideEffectFree(safeinvokes);
     }
 }
 
