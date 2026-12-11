@@ -59,6 +59,14 @@ __internal entity Set<T: keytype> {
         return SetOps::s_set_reset_ref<T>(ref this);
     }
 
+    function overlaps(s1: Set<T>, s2: Set<T>): Bool {
+        return !SetOps::s_set_disjoint<T>(s1, s2);
+    }
+
+    function disjoint(s1: Set<T>, s2: Set<T>): Bool {
+        return SetOps::s_set_disjoint<T>(s1, s2);
+    }
+
     method union(other: Set<T>): Set<T> {
         if(SetOps::s_set_empty<T>(this)) {
             return other;

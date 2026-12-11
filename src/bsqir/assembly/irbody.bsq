@@ -62,10 +62,15 @@ entity UseDefInfo {
 %** Root Expression Concept Type **%
 concept Expression {
     abstract method computeUseDef(): UseDefInfo;
+
+    abstract method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool;
 }
 
 %** Simple Expressions are safe to evaluate (never return bottom value) and do not involve calls or allocating constructors. **%
 concept SimpleExpression provides Expression {
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return true;
+    }
 }
 
 %** This class represents expressions that are guaranteed to be immediate values that do not require (nontrivial) evaluation (i.e., vars, literals, constants) **%
@@ -158,6 +163,9 @@ concept TempAssignStatement provides AtomicStatement {
 
 %** Represent return statements **%
 concept ReturnStatement provides AtomicStatement {
+    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
+        return false;
+    }
 }
 
 entity NopStatement provides AtomicStatement {
@@ -187,7 +195,7 @@ entity TempAssignExpressionStatement provides TempAssignStatement {
     }
 
     override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
-        abort; %%Not implemented yet
+        return this.rhs.isSideEffectFree(safeinvokes);
     }
 }
 
@@ -224,7 +232,7 @@ entity VariableInitializationStatement provides AtomicStatement {
     }
 
     override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
-        abort; %%Not implemented yet
+        return this.initexp.isSideEffectFree(safeinvokes);
     }
 }
 
@@ -243,7 +251,7 @@ entity VariableAssignmentStatement provides AtomicStatement {
     }
 
     override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
-        abort; %%Not implemented yet
+        return this.aexp.isSideEffectFree(safeinvokes);
     }
 }
 
@@ -254,10 +262,6 @@ entity ReturnVoidStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return UseDefInfo::empty;
-    }
-
-    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
-        return false;
     }
 }
 
@@ -270,10 +274,6 @@ entity ReturnValueStatement provides ReturnStatement {
 
     override method computeUseDef(): UseDefInfo {
         return this.retexp.computeUseDef();
-    }
-
-    override method isSideEffectFree(safeinvokes: Set<Assembly::InvokeKey>): Bool {
-        abort; %%Not implemented yet
     }
 }
 
