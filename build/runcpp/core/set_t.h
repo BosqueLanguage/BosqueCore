@@ -153,6 +153,46 @@ namespace ᐸRuntimeᐳ
             return XSetT{this->uset.remove(v)};
         }
 
+        static bool setoverlaps_iter(const XSetT& s1, const XSetT& s2)
+        {
+            for(auto it = s1.begin(); it != s1.end(); ++it) {
+                if(s2.has(*it)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static bool setoverlaps(const XSetT& s1, const XSetT& s2)
+        {
+            if(s1.empty() || s2.empty()) {
+                return false;
+            }
+            else {
+                T s1min = s1.getMin();
+                T s1max = s1.getMax();
+                T s2min = s2.getMin();
+                T s2max = s2.getMax();
+
+                if(s1max < s2min || s2max < s1min) {
+                    return false;
+                }
+                else {
+                    if(s1.size() < s2.size()) {
+                        return setoverlaps_iter(s1, s2);
+                    }
+                    else {
+                        return setoverlaps_iter(s2, s1);
+                    }
+                }
+            }
+        }
+
+        static bool setdisjoint(const XSetT& s1, const XSetT& s2)
+        {
+            return !setoverlaps(s1, s2);
+        }
+
         static XSetT setunion_iter(const XSetT& into, const XSetT& from)
         {
             XSetT result = into;

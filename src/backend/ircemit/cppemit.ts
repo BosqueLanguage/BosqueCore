@@ -1748,6 +1748,12 @@ class CPPEmitter {
         else if(body.builtin === "set_reset_ref") {
             bstr = `s = ${TransformCPPNameManager.generateNameForConstructor(invk.params[0].type.tkeystr)}{}`; 
         }
+        else if(body.builtin === "set_overlaps") {
+            bstr = `ᐸRuntimeᐳ::XBool::from(${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setoverlaps(s1, s2))`;
+        }
+        else if(body.builtin === "set_disjoint") {
+            bstr = `ᐸRuntimeᐳ::XBool::from(${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setdisjoint(s1, s2))`;
+        }
         else if(body.builtin === "set_union") {
             bstr = `${this.typeInfoManager.emitTypeAsStd(invk.params[0].type.tkeystr)}::setunion(s1, s2)`;
         }
