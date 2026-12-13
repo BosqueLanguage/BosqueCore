@@ -27,73 +27,86 @@ entity DeadAssignmentEliminationPass {
         let neededmodify = neededparammodify | neededlocalmodify | neededtempmodify;
         let neededlocaldeclare = Set<Assembly::VarIdentifier>::overlaps(this.assignedlocals, usedefinfo.declaredlocals);
 
-        %%Remove any killed variables/temps from the live sets
-        ref this[liveparams = $liveparams.difference(usedefinfo.getKilledParams()), livelocals = $livelocals.difference(usedefinfo.getKilledLocals()), livetemps = $livetemps.difference(usedefinfo.getKilledTemps())];
-
-        %%Add any used variables/temps to the live sets
-        ref this[liveparams = Set<Assembly::Identifier>::union($liveparams, usedefinfo.getUsedParams())];
-        ref this[livecaptured = Set<Assembly::VarIdentifier>::union($livecaptured, usedefinfo.getUsedCaptured())];
-        ref this[livelocals = Set<Assembly::VarIdentifier>::union($livelocals, usedefinfo.getUsedLocals())];
-        ref this[livetemps = Set<Nat>::union($livetemps, usedefinfo.getUsedTemps())];
-
-        ref this[assignedparams = Set<Assembly::Identifier>::union($assignedparams, usedefinfo.modifiedparams)];
-        ref this[assignedlocals = Set<Assembly::VarIdentifier>::union($assignedlocals, usedefinfo.modifiedlocals)];
-
         if(neededparammodify | neededlocalmodify | neededtempmodify) {
             return some(stmt);
         }
-
-        match(stmt) {
-            Assembly::NopStatement => {
-                return some($stmt);
-            }
-            Assembly::TempAssignExpressionStatement => {
-                if(neededmodify) {
+        else {
+            match(stmt) {
+                Assembly::NopStatement => {
                     return some($stmt);
                 }
-                else {
-                    return none;
-                }
-            }
-            Assembly::VariableDeclarationStatement => {
-                if(neededlocaldeclare) {
-                    return some($stmt);
-                }
-                else {
-                    return none;
-                }
-            }
-            Assembly::VariableInitializationStatement => {
-                if(neededmodify) {
-                    return some($stmt);
-                }
-                else {
-                    if(neededlocaldeclare) {
-                        return some(Assembly::VariableDeclarationStatement{$stmt.vname, $stmt.vtype});
+                Assembly::TempAssignExpressionStatement => {
+                    if(neededmodify) {
+                        return some($stmt);
                     }
                     else {
                         return none;
                     }
                 }
-            }
-            Assembly::VariableAssignmentStatement => {
-                if(neededmodify) {
-                    return some($stmt);
+                Assembly::VariableDeclarationStatement => {
+                    if(neededlocaldeclare) {
+                        return some($stmt);
+                    }
+                    else {
+                        return none;
+                    }
                 }
-                else {
-                    return none;
+                Assembly::VariableInitializationStatement => {
+                    if(neededmodify) {
+                        return some($stmt);
+                    }
+                    else {
+                        if(neededlocaldeclare) {
+                            return some(Assembly::VariableDeclarationStatement{$stmt.vname, $stmt.vtype});
+                        }
+                       else {
+                            return none;
+                        }
+                    }
+                }
+                Assembly::VariableAssignmentStatement => {
+                    if(neededmodify) {
+                        return some($stmt);
+                    }
+                    else {
+                        return none;
+                    }
+                }
+                Assembly::ReturnStatement => {
+                    return some($stmt); %%Handles all return forms -- we can never eliminate any of them
                 }
             }
-            Assembly::ReturnStatement => {
-                return some($stmt); %%Handles all return forms -- we can never eliminate any of them
-            }
+        }
+    }
+
+    ref method updateLivenessForStatement(nstmt: Option<Assembly::Statement>) {
+        if(nstmt)@none {
+            return;
+        }
+        else {
+            let usedefinfo = $nstmt.computeUseDef();
+
+            %%Remove any killed variables/temps from the live sets
+            ref this[liveparams = $liveparams.difference(usedefinfo.getKilledParams()), livelocals = $livelocals.difference(usedefinfo.getKilledLocals()), livetemps = $livetemps.difference(usedefinfo.getKilledTemps())];
+
+            %%Add any used variables/temps to the live sets
+            ref this[liveparams = Set<Assembly::Identifier>::union($liveparams, usedefinfo.getUsedParams())];
+            ref this[livecaptured = Set<Assembly::VarIdentifier>::union($livecaptured, usedefinfo.getUsedCaptured())];
+            ref this[livelocals = Set<Assembly::VarIdentifier>::union($livelocals, usedefinfo.getUsedLocals())];
+            ref this[livetemps = Set<Nat>::union($livetemps, usedefinfo.getUsedTemps())];
+
+            ref this[assignedparams = Set<Assembly::Identifier>::union($assignedparams, usedefinfo.modifiedparams)];
+            ref this[assignedlocals = Set<Assembly::VarIdentifier>::union($assignedlocals.difference(usedefinfo.declaredlocals), usedefinfo.modifiedlocals)];
         }
     }
 
     ref method processStatement(s: Assembly::Statement): Option<Assembly::Statement> {
         match(s) {
             Assembly::AtomicStatement => {
-                return ref this.processAtomicStatement($s);
+                let nstmt = ref this.processAtomicStatement($s);
+                ref this.updateLivenessForStatement(nstmt);
+                
+                return nstmt;
             }
             _ => {
                 abort; %%Not implemented for non-atomic statements yet
