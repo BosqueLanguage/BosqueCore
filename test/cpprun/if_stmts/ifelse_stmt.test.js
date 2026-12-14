@@ -13,7 +13,7 @@ describe ("CPPExec -- ElseIf Statement", () => {
         runTestSet("public function main(b: Bool): Int { if(b) { return 3i; } else { abort; } }", [['true', '3i']], ['false']);
         runTestSet("public function main(b: Bool): Int { if(b) { abort; } else { return 1i; } }", [['false', '1i']], ['true']);
 
-        runTestSet("public function main(b: Bool): Int { if(b) { assert true; } else { return 1i; } return 5i; }", [['false', '1i'], ['true', '5i']], []);
+        runTestSet("public function main(b: Bool): Int { if(b) { ; } else { return 1i; } return 5i; }", [['false', '1i'], ['true', '5i']], []);
     });
 
     it("should exec type alias else ifs", function () {

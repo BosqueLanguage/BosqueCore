@@ -1155,7 +1155,6 @@ enum IRStatementTag {
     IRPostconditionCheckStatement = "IRPostconditionCheckStatement",
 
     IRAbortStatement = "IRAbortStatement",
-    IRAssertStatement = "IRAssertStatement",
     IRDebugStatement = "IRDebugStatement"
 }
 
@@ -1285,9 +1284,6 @@ abstract class IRStatement {
         else if(stmt instanceof IRAbortStatement) {
             return ["Assembly::AbortStatement", IRAbortStatement.jsonEmit_IRAbortStatement(stmt)];
         }
-        else if(stmt instanceof IRAssertStatement) {
-            return ["Assembly::AssertStatement", IRAssertStatement.jsonEmit_IRAssertStatement(stmt)];
-        }
         else if(stmt instanceof IRDebugStatement) {
             return ["Assembly::DebugStatement", IRDebugStatement.jsonEmit_IRDebugStatement(stmt)];
         }
@@ -1414,9 +1410,6 @@ abstract class IRStatement {
             }
             case "Assembly::AbortStatement": {
                 return IRAbortStatement.jsonParse_IRAbortStatement(value);
-            }
-            case "Assembly::AssertStatement": {
-                return IRAssertStatement.jsonParse_IRAssertStatement(value);
             }
             case "Assembly::DebugStatement": {
                 return IRDebugStatement.jsonParse_IRDebugStatement(value);
@@ -5429,30 +5422,6 @@ class IRAbortStatement extends IRErrorCheckStatement {
     }
 }
 
-class IRAssertStatement extends IRErrorCheckStatement {
-    readonly cond: IRSimpleExpression;
-
-    constructor(file: string, sinfo: IRSourceInfo, diagnosticTag: string | undefined, checkID: number, cond: IRSimpleExpression) {
-        super(IRStatementTag.IRAssertStatement, file, sinfo, diagnosticTag, checkID);
-        this.cond = cond;
-    }
-
-    static jsonEmit_IRAssertStatement(exp: IRAssertStatement): any {
-        const nval = IRErrorCheckStatement.jsonEmitMeta_IRErrorCheckStatement(exp);
-
-        return {
-            ...nval,
-            cond: IRSimpleExpression.jsonEmit_IRSimpleExpression(exp.cond)
-        };
-    }
-
-    static jsonParse_IRAssertStatement(obj: any): IRAssertStatement {
-        const nval = IRErrorCheckStatement.jsonParseMeta_IRErrorCheckStatement(obj);
-
-        return new IRAssertStatement(nval[0], nval[1], nval[2], nval[3], IRSimpleExpression.jsonParse_IRSimpleExpression(obj.cond));
-    }
-}
-
 class IRDebugStatement extends IRAtomicStatement {
     readonly oftype: IRTypeSignature;
     readonly dbgexp: IRSimpleExpression;
@@ -5786,7 +5755,7 @@ export {
 
     IRTypeDeclInvariantCheckStatement, IREntityInvariantCheckStatement,
     IRPreconditionCheckStatement, IRPostconditionCheckStatement,
-    IRAbortStatement, IRAssertStatement, IRDebugStatement,
+    IRAbortStatement, IRDebugStatement,
 
     IRBlockStatement,
     IRBody, IRAbstractBody, IRBuiltinBody, IRHoleBody, IRStandardBody

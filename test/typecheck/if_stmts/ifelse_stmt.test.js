@@ -9,7 +9,7 @@ describe ("Checker -- IfElse Statement", () => {
 
         checkTestFunction("function main(b: Bool): Int { if (b) { abort; } else { return 1i; } }");
         checkTestFunction("function main(b: Bool): Int { if (b) { return 3i; } else { abort; } }");
-        checkTestFunction("function main(b: Bool): Int { if (b) { abort; } else { assert 4i < 5i; } return 3i;}");
+        checkTestFunction("function main(b: Bool): Int { if (b) { ; } else { abort; } return 3i;}");
 
         checkTestFunctionError("function main(): Int { if(3i) { return 3i; } else { return 1i; } }", 'Guard expression does not evaluate to boolean');
         checkTestFunctionError("function main(): Int { if(true) { return 3i; } else { return false; } }", "Expected a return value of type Int but got Bool");

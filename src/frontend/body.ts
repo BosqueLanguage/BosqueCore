@@ -2,7 +2,7 @@ import assert from "node:assert";
 
 import { FullyQualifiedNamespace, AutoTypeSignature, RecursiveAnnotation, TypeSignature, LambdaTypeSignature, NominalTypeSignature } from "./type.js";
 
-import { BuildLevel, CodeFormatter, SourceInfo } from "./build_decls.js";
+import { CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TaskConfiguration, TypeFunctionDecl } from "./assembly.js";
 
 class BinderInfo {
@@ -2275,8 +2275,6 @@ enum StatementTag {
     DispatchTaskStatement = "DispatchTaskStatement", //For handling Dash/Race return types, remember funny case of all failed -> _ where type of exp is Elist of failures
 
     AbortStatement = "AbortStatement",
-    AssertStatement = "AssertStatement", //assert(x > 0)
-
     DebugStatement = "DebugStatement", //print an arg or if empty attach debugger
 
     VoidRefCallStatement = "VoidRefCallStatement",
@@ -2642,22 +2640,6 @@ class AbortStatement extends Statement {
     }
 }
 
-class AssertStatement extends Statement {
-    readonly cond: ChkLogicExpression;
-    readonly level: BuildLevel;
-
-    constructor(sinfo: SourceInfo, cond: ChkLogicExpression, level: BuildLevel) {
-        super(StatementTag.AssertStatement, sinfo);
-        this.cond = cond;
-        this.level = level;
-    }
-
-    emit(fmt: CodeFormatter): string {
-        const level = (this.level !== "release") ? (" " + this.level) : "";
-        return `assert${level} ${this.cond.emit(fmt)};`;
-    }
-}
-
 class DebugStatement extends Statement {
     readonly value: Expression;
 
@@ -3005,7 +2987,7 @@ export {
     ReturnVoidStatement, ReturnSingleStatement, ReturnMultiStatement,
     IfStatement, IfElseStatement, IfElifElseStatement, 
     SwitchStatement, MatchStatement, DispatchPatternStatement, DispatchTaskStatement,
-    AbortStatement, AssertStatement, DebugStatement,
+    AbortStatement, DebugStatement,
     VoidRefCallStatement, UpdateStatement, VarUpdateStatement, ThisUpdateStatement, SelfUpdateStatement,
     HoleStatement,
     TaskStatusStatement, TaskCheckAndHandleTerminationStatement,

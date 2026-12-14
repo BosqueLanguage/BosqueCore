@@ -12,6 +12,6 @@ describe ("CPPExec -- Postfix Chains", () => {
     });
 
     it("should exec postfix chains w/ ref", function () {
-        runTestSet('entity Foo { method f(inout x: Int): Int { x = x + 1i; return x; } } entity Bar { field g: Foo; } public function main(k: Int): Int { var y: Int = k; let vv = Bar{Foo{}}.g.f(inout y); assert(y == k + 1i); return vv + y; }', [['1i', '4i']], []); 
+        runTestSet('entity Foo { method f(inout x: Int): Int { x = x + 1i; return x; } } entity Bar { field g: Foo; } public function main(k: Int): Int { var y: Int = k; let vv = Bar{Foo{}}.g.f(inout y); return vv + y; }', [['1i', '4i']], []); 
     });
 });
