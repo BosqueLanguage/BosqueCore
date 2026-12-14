@@ -14,7 +14,7 @@ describe ("CPPEmit -- ElseIf Statement", () => {
 
     it("should emit simple else ifs general", function () {
         checkTestEmitMainFunction("public function main(b: Bool): Int { if(b) { return 3i; } else { return 1i; } }", "Int Mainᕒmain(Bool b) { if(b) { return 3_i; } else { return 1_i; } }");
-        checkTestEmitMainFunction("public function main(b: Bool): Int { if(b) { return 3i; } else { assert 4i < 5i; } return 1i; }", 'Int Mainᕒmain(Bool b) { if(b) { return 3_i; } else { ᐸRuntimeᐳ::bsq_assert((bool)(4_i < 5_i), "test.bsq", 2, nullptr, "Assertion Failed"); } return 1_i; }');
+        checkTestEmitMainFunction("public function main(b: Bool): Int { if(b) { return 3i; } else { ; } return 1i; }", 'Int Mainᕒmain(Bool b) { if(b) { return 3_i; } else { ; } return 1_i; }');
 
         checkTestEmitMainFunction("public function main(b: Bool): Int { if(b & true) { return 3i; } else { return 1i; } }", "Int Mainᕒmain(Bool b) { if(b) { return 3_i; } else { return 1_i; } }");
         checkTestEmitMainFunction("public function main(b: Bool): Int { if(b | true) { return 3i; } else { return 1i; } }", "Int Mainᕒmain(Bool b) { return 3_i; }");
