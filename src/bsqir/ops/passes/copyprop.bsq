@@ -1,10 +1,10 @@
 namespace Transform;
 
 entity CopyPropagationPass {
-    field paramremap: Map<Assembly::Identifier, Assembly::Expression> = Map<Assembly::Identifier, Assembly::Expression>{};
-    field capturedremap: Map<Assembly::VarIdentifier, Assembly::Expression> = Map<Assembly::VarIdentifier, Assembly::Expression>{};
-    field localremap: Map<Assembly::VarIdentifier, Assembly::Expression> = Map<Assembly::VarIdentifier, Assembly::Expression>{};
-    field tempremap: Map<Nat, Assembly::Expression> = Map<Nat, Assembly::Expression>{};
+    field paramremap: Map<Assembly::Identifier, Assembly::ImmediateExpression> = Map<Assembly::Identifier, Assembly::ImmediateExpression>{};
+    field capturedremap: Map<Assembly::VarIdentifier, Assembly::ImmediateExpression> = Map<Assembly::VarIdentifier, Assembly::ImmediateExpression>{};
+    field localremap: Map<Assembly::VarIdentifier, Assembly::ImmediateExpression> = Map<Assembly::VarIdentifier, Assembly::ImmediateExpression>{};
+    field tempremap: Map<Nat, Assembly::ImmediateExpression> = Map<Nat, Assembly::ImmediateExpression>{};
 
     field scopestack: List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)> = List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)>{};
     field currentlocalscope: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
@@ -26,12 +26,12 @@ entity CopyPropagationPass {
         }
     }
 
-    ref method addLocalToMapping(vname: Assembly::VarIdentifier, expr: Assembly::Expression) {
+    ref method addLocalToMapping(vname: Assembly::VarIdentifier, expr: Assembly::ImmediateExpression) {
         let nlocalremap = this.localremap.add(vname, expr);
         ref this[localremap = nlocalremap];
     }
 
-    ref method addTempToMapping(tid: Nat, expr: Assembly::Expression) {
+    ref method addTempToMapping(tid: Nat, expr: Assembly::ImmediateExpression) {
         let ntempremap = this.tempremap.add(tid, expr);
         ref this[tempremap = ntempremap];
     }
@@ -54,17 +54,12 @@ entity CopyPropagationPass {
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
 
-
-    function isRHSCopyPropable(rhs: Assembly::Expression): Bool {
-        return rhs.?<Assembly::ImmediateExpression>;
-    }
-
     ref method addTempMappingAsNeeded(tvid: Nat, rhs: Assembly::Expression) {
         let ncurrenttempscope = this.currenttempscope.add(tvid);
         ref this[currenttempscope = ncurrenttempscope];
 
-        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            ref this.addTempToMapping(tvid, rhs);
+        if(rhs)@<Assembly::ImmediateExpression> {
+            ref this.addTempToMapping(tvid, $rhs);
         }
     }
 
@@ -76,12 +71,38 @@ entity CopyPropagationPass {
     ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
         ref this.removeLocalFromMapping(vname);
         
-        if(CopyPropagationPass::isRHSCopyPropable(rhs)) {
-            ref this.addLocalToMapping(vname, rhs);
+        if(rhs)@<Assembly::ImmediateExpression> {
+            ref this.addLocalToMapping(vname, $rhs);
         }
     }
 
-    method processExpression(e: Assembly::Expression): Assembly::Expression {
+    method processNumericComparisonExpression(exp: Assembly::NumericComparisonExpression): Assembly::NumericComparisonExpression {
+        let nleft = this.processSimpleExpression(exp.left);
+        let nright = this.processSimpleExpression(exp.right);
+        
+        match(exp) {
+            Assembly::NumericEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericNeqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericLessExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericLessEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericGreaterExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericGreaterEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+        }
+    }
+
+    method processImmediateExpression(e: Assembly::ImmediateExpression): Assembly::ImmediateExpression {
         match(e) {
             Assembly::LiteralExpression => {
                 return e;
@@ -103,6 +124,28 @@ entity CopyPropagationPass {
             }
             Assembly::AccessTempVariableExpression => {
                 if(!this.tempremap.has($e.tvid)) { return e; } else { return this.tempremap.get($e.tvid); }
+            }
+        }
+    }
+
+    method processSimpleExpression(e: Assembly::SimpleExpression): Assembly::SimpleExpression {
+        match(e) {
+            Assembly::ImmediateExpression => {
+                return this.processImmediateExpression($e);
+            }
+            Assembly::NumericComparisonExpression => {
+                return this.processNumericComparisonExpression($e);
+            }
+        }
+    }
+
+    method processExpression(e: Assembly::Expression): Assembly::Expression {
+        match(e) {
+            Assembly::SimpleExpression => {
+                return this.processSimpleExpression($e);
+            }
+            _ => {
+                abort; %%Not implemented for non-simple expressions yet
             }
         }
     }

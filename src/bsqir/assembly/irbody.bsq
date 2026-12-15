@@ -151,6 +151,27 @@ of
     }
 }
 
+datatype NumericComparisonExpression provides SimpleExpression using {
+    field left: SimpleExpression;
+    field right: SimpleExpression;
+    field opertype: TypeSignature;
+}
+of
+    NumericEqExpression { }
+    NumericNeqExpression { }
+    NumericLessExpression { }
+    NumericLessEqExpression { }
+    NumericGreaterExpression { }
+    NumericGreaterEqExpression { }
+& {
+    override method computeUseDef(): UseDefInfo {
+        let lusedef = this.left.computeUseDef();
+        let rusedef = this.right.computeUseDef();
+        
+        return UseDefInfo::union(lusedef, rusedef);
+    }
+}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
 %% Statement definitions
