@@ -78,6 +78,11 @@ concept SimpleExpression provides Expression {
 concept ImmediateExpression provides SimpleExpression {
 }
 
+%** This class represents expressions that are non-trivial constructor calls (entity, collection, etc.) **%
+concept ConstructExpression provides Expression {
+    field constype: NominalTypeSignature;
+}
+
 %** This class represents expressions that are guaranteed to be immediate values (i.e., constants, typdecl literals) **%
 datatype LiteralExpression provides ImmediateExpression 
 of
@@ -148,6 +153,134 @@ of
                 return UseDefInfo::empty.[usedtemps = Set<Nat>{$this.tvid}];
             }
         }
+    }
+}
+
+entity AccessTypeDeclValueExpression provides SimpleExpression {
+    field accesstype: NominalTypeSignature;
+    field exp: SimpleExpression;
+
+    override method computeUseDef(): UseDefInfo {
+        return this.exp.computeUseDef();
+    }
+}
+
+entity ConstructSafeTypeDeclExpression provides SimpleExpression {
+    field constype: NominalTypeSignature;
+    field value: SimpleExpression;
+
+    override method computeUseDef(): UseDefInfo {
+        return this.value.computeUseDef();
+    }
+}
+
+datatype SpecialConstructor provides SimpleExpression using {
+    field oftype: TypeSignature;
+    field value: SimpleExpression;
+}
+of 
+    ConstructorSomeTypeExpression { }
+    ConstructorOkTypeExpression { }
+    ConstructorFailTypeExpression { }
+    ConstructorAPISuccessTypeExpression { }
+& {
+    override method computeUseDef(): UseDefInfo {
+        return this.value.computeUseDef();
+    }
+}
+
+entity ConstructorMapEntryTypeExpression provides SimpleExpression {
+    field oftype: TypeSignature;
+    field key: SimpleExpression;
+    field value: SimpleExpression;
+
+    override method computeUseDef(): UseDefInfo {
+        let kusedef = this.key.computeUseDef();
+        let vusedef = this.value.computeUseDef();
+
+        return UseDefInfo::union(kusedef, vusedef);
+    }
+}
+
+entity ConstructorStandardEntityExpression provides ConstructExpression {
+    field values: List<SimpleExpression>;
+
+    override method computeUseDef(): UseDefInfo {
+        return this.values.mapreduce<UseDefInfo>(
+            fn(e) => e.computeUseDef(),
+            fn(acc, udinfo) => UseDefInfo::union(acc, udinfo), 
+            UseDefInfo::empty
+        );
+    }
+}
+
+entity ConstructorLambdaExpression provides ImmediateExpression {
+    field ltype: LambdaParameterPackTypeSignature;
+    field values: List<ImmediateExpression>;
+
+    override method computeUseDef(): UseDefInfo {
+        return this.values.mapreduce<UseDefInfo>(
+            fn(e) => e.computeUseDef(),
+            fn(acc, udinfo) => UseDefInfo::union(acc, udinfo), 
+            UseDefInfo::empty
+        );
+    }
+}
+
+entity ConstructorEListExpression provides SimpleExpression {
+    field eltype: EListTypeSignature;
+    field values: List<SimpleExpression>;
+
+    override method computeUseDef(): UseDefInfo {
+        return this.values.mapreduce<UseDefInfo>(
+            fn(e) => e.computeUseDef(),
+            fn(acc, udinfo) => UseDefInfo::union(acc, udinfo), 
+            UseDefInfo::empty
+        );
+    }
+}
+
+datatype ConstructorCollectionEmptyExpression provides SimpleExpression using {
+    field constype: NominalTypeSignature;
+}
+of
+    ConstructorListEmptyExpression { }
+    ConstructorSetEmptyExpression { }
+    ConstructorMapEmptyExpression { }
+& {
+    override method computeUseDef(): UseDefInfo {
+        return UseDefInfo::empty;
+    }
+}
+
+datatype ConstructorCollectionSingletonsExpression provides ConstructExpression using {
+    field elements: List<SimpleExpression>;
+}
+of
+    ConstructorListSingletonsExpression { }
+    ConstructorSetSingletonsExpression { }
+    ConstructorMapSingletonsExpression { }
+& {
+    override method computeUseDef(): UseDefInfo {
+        return this.elements.mapreduce<UseDefInfo>(
+            fn(e) => e.computeUseDef(),
+            fn(acc, udinfo) => UseDefInfo::union(acc, udinfo), 
+            UseDefInfo::empty
+        );
+    }
+}
+
+datatype ConstructorCollectionPassthroughExpression provides SimpleExpression using {
+    field constype: NominalTypeSignature;
+    field ptl: SimpleExpression;
+}
+of
+    ConstructorListPassthroughExpression { }
+    ConstructorSetPassthroughExpression { }
+    ConstructorMapPassthroughExpression { }
+& {
+    override method computeUseDef(): UseDefInfo {
+        return this.ptl.computeUseDef();
     }
 }
 

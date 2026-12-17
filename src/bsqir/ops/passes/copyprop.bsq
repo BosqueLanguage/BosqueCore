@@ -76,32 +76,6 @@ entity CopyPropagationPass {
         }
     }
 
-    method processNumericComparisonExpression(exp: Assembly::NumericComparisonExpression): Assembly::NumericComparisonExpression {
-        let nleft = this.processSimpleExpression(exp.left);
-        let nright = this.processSimpleExpression(exp.right);
-        
-        match(exp) {
-            Assembly::NumericEqExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-            Assembly::NumericNeqExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-            Assembly::NumericLessExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-            Assembly::NumericLessEqExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-            Assembly::NumericGreaterExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-            Assembly::NumericGreaterEqExpression => {
-                return $exp.[left = nleft, right = nright];
-            }
-        }
-    }
-
     method processImmediateExpression(e: Assembly::ImmediateExpression): Assembly::ImmediateExpression {
         match(e) {
             Assembly::LiteralExpression => {
@@ -128,10 +102,108 @@ entity CopyPropagationPass {
         }
     }
 
+    method processSpecialConstructor(e: Assembly::SpecialConstructor): Assembly::SpecialConstructor {
+        let nvalue = this.processSimpleExpression(e.value);
+
+        match(e) {
+            Assembly::ConstructorSomeTypeExpression => {
+                return $e.[value = nvalue];
+            }
+            Assembly::ConstructorOkTypeExpression => {
+                return $e.[value = nvalue];
+            }
+            Assembly::ConstructorFailTypeExpression => {
+                return $e.[value = nvalue];
+            }
+            Assembly::ConstructorAPISuccessTypeExpression => {
+                return $e.[value = nvalue];
+            }
+        }
+    }
+
+    method processConstructorCollectionSingletonsExpression(e: Assembly::ConstructorCollectionSingletonsExpression): Assembly::ConstructorCollectionSingletonsExpression {
+        let nelements = e.elements.map<Assembly::SimpleExpression>(fn(x) => this.processSimpleExpression(x));
+
+        match(e) {
+            Assembly::ConstructorListSingletonsExpression => {
+                return $e.[elements = nelements];
+            }
+            Assembly::ConstructorSetSingletonsExpression => {
+                return $e.[elements = nelements];
+            }
+            Assembly::ConstructorMapSingletonsExpression => {
+                return $e.[elements = nelements];
+            }
+        }
+    }
+
+    method processConstructorCollectionPassthroughExpression(e: Assembly::ConstructorCollectionPassthroughExpression): Assembly::ConstructorCollectionPassthroughExpression {
+        let nptl = this.processSimpleExpression(e.ptl);
+
+        match(e) {
+            Assembly::ConstructorListPassthroughExpression => {
+                return $e.[ptl = nptl];
+            }
+            Assembly::ConstructorSetPassthroughExpression => {
+                return $e.[ptl = nptl];
+            }
+            Assembly::ConstructorMapPassthroughExpression => {
+                return $e.[ptl = nptl];
+            }
+        }
+    }
+
+    method processNumericComparisonExpression(exp: Assembly::NumericComparisonExpression): Assembly::NumericComparisonExpression {
+        let nleft = this.processSimpleExpression(exp.left);
+        let nright = this.processSimpleExpression(exp.right);
+        
+        match(exp) {
+            Assembly::NumericEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericNeqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericLessExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericLessEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericGreaterExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+            Assembly::NumericGreaterEqExpression => {
+                return $exp.[left = nleft, right = nright];
+            }
+        }
+    }
+
     method processSimpleExpression(e: Assembly::SimpleExpression): Assembly::SimpleExpression {
         match(e) {
             Assembly::ImmediateExpression => {
                 return this.processImmediateExpression($e);
+            }
+            Assembly::AccessTypeDeclValueExpression => {
+                return $e.[exp = this.processSimpleExpression($exp)];
+            }
+            Assembly::ConstructSafeTypeDeclExpression => {
+                return $e.[value = this.processSimpleExpression($value)];
+            }
+            Assembly::SpecialConstructor => {
+                return this.processSpecialConstructor($e);
+            }
+            Assembly::ConstructorMapEntryTypeExpression => {
+                return $e.[key = this.processSimpleExpression($key), value = this.processSimpleExpression($value)];
+            }
+            Assembly::ConstructorLambdaExpression => {
+                return $e.[values = $values.map<Assembly::ImmediateExpression>(fn(v) => this.processImmediateExpression(v))];
+            }
+            Assembly::ConstructorEListExpression => {
+                return $e.[values = $values.map<Assembly::SimpleExpression>(fn(v) => this.processSimpleExpression(v))];
+            }
+            Assembly::ConstructorCollectionEmptyExpression => {
+                return $e;
             }
             Assembly::NumericComparisonExpression => {
                 return this.processNumericComparisonExpression($e);
@@ -144,8 +216,14 @@ entity CopyPropagationPass {
             Assembly::SimpleExpression => {
                 return this.processSimpleExpression($e);
             }
-            _ => {
-                abort; %%Not implemented for non-simple expressions yet
+            Assembly::ConstructorStandardEntityExpression => {
+                return $e.[values = $values.map<Assembly::SimpleExpression>(fn(v) => this.processSimpleExpression(v))];
+            }
+            Assembly::ConstructorCollectionSingletonsExpression => {
+                return this.processConstructorCollectionSingletonsExpression($e);
+            }
+            Assembly::ConstructorCollectionPassthroughExpression => {
+                return this.processConstructorCollectionPassthroughExpression($e);
             }
         }
     }
