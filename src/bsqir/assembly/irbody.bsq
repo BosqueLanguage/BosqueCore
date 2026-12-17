@@ -240,7 +240,7 @@ entity ConstructorEListExpression provides SimpleExpression {
     }
 }
 
-datatype ConstructorCollectionEmptyExpression provides SimpleExpression using {
+datatype ConstructorCollectionEmptyExpression provides ImmediateExpression using {
     field constype: NominalTypeSignature;
 }
 of
