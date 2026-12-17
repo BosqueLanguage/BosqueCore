@@ -398,6 +398,18 @@ class CPPEmitter {
                 const ctype = TransformCPPNameManager.convertTypeKey(clexp.ltype.tkeystr);
                 return `${ctype}_ldata_{${clexp.values.map((v) => this.emitIRSimpleExpression(v, false)).join(", ")}}`;
             }
+            else if(ttag === IRExpressionTag.IRConstructorListEmptyExpression) {
+                const elcexp = exp as IRConstructorListEmptyExpression;
+                return `${TransformCPPNameManager.generateNameForConstructor(elcexp.constype.tkeystr)}{}`;
+            }
+            else if(ttag === IRExpressionTag.IRConstructorSetEmptyExpression) {
+                const elcexp = exp as IRConstructorSetEmptyExpression;
+                return `${TransformCPPNameManager.generateNameForConstructor(elcexp.constype.tkeystr)}{}`;
+            }
+            else if(ttag === IRExpressionTag.IRConstructorMapEmptyExpression) {
+                const icmee = exp as IRConstructorMapEmptyExpression;
+                return `${TransformCPPNameManager.convertTypeKey(icmee.constype.tkeystr)}{}`;
+            }
             else {
                 assert(false, `CPPEmitter: Unsupported IR immediate expression type -- ${exp.constructor.name}`);
             }
@@ -684,18 +696,11 @@ class CPPEmitter {
                 const iexp = exps as IRAccessEListIndexExpression;
                 return `${this.emitIRSimpleExpression(iexp.eexp, false)}.at<${iexp.idx}, ${this.typeInfoManager.emitTypeAsStd(iexp.eltype.entries[iexp.idx].tkeystr)}>()`;
             }
-            else if(ttag === IRExpressionTag.IRConstructorListEmptyExpression) {
-                const elcexp = exps as IRConstructorListEmptyExpression;
-                return `${TransformCPPNameManager.generateNameForConstructor(elcexp.constype.tkeystr)}{}`;
+            else if(ttag === IRExpressionTag.IRConstructorListPassthroughExpression) {
+                const ilpse = exps as IRConstructorListPassthroughExpression;
+                bstr = `${this.emitIRSimpleExpression(ilpse.ptl, false)}`;
             }
-            else if(ttag === IRExpressionTag.IRConstructorSetEmptyExpression) {
-                const elcexp = exps as IRConstructorSetEmptyExpression;
-                return `${TransformCPPNameManager.generateNameForConstructor(elcexp.constype.tkeystr)}{}`;
-            }
-            else if(ttag === IRExpressionTag.IRConstructorMapEmptyExpression) {
-                const icmee = exps as IRConstructorMapEmptyExpression;
-                return `${TransformCPPNameManager.convertTypeKey(icmee.constype.tkeystr)}{}`;
-            }
+            
             else {
                 assert(false, `CPPEmitter: Unsupported IR simple expression type -- ${exps.constructor.name}`);
             }
@@ -749,10 +754,6 @@ class CPPEmitter {
                 else {
                     return `ᐸRuntimeᐳ::${cce}_allocator.allocate(${args})`;
                 }
-            }
-            else if(ttag === IRExpressionTag.IRConstructorListPassthroughExpression) {
-                const ilpse = exp as IRConstructorListPassthroughExpression;
-                return `${this.emitIRSimpleExpression(ilpse.ptl, false)}`;
             }
             else if(ttag === IRExpressionTag.IRConstructorListSingletonsExpression) {
                 const iclse = exp as IRConstructorListSingletonsExpression;

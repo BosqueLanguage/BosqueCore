@@ -2952,8 +2952,7 @@ class IRConstructorEListExpression extends IRSimpleExpression {
     }
 }
 
-/* NOTE -- the empty constructor is a simple expression (as it is really a constant) we can place anywhere safely */
-class IRConstructorListEmptyExpression extends IRSimpleExpression {
+class IRConstructorListEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
 
     constructor(ctype: IRNominalTypeSignature) {
@@ -2970,11 +2969,13 @@ class IRConstructorListEmptyExpression extends IRSimpleExpression {
     }
 }
 
-class IRConstructorListPassthroughExpression extends IRConstructExpression {
+class IRConstructorListPassthroughExpression extends IRSimpleExpression {
+    readonly constype: IRNominalTypeSignature;
     readonly ptl: IRSimpleExpression;
 
     constructor(ctype: IRNominalTypeSignature, ptl: IRSimpleExpression) {
-        super(IRExpressionTag.IRConstructorListPassthroughExpression, ctype);
+        super(IRExpressionTag.IRConstructorListPassthroughExpression);
+        this.constype = ctype;
         this.ptl = ptl;
     }
 
@@ -3021,7 +3022,7 @@ class IRConstructorListMixedExpression extends IRConstructExpression {
     }
 }
 
-class IRConstructorSetEmptyExpression extends IRSimpleExpression {
+class IRConstructorSetEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
 
     constructor(ctype: IRNominalTypeSignature) {
@@ -3055,7 +3056,7 @@ class IRConstructorSetSingletonsExpression extends IRConstructExpression {
     }
 }
 
-class IRConstructorMapEmptyExpression extends IRSimpleExpression {
+class IRConstructorMapEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
     
     constructor(ctype: IRNominalTypeSignature) {
