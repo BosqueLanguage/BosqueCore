@@ -2952,7 +2952,7 @@ class IRConstructorEListExpression extends IRSimpleExpression {
     }
 }
 
-class IRConstructorListEmptyExpression extends IRSimpleExpression {
+class IRConstructorListEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
 
     constructor(ctype: IRNominalTypeSignature) {
@@ -3022,7 +3022,7 @@ class IRConstructorListMixedExpression extends IRConstructExpression {
     }
 }
 
-class IRConstructorSetEmptyExpression extends IRSimpleExpression {
+class IRConstructorSetEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
 
     constructor(ctype: IRNominalTypeSignature) {
@@ -3056,7 +3056,7 @@ class IRConstructorSetSingletonsExpression extends IRConstructExpression {
     }
 }
 
-class IRConstructorMapEmptyExpression extends IRSimpleExpression {
+class IRConstructorMapEmptyExpression extends IRImmediateExpression {
     readonly constype: IRNominalTypeSignature;
     
     constructor(ctype: IRNominalTypeSignature) {

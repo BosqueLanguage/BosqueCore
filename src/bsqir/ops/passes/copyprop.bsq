@@ -99,6 +99,12 @@ entity CopyPropagationPass {
             Assembly::AccessTempVariableExpression => {
                 if(!this.tempremap.has($e.tvid)) { return e; } else { return this.tempremap.get($e.tvid); }
             }
+            Assembly::ConstructorLambdaExpression => {
+                return $e.[values = $values.map<Assembly::ImmediateExpression>(fn(v) => this.processImmediateExpression(v))];
+            }
+            Assembly::ConstructorCollectionEmptyExpression => {
+                return $e;
+            }
         }
     }
 
@@ -196,14 +202,11 @@ entity CopyPropagationPass {
             Assembly::ConstructorMapEntryTypeExpression => {
                 return $e.[key = this.processSimpleExpression($key), value = this.processSimpleExpression($value)];
             }
-            Assembly::ConstructorLambdaExpression => {
-                return $e.[values = $values.map<Assembly::ImmediateExpression>(fn(v) => this.processImmediateExpression(v))];
-            }
             Assembly::ConstructorEListExpression => {
                 return $e.[values = $values.map<Assembly::SimpleExpression>(fn(v) => this.processSimpleExpression(v))];
             }
-            Assembly::ConstructorCollectionEmptyExpression => {
-                return $e;
+            Assembly::ConstructorCollectionPassthroughExpression => {
+                return this.processConstructorCollectionPassthroughExpression($e);
             }
             Assembly::NumericComparisonExpression => {
                 return this.processNumericComparisonExpression($e);
@@ -221,9 +224,6 @@ entity CopyPropagationPass {
             }
             Assembly::ConstructorCollectionSingletonsExpression => {
                 return this.processConstructorCollectionSingletonsExpression($e);
-            }
-            Assembly::ConstructorCollectionPassthroughExpression => {
-                return this.processConstructorCollectionPassthroughExpression($e);
             }
         }
     }
