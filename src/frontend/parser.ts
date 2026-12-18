@@ -3212,33 +3212,29 @@ class Parser {
     }
 
     private parseArgumentsCollection(mapargs: boolean): ArgumentList {
-        const args = this.parseListOf<AbstractArgumentValue>("argument list", SYM_lbrace, SYM_rbrace, SYM_coma, () => {
+        let args = this.parseListOf<Expression>("argument list", SYM_lbrace, SYM_rbrace, SYM_coma, () => {
             if(this.testToken(KW_ref) || this.testToken(KW_out) || this.testToken(KW_out_q) || this.testToken(KW_inout)) {
                 this.recordErrorGeneral(this.peekToken(), "Cannot have a special passing argument in collection constructor context");
 
                 this.consumeToken();
-                const exp = this.parseExpression();
-                if(!(exp instanceof AccessVariableExpression)) {
-                    this.recordErrorGeneral(exp.sinfo, "Expected variable as target in special passing argument");
-                }
-
-                //Drop the special passing argument and treat as positional so we can continue to type checker
-                return new PositionalArgumentValue(exp as AccessVariableExpression);
+                return this.parseExpression();
             }
             else if(this.testToken(SYM_dotdotdot)) {
+                this.recordErrorGeneral(this.peekToken(), "Cannot have spread passing argument in collection constructor context");
+
                 this.consumeToken();
                 const exp = this.parseExpression();
 
-                return new SpreadArgumentValue(exp);
+                return exp;
             }
             else if(this.testFollows(TokenStrings.IdentifierName, SYM_eq)) {
                 this.recordErrorGeneral(this.peekToken(), "Cannot have named arguments in collection constructor");
 
-                const name = this.parseIdentifierAsStdVariable();
+                this.parseIdentifierAsStdVariable();
                 this.consumeToken();
                 const exp = this.parseExpression();
 
-                return new NamedArgumentValue(name, exp);
+                return exp;
             }
             else {
                 let exp: Expression;
@@ -3249,11 +3245,11 @@ class Parser {
                     exp = this.parseExpression();
                 }
                 
-                return new PositionalArgumentValue(exp);
+                return exp;
             }
         });
 
-        return new ArgumentList(args);
+        return new ArgumentList(args.map((arg) => new PositionalArgumentValue(arg)));
     }
     
     private parseLambdaTerm(): Expression {

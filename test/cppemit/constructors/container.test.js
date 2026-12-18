@@ -13,10 +13,8 @@ describe ("CPPEmit -- Container Constructor (List)", () => {
         checkTestEmitMainFunction("public function main(): List<CString> { return List<CString>{'a', 'b', 'c'}; }", 'ListᐸCStringᐳ Mainᕒmain() { return ListᐸCStringᐳ::mk({"a"_cs, "b"_cs, "c"_cs}); }');
     });
 
-    it("should emit spread and mixed list constructors", function () {
+    it("should emit spread passthrough constructors", function () {
         checkTestEmitMainFunction("public function main(l: List<Int>): List<Int> { return List<Int>{...l}; }", "ListᐸIntᐳ Mainᕒmain(ListᐸIntᐳ l) { return l; }");
-        checkTestEmitMainFunction("public function main(l: List<Int>): List<Int> { return List<Int>{...l, ...l}; }", "ListᐸIntᐳ Mainᕒmain(ListᐸIntᐳ l) { return ListᐸIntᐳ{}.mk_mixed_append(l).mk_mixed_append(l); }");
-        checkTestEmitMainFunction("public function main(l: List<Int>): List<Int> { return List<Int>{1i, ...l, 3i}; }", "ListᐸIntᐳ Mainᕒmain(ListᐸIntᐳ l) { return ListᐸIntᐳ{}.pushBack(1_i).mk_mixed_append(l).pushBack(3_i); }");
     });
 
     it("should emit simple map constructors", function () {

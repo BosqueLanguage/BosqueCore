@@ -1089,9 +1089,12 @@ class TypeChecker {
                 const argtype = this.checkExpression(env, arg.exp, undefined);
                 rtypes.push([true, argtype]);
 
-                const argetype = this.relations.getExpandoableOfType(argtype);
-                this.checkError(arg.exp.sinfo, argetype === undefined || !this.relations.areSameTypes(argetype, etype, this.constraints), `Rest argument ${i} expected to be container of type ${etype.emit()}`);
+                this.checkError(arg.exp.sinfo, !(argtype instanceof ErrorTypeSignature) && !this.relations.areSameTypes(argtype, ptype, this.constraints), `Pass through (spread) Rest argument ${i} expected to be of same container of type as ${ptype.emit()}`);
             }
+        }
+
+        if(rtypes.some((ee) => ee[0])) {
+            this.checkError(args[args.length - 1].exp.sinfo, rtypes.length === 1, `Rest arguments contain special passing arguments`);
         }
 
         return rtypes;
