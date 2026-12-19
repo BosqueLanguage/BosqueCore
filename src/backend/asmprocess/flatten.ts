@@ -1088,6 +1088,7 @@ class ASMToIRConverter {
                     clexp = new IRConstructorSetSingletonsExpression(this.processTypeSignature(rrtype), clist);
                 }
                 else if((rrtype as NominalTypeSignature).decl instanceof MapTypeDecl) {
+                    xxxx; //add key clash check
                     clexp = new IRConstructorMapSingletonsExpression(this.processTypeSignature(rrtype), clist);
                 }
                 else {
@@ -1797,6 +1798,8 @@ class ASMToIRConverter {
 
                     aargs.push(sexp);
                 }
+
+                xxxx; // Add key clash check
 
                 return new IRConstructorMapSingletonsExpression(this.processTypeSignature(tcons), aargs);
             }

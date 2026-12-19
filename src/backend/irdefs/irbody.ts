@@ -1134,6 +1134,7 @@ enum IRStatementTag {
     IRTypeDeclNumericRangeCheckStatement = "IRTypeDeclNumericRangeCheckStatement",
     IRTypeDeclFormatCheckCStringStatement = "IRTypeDeclFormatCheckCStringStatement",
     IRTypeDeclFormatCheckUnicodeStringStatement = "IRTypeDeclFormatCheckUnicodeStringStatement",
+    IRMapConstructorKeyCollideCheckStatement = "IRMapConstructorKeyCollideCheckStatement",
 
     IRTypeDeclInvariantCheckStatement = "IRTypeDeclInvariantCheckStatement",
     IREntityInvariantCheckStatement = "IREntityInvariantCheckStatement",
@@ -1254,6 +1255,9 @@ abstract class IRStatement {
         }
         else if(stmt instanceof IRTypeDeclFormatCheckUnicodeStringStatement) {
             return ["Assembly::TypeDeclFormatCheckUnicodeStringStatement", IRTypeDeclFormatCheckUnicodeStringStatement.jsonEmit_IRTypeDeclFormatCheckUnicodeStringStatement(stmt)];
+        }
+        else if(stmt instanceof IRMapConstructorKeyCollideCheckStatement) {
+            return ["Assembly::MapConstructorKeyCollideCheckStatement", IRMapConstructorKeyCollideCheckStatement.jsonEmit_IRMapConstructorKeyCollideCheckStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclInvariantCheckStatement) {
             return ["Assembly::TypeDeclInvariantCheckStatement", IRTypeDeclInvariantCheckStatement.jsonEmit_IRTypeDeclInvariantCheckStatement(stmt)];
@@ -1381,6 +1385,9 @@ abstract class IRStatement {
             }
             case "Assembly::TypeDeclFormatCheckUnicodeStringStatement": {
                 return IRTypeDeclFormatCheckUnicodeStringStatement.jsonParse_IRTypeDeclFormatCheckUnicodeStringStatement(value);
+            }
+            case "Assembly::MapConstructorKeyCollideCheckStatement": {
+                return IRMapConstructorKeyCollideCheckStatement.jsonParse_IRMapConstructorKeyCollideCheckStatement(value);
             }
             case "Assembly::TypeDeclInvariantCheckStatement": {
                 return IRTypeDeclInvariantCheckStatement.jsonParse_IRTypeDeclInvariantCheckStatement(value);
@@ -5228,6 +5235,33 @@ class IRTypeDeclFormatCheckUnicodeStringStatement extends IRErrorTypedStringChec
     }
 }
 
+class IRMapConstructorKeyCollideCheckStatement extends IRErrorCheckStatement {
+    readonly entrytype: IRTypeSignature;
+    readonly entryargs: IRImmediateExpression[];
+
+    constructor(file: string, sinfo: IRSourceInfo, diagnosticTag: string | undefined, checkID: number, entrytype: IRTypeSignature, entryargs: IRImmediateExpression[]) {
+        super(IRStatementTag.IRMapConstructorKeyCollideCheckStatement, file, sinfo, diagnosticTag, checkID);
+        this.entrytype = entrytype;
+        this.entryargs = entryargs;
+    }
+
+    static jsonEmit_IRMapConstructorKeyCollideCheckStatement(exp: IRMapConstructorKeyCollideCheckStatement): any {
+        const nval = IRErrorCheckStatement.jsonEmitMeta_IRErrorCheckStatement(exp);
+
+        return {
+            ...nval,
+            entrytype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.entrytype),
+            entryargs: exp.entryargs.map(a => IRImmediateExpression.jsonEmit_IRImmediateExpression(a))
+        };
+    }
+
+    static jsonParse_IRMapConstructorKeyCollideCheckStatement(obj: any): IRMapConstructorKeyCollideCheckStatement {
+        const nval = IRErrorCheckStatement.jsonParseMeta_IRErrorCheckStatement(obj);
+
+        return new IRMapConstructorKeyCollideCheckStatement(nval[0], nval[1], nval[2], nval[3], IRTypeSignature.jsonParse_IRTypeSignature(obj.entrytype), obj.entryargs.map((a: any) => IRImmediateExpression.jsonParse_IRImmediateExpression(a)));
+    }
+}
+
 /* This calls the defined invariant check function for the target type decl on the provided value -- errors are reported from there */
 class IRTypeDeclInvariantCheckStatement extends IRErrorCheckStatement {
     readonly tkey: string;
@@ -5703,6 +5737,7 @@ export {
     IRErrorAdditionBoundsCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRErrorDivisionByZeroCheckStatement,
     IRErrorTypeAssertionCheckStatement, IRErrorExhaustiveStatement,
     IRErrorTypedStringCheckStatement, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclNumericRangeCheckStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement,
+    IRMapConstructorKeyCollideCheckStatement,
 
     IRTypeDeclInvariantCheckStatement, IREntityInvariantCheckStatement,
     IRPreconditionCheckStatement, IRPostconditionCheckStatement,

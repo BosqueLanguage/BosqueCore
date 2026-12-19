@@ -14,7 +14,6 @@ describe ("CPPExec -- Container Constructor (List)", () => {
     });
 });
 
-
 describe ("CPPExec -- Container Constructor (Set)", () => {
     it("should exec simple set constructors", function () {
         runTestSet("public function main(x: Int): Set<Int> { return Set<Int>{}; }", [['5i', 'Set<Int>{ }']], []);
@@ -25,7 +24,6 @@ describe ("CPPExec -- Container Constructor (Set)", () => {
         runTestSet("public function main(y: CString): Set<CString> { let s = 'ok'; return Set<CString>{y, s, 'a'}; }", [['"y"', "Set<CString>{ 'a', 'y', 'ok' }"]], []);
     });
 });
-
 
 describe ("CPPExec -- Container Constructor (Map)", () => {
     it("should exec simple map constructors", function () {
