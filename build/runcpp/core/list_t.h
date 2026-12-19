@@ -690,19 +690,6 @@ namespace ᐸRuntimeᐳ
             }
         }
 
-        XList mk_mixed_append(const XList& other) const
-        {
-            if(this->ulist.empty()) {
-                return other;
-            }
-            else if(other.ulist.empty()) {
-                return *this;
-            }
-            else {
-                return this->append(other);
-            }
-        }
-
         XBool contains(const T& v) const
         {
             assert(!this->ulist.empty());

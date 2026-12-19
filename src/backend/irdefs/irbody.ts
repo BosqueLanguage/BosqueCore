@@ -86,9 +86,7 @@ enum IRExpressionTag {
     IRConstructorEListExpression = "IRConstructorEListExpression",
 
     IRConstructorListEmptyExpression = "IRConstructorListEmptyExpression",
-    IRConstructorListPassthroughExpression = "IRConstructorListPassthroughExpression",
     IRConstructorListSingletonsExpression = "IRConstructorListSingletonsExpression",
-    IRConstructorListMixedExpression = "IRConstructorListMixedExpression",
 
     IRConstructorSetEmptyExpression = "IRConstructorSetEmptyExpression",
     IRConstructorSetSingletonsExpression = "IRConstructorSetSingletonsExpression",
@@ -357,14 +355,8 @@ abstract class IRExpression {
         else if(expr instanceof IRConstructorListEmptyExpression) {
             return ["Assembly::ConstructorListEmptyExpression", IRConstructorListEmptyExpression.jsonEmit_IRConstructorListEmptyExpression(expr)];
         }
-        else if(expr instanceof IRConstructorListPassthroughExpression) {
-            return ["Assembly::ConstructorListPassthroughExpression", IRConstructorListPassthroughExpression.jsonEmit_IRConstructorListPassthroughExpression(expr)];
-        }
         else if(expr instanceof IRConstructorListSingletonsExpression) {
             return ["Assembly::ConstructorListSingletonsExpression", IRConstructorListSingletonsExpression.jsonEmit_IRConstructorListSingletonsExpression(expr)];
-        }
-        else if(expr instanceof IRConstructorListMixedExpression) {
-            return ["Assembly::ConstructorListMixedExpression", IRConstructorListMixedExpression.jsonEmit_IRConstructorListMixedExpression(expr)];
         }
         else if(expr instanceof IRConstructorSetEmptyExpression) {
             return ["Assembly::ConstructorSetEmptyExpression", IRConstructorSetEmptyExpression.jsonEmit_IRConstructorSetEmptyExpression(expr)];
@@ -727,14 +719,8 @@ abstract class IRExpression {
             case "Assembly::ConstructListEmptyExpression": {
                 return IRConstructorListEmptyExpression.jsonParse_IRConstructorListEmptyExpression(value);
             }
-            case "Assembly::ConstructListPassthroughExpression": {
-                return IRConstructorListPassthroughExpression.jsonParse_IRConstructorListPassthroughExpression(value);
-            }
             case "Assembly::ConstructListSingletonsExpression": {
                 return IRConstructorListSingletonsExpression.jsonParse_IRConstructorListSingletonsExpression(value);
-            }
-            case "Assembly::ConstructListMixedExpression": {
-                return IRConstructorListMixedExpression.jsonParse_IRConstructorListMixedExpression(value);
             }
             case "Assembly::ConstructSetEmptyExpression": {
                 return IRConstructorSetEmptyExpression.jsonParse_IRConstructorSetEmptyExpression(value);
@@ -2969,25 +2955,6 @@ class IRConstructorListEmptyExpression extends IRImmediateExpression {
     }
 }
 
-class IRConstructorListPassthroughExpression extends IRSimpleExpression {
-    readonly constype: IRNominalTypeSignature;
-    readonly ptl: IRSimpleExpression;
-
-    constructor(ctype: IRNominalTypeSignature, ptl: IRSimpleExpression) {
-        super(IRExpressionTag.IRConstructorListPassthroughExpression);
-        this.constype = ctype;
-        this.ptl = ptl;
-    }
-
-    static jsonEmit_IRConstructorListPassthroughExpression(exp: IRConstructorListPassthroughExpression): object {
-        assert(false, "IRConstructorListPassthroughExpression.jsonEmit not implemented");
-    }
-
-    static jsonParse_IRConstructorListPassthroughExpression(obj: any): IRConstructorListPassthroughExpression {
-        assert(false, "IRConstructorListPassthroughExpression.jsonParse not implemented");
-    }
-}
-
 class IRConstructorListSingletonsExpression extends IRConstructExpression {
     readonly elements: IRSimpleExpression[];
 
@@ -3002,23 +2969,6 @@ class IRConstructorListSingletonsExpression extends IRConstructExpression {
 
     static jsonParse_IRConstructorListSingletonsExpression(obj: any): IRConstructorListSingletonsExpression {
         assert(false, "IRConstructorListSingletonsExpression.jsonParse not implemented");
-    }
-}
-
-class IRConstructorListMixedExpression extends IRConstructExpression {
-    readonly elements: { kind: "positional" | "directappend" | "spreadappend", value: IRSimpleExpression }[];
-
-    constructor(ctype: IRNominalTypeSignature, elements: { kind: "positional" | "directappend" | "spreadappend", value: IRSimpleExpression }[]) {
-        super(IRExpressionTag.IRConstructorListMixedExpression, ctype);
-        this.elements = elements;
-    }
-
-    static jsonEmit_IRConstructorListMixedExpression(exp: IRConstructorListMixedExpression): object {
-        assert(false, "IRConstructorListMixedExpression.jsonEmit not implemented");
-    }
-
-    static jsonParse_IRConstructorListMixedExpression(obj: any): IRConstructorListMixedExpression {
-        assert(false, "IRConstructorListMixedExpression.jsonParse not implemented");
     }
 }
 
@@ -5696,7 +5646,7 @@ export {
     IRConstructorStandardEntityExpression,
     IRConstructorLambdaExpression,
     IRConstructorEListExpression,
-    IRConstructorListEmptyExpression, IRConstructorListPassthroughExpression, IRConstructorListSingletonsExpression, IRConstructorListMixedExpression,
+    IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression,
     IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression,
     IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression,
 

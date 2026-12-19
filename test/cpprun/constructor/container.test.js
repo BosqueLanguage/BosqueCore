@@ -12,12 +12,6 @@ describe ("CPPExec -- Container Constructor (List)", () => {
         runTestSet("public function main(y: CString): List<CString> { let s = 'ok'; return List<CString>{y, s}; }", [['"y"', "List<CString>{ 'y', 'ok' }"]], []);
         runTestSet("public function main(y: CString): List<CString> { let s = 'ok'; return List<CString>{y, s, 'a'}; }", [['"y"', "List<CString>{ 'y', 'ok', 'a' }"]], []);
     });
-
-    it("should exec spread and mixed list constructors", function () {
-        runTestSet("public function main(l: List<Int>): List<Int> { return List<Int>{...l}; }", [['List<Int>{}', 'List<Int>{ }'], ['List<Int>{1i, 2i, 3i}', 'List<Int>{ 1i, 2i, 3i }']], []);
-        runTestSet("public function main(l: List<Int>): List<Int> { return List<Int>{...l, ...l}; }", [['List<Int>{}', 'List<Int>{ }'], ['List<Int>{1i, 2i, 3i}', 'List<Int>{ 1i, 2i, 3i, 1i, 2i, 3i }']], []);
-        runTestSet("public function main(l: List<Int>): List<Int> { return List<Int>{1i, ...l, 3i}; }", [['List<Int>{}', 'List<Int>{ 1i, 3i }'], ['List<Int>{1i, 2i, 3i}', 'List<Int>{ 1i, 1i, 2i, 3i, 3i }']], []);
-    });
 });
 
 
@@ -29,9 +23,6 @@ describe ("CPPExec -- Container Constructor (Set)", () => {
     
         runTestSet("public function main(y: CString): Set<CString> { let s = 'ok'; return Set<CString>{y, s}; }", [['"y"', "Set<CString>{ 'y', 'ok' }"]], []);
         runTestSet("public function main(y: CString): Set<CString> { let s = 'ok'; return Set<CString>{y, s, 'a'}; }", [['"y"', "Set<CString>{ 'a', 'y', 'ok' }"]], []);
-    });
-
-    it.skip("should exec spread and mixed set constructors", function () {
     });
 });
 
@@ -46,9 +37,6 @@ describe ("CPPExec -- Container Constructor (Map)", () => {
 
         runTestSet("public function main(y: CString): Map<CString, Nat> { let s = 'ok'; return Map<CString, Nat>{y => 1n, s => 2n}; }", [['"y"', "Map<CString, Nat>{ 'y' => 1n, 'ok' => 2n }"]], []);
         runTestSet("public function main(y: CString): Map<CString, Nat> { let s = 'ok'; return Map<CString, Nat>{y => 1n, s => 2n, 'a' => 3n}; }", [['"y"', "Map<CString, Nat>{ 'a' => 3n, 'y' => 1n, 'ok' => 2n }"]], []);
-    });
-
-    it.skip("should exec spread and mixed map constructors", function () {
     });
 });
 
