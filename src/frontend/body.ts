@@ -243,16 +243,6 @@ class NamedArgumentValue extends StdArgumentValue {
     }
 }
 
-class SpreadArgumentValue extends StdArgumentValue {
-    constructor(exp: Expression) {
-        super(exp);
-    }
-
-    emit(fmt: CodeFormatter): string {
-        return `...${this.exp.emit(true, fmt)}`;
-    }
-}
-
 class PassingArgumentValue extends StdArgumentValue {
     readonly kind: "ref" | "out" | "out?" | "inout";
 
@@ -279,10 +269,6 @@ class ArgumentList {
 
     hasSpecialRef(): boolean {
         return this.args.some((arg) => arg instanceof PassingArgumentValue);
-    }
-
-    hasSpread(): boolean {
-        return this.args.some((arg) => arg instanceof SpreadArgumentValue);
     }
 }
 
@@ -947,7 +933,7 @@ class LambdaInvokeExpression extends Expression {
     lambda: LambdaTypeSignature | undefined = undefined;
     arginfo: TypeSignature[] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
 
     setcondout: string[] = [];
     setuncond: string[] = [];
@@ -986,7 +972,7 @@ class CallNamespaceFunctionExpression extends Expression {
     
     shuffleinfo: [number, TypeSignature][] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
     setcondout: string[] = [];
     setuncond: string[] = [];
     inout: string[] = [];
@@ -1032,7 +1018,7 @@ class CallTypeFunctionExpression extends Expression {
     
     shuffleinfo: [number, TypeSignature][] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
     setcondout: string[] = [];
     setuncond: string[] = [];
     inout: string[] = [];
@@ -1080,7 +1066,7 @@ class CallRefInvokeExpression extends Expression {
 
     shuffleinfo: [number, TypeSignature][] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
     setcondout: string[] = [];
     setuncond: string[] = [];
     inout: string[] = [];
@@ -1143,7 +1129,7 @@ class CallTaskActionExpression extends Expression {
 
     shuffleinfo: [number, TypeSignature][] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
 
     constructor(sinfo: SourceInfo, name: string, terms: TypeSignature[], args: ArgumentList) {
         super(ExpressionTag.CallTaskActionExpression, sinfo);
@@ -1399,7 +1385,7 @@ class PostfixInvoke extends PostfixOperation {
 
     shuffleinfo: [number, TypeSignature][] = [];
     resttype: TypeSignature | undefined = undefined;
-    restinfo: [number, boolean, TypeSignature][] | undefined = undefined;
+    restinfo: [number, TypeSignature][] | undefined = undefined;
     setcondout: string[] = [];
     setuncond: string[] = [];
     inout: string[] = [];
@@ -2945,7 +2931,7 @@ export {
     BinderInfo, TypeTestBindInfo, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail,
     ITestGuard, ITestBinderGuard, ITestTypeGuard, ITestSimpleGuard, ITestGuardSet,
     FormatStringComponent, FormatStringTextComponent, FormatStringArgComponent,
-    AbstractArgumentValue, SkipArgumentValue, StdArgumentValue, PositionalArgumentValue, NamedArgumentValue, SpreadArgumentValue, PassingArgumentValue, ArgumentList,
+    AbstractArgumentValue, SkipArgumentValue, StdArgumentValue, PositionalArgumentValue, NamedArgumentValue, PassingArgumentValue, ArgumentList,
     ExpressionTag, Expression, ErrorExpression,
     LiteralNoneExpression, LiteralSimpleExpression, 
     LiteralStringExpression, LiteralCStringExpression, LiteralFormatStringExpression, LiteralFormatCStringExpression,

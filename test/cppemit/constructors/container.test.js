@@ -13,10 +13,6 @@ describe ("CPPEmit -- Container Constructor (List)", () => {
         checkTestEmitMainFunction("public function main(): List<CString> { return List<CString>{'a', 'b', 'c'}; }", 'ListᐸCStringᐳ Mainᕒmain() { return ListᐸCStringᐳ::mk({"a"_cs, "b"_cs, "c"_cs}); }');
     });
 
-    it("should emit spread passthrough constructors", function () {
-        checkTestEmitMainFunction("public function main(l: List<Int>): List<Int> { return List<Int>{...l}; }", "ListᐸIntᐳ Mainᕒmain(ListᐸIntᐳ l) { return l; }");
-    });
-
     it("should emit simple map constructors", function () {
         checkTestEmitMainFunction("public function main(): Map<Int, Nat> { return Map<Int, Nat>{}; }", "MapᐸIntᐪNatᐳ Mainᕒmain() { return MapᐸIntᐪNatᐳ{}; }");
         checkTestEmitMainFunction("public function main(x: Int): Map<Int, Nat> { return Map<Int, Nat>{x => 2n}; }", "MapᐸIntᐪNatᐳ Mainᕒmain(Int x) { return MapᐸIntᐪNatᐳ::mk({MapEntryᐸIntᐪNatᐳ{x, 2_n}}); }");
@@ -25,17 +21,11 @@ describe ("CPPEmit -- Container Constructor (List)", () => {
         checkTestEmitMainFunction("public function main(): Map<CString, Nat> { return Map<CString, Nat>{'a' => 1n, 'b' => 2n, 'c' => 3n}; }", 'MapᐸCStringᐪNatᐳ Mainᕒmain() { return MapᐸCStringᐪNatᐳ::mk({MapEntryᐸCStringᐪNatᐳ{"a"_cs, 1_n}, MapEntryᐸCStringᐪNatᐳ{"b"_cs, 2_n}, MapEntryᐸCStringᐪNatᐳ{"c"_cs, 3_n}}); }');
     });
 
-    it.skip("should emit spread and mixed map constructors", function () {
-    });
-
     it("should emit simple set constructors", function () {
         checkTestEmitMainFunction("public function main(): Set<Int> { return Set<Int>{}; }", "SetᐸIntᐳ Mainᕒmain() { return SetᐸIntᐳ{}; }");
         checkTestEmitMainFunction("public function main(x: Int): Set<Int> { return Set<Int>{x}; }", "SetᐸIntᐳ Mainᕒmain(Int x) { return SetᐸIntᐳ::mk({x}); }");
         checkTestEmitMainFunction("public function main(x: Int): Set<Int> { return Set<Int>{1i, x}; }", "SetᐸIntᐳ Mainᕒmain(Int x) { return SetᐸIntᐳ::mk({1_i, x}); }");
     
         checkTestEmitMainFunction("public function main(): Set<CString> { return Set<CString>{'a', 'b', 'c'}; }", 'SetᐸCStringᐳ Mainᕒmain() { return SetᐸCStringᐳ::mk({"a"_cs, "b"_cs, "c"_cs}); }');
-    });
-
-    it.skip("should emit spread and mixed set constructors", function () {
     });
 });
