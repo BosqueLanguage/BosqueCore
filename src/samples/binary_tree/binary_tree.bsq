@@ -26,7 +26,7 @@ public function main(n: Nat): List<CString>
 
     let llmsg = Interpolate::cstring($'long lived tree of depth ${0} check: ${1}', Nat::toCString(maxDepth), Nat::toCString(longLivedTree.check()));
 
-    return List<CString>{smsg, ...msgs, llmsg};
+    return List<CString>::concat{List<CString>{smsg}, msgs, List<CString>{llmsg}};
 }
 
 entity TreeNode {

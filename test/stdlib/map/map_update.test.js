@@ -6,12 +6,12 @@ import { describe, it } from "node:test";
 describe ("Map -- update", () => {
     it("should update", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{}.update(Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.update(Map<Int, Bool>{z => true, z => true, z => false}); }', [['1i', 'Map<Int, Bool>{ 1i => false, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.update(Map<Int, Bool>{z => false}); }', [['1i', 'Map<Int, Bool>{ 1i => false, 4i => true, 5i => true }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], []);
     });
 
     it("should ref update", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{}; ref s.update(Map<Int, Bool>{z => true}); return s; }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.update(Map<Int, Bool>{z => true, z => true, z => false}); return s; }', [['5i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => false }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { var s = Map<Int, Bool>{1i => true, 4i => true, 5i => true}; ref s.update(Map<Int, Bool>{z => false}); return s; }', [['5i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => false }'], ['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => false }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => false, 4i => true, 5i => true }']], []);
     });
 
     it("should update", function () {
