@@ -100,6 +100,11 @@ entity DeadAssignmentEliminationPass {
         }
     }
 
+    ref method processBlockStatement(s: Assembly::BlockStatement): Assembly::BlockStatement {
+        let newstmts = s.statements.transduce<DeadAssignmentEliminationPass, Option<Assembly::Statement>>(fn(ref e, s) => { return ref e.processStatement(s); }, ref this);
+        return s.[statements = newstmts.filtersome<Assembly::Statement>()];
+    }
+
     ref method processStatement(s: Assembly::Statement): Option<Assembly::Statement> {
         match(s) {
             Assembly::AtomicStatement => {
@@ -108,8 +113,15 @@ entity DeadAssignmentEliminationPass {
                 
                 return nstmt;
             }
-            _ => {
-                abort; %%Not implemented for non-atomic statements yet
+            Assembly::SimpleIfStatement => {
+                abort;
+            }
+            Assembly::SimpleIfElseStatement => {
+                abort;
+            }
+            Assembly::BlockStatement => {
+                let nbb = ref this.processBlockStatement($s);
+                return some(nbb);
             }
         }
     }

@@ -5459,14 +5459,9 @@ class IRDebugStatement extends IRAtomicStatement {
 class IRBlockStatement extends IRStatement {
     readonly statements: IRStatement[];
 
-    readonly livevars: string[];
-    readonly livetemps: number[];
-
-    constructor(statements: IRStatement[], livevars: string[], livetemps: number[]) {
+    constructor(statements: IRStatement[]) {
         super(IRStatementTag.IRBlockStatement);
         this.statements = statements;
-        this.livevars = livevars;
-        this.livetemps = livetemps;
     }
 
     override isTerminalStatement(): boolean { 
@@ -5479,17 +5474,13 @@ class IRBlockStatement extends IRStatement {
 
     static jsonEmit_IRBlockStatement(exp: IRBlockStatement): any {
         return {
-            statements: exp.statements.map((vv) => IRStatement.jsonEmit_IRStatement(vv)),
-            livevars: exp.livevars,
-            livetemps: exp.livetemps
+            statements: exp.statements.map((vv) => IRStatement.jsonEmit_IRStatement(vv))
         };
     }
 
     static jsonParse_IRBlockStatement(obj: any): IRBlockStatement {
         return new IRBlockStatement(
-            obj.statements.map((vv: any) => IRStatement.jsonParse_IRStatement(vv)),
-            obj.livevars,
-            obj.livetemps
+            obj.statements.map((vv: any) => IRStatement.jsonParse_IRStatement(vv))
         );
     }
 }

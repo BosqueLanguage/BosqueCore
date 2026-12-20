@@ -3593,7 +3593,7 @@ class ASMToIRConverter {
                 this.flattenBlockStatement(stmt.trueBlock);
                 const tblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock, [], [])));
+                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock)));
                 return false;
             }
         }
@@ -3622,7 +3622,7 @@ class ASMToIRConverter {
                 this.flattenBlockStatement(stmt.trueBlock);
                 const tblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock, [], [])));
+                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock)));
                 return false;
             }
         }
@@ -3647,7 +3647,7 @@ class ASMToIRConverter {
                 const tfalse =this.flattenBlockStatement(stmt.falseBlock);
                 const fblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock, [], []), new IRBlockStatement(fblock, [], [])));
+                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock), new IRBlockStatement(fblock)));
                 return (ttrue || stmt.trueBlock.isterminal) && (tfalse || stmt.falseBlock.isterminal);
             }
         }
@@ -3689,7 +3689,7 @@ class ASMToIRConverter {
                 const tfalse =this.flattenBlockStatement(stmt.falseBlock);
                 const fblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock, [], []), new IRBlockStatement(fblock, [], [])));
+                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock), new IRBlockStatement(fblock)));
                 return (ttrue || stmt.trueBlock.isterminal) && (tfalse || stmt.falseBlock.isterminal);
             }
         }
@@ -3719,7 +3719,7 @@ class ASMToIRConverter {
             const rterm = this.flattenIfElifElseStatementHelper(condflow.slice(1), elseflow);
             const fblock = this.popStatementBlock();
 
-            this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(block, [], []), new IRBlockStatement(fblock, [], [])));
+            this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(block), new IRBlockStatement(fblock)));
             return (tblock || bb.isterminal) && rterm;
         }
     }
@@ -3777,10 +3777,10 @@ class ASMToIRConverter {
             this.flattenBlockStatement(mf.value);
             const stmts = this.popStatementBlock();
 
-            return {mtype: mtype, value: new IRBlockStatement(stmts, [], [])};
+            return {mtype: mtype, value: new IRBlockStatement(stmts)};
         });
         if(!stmt.mustExhaustive) {
-            flows.push({mtype: undefined, value: new IRBlockStatement([new IRErrorExhaustiveStatement(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), "runtime"))], [], [])});
+            flows.push({mtype: undefined, value: new IRBlockStatement([new IRErrorExhaustiveStatement(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), "runtime"))])});
         }
 
         const allexact = stmt.matchflow.every((f) => {
@@ -3931,7 +3931,7 @@ class ASMToIRConverter {
         }
 
         const stmts = this.popStatementBlock();
-        this.pushStatement(new IRBlockStatement(stmts, [], []));
+        this.pushStatement(new IRBlockStatement(stmts));
     }
 
     private flattenVarUpdateStatement(stmt: VarUpdateStatement) {
