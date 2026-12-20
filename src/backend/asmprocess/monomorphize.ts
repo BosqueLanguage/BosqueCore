@@ -624,7 +624,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 
@@ -664,7 +664,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 
@@ -693,7 +693,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 
@@ -811,7 +811,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 
@@ -1015,7 +1015,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 
@@ -1059,7 +1059,7 @@ class Monomorphizer {
             let rargs: AbstractArgumentValue[] = [];
 
             for(let i = 0; i < exp.restinfo.length; ++i) {
-                this.instantiateTypeSignature(exp.restinfo[i][2], this.currentMapping);
+                this.instantiateTypeSignature(exp.restinfo[i][1], this.currentMapping);
                 rargs.push(exp.args.args[exp.restinfo[i][0]]);
             }
 

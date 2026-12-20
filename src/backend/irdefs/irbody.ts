@@ -86,9 +86,7 @@ enum IRExpressionTag {
     IRConstructorEListExpression = "IRConstructorEListExpression",
 
     IRConstructorListEmptyExpression = "IRConstructorListEmptyExpression",
-    IRConstructorListPassthroughExpression = "IRConstructorListPassthroughExpression",
     IRConstructorListSingletonsExpression = "IRConstructorListSingletonsExpression",
-    IRConstructorListMixedExpression = "IRConstructorListMixedExpression",
 
     IRConstructorSetEmptyExpression = "IRConstructorSetEmptyExpression",
     IRConstructorSetSingletonsExpression = "IRConstructorSetSingletonsExpression",
@@ -357,14 +355,8 @@ abstract class IRExpression {
         else if(expr instanceof IRConstructorListEmptyExpression) {
             return ["Assembly::ConstructorListEmptyExpression", IRConstructorListEmptyExpression.jsonEmit_IRConstructorListEmptyExpression(expr)];
         }
-        else if(expr instanceof IRConstructorListPassthroughExpression) {
-            return ["Assembly::ConstructorListPassthroughExpression", IRConstructorListPassthroughExpression.jsonEmit_IRConstructorListPassthroughExpression(expr)];
-        }
         else if(expr instanceof IRConstructorListSingletonsExpression) {
             return ["Assembly::ConstructorListSingletonsExpression", IRConstructorListSingletonsExpression.jsonEmit_IRConstructorListSingletonsExpression(expr)];
-        }
-        else if(expr instanceof IRConstructorListMixedExpression) {
-            return ["Assembly::ConstructorListMixedExpression", IRConstructorListMixedExpression.jsonEmit_IRConstructorListMixedExpression(expr)];
         }
         else if(expr instanceof IRConstructorSetEmptyExpression) {
             return ["Assembly::ConstructorSetEmptyExpression", IRConstructorSetEmptyExpression.jsonEmit_IRConstructorSetEmptyExpression(expr)];
@@ -727,14 +719,8 @@ abstract class IRExpression {
             case "Assembly::ConstructListEmptyExpression": {
                 return IRConstructorListEmptyExpression.jsonParse_IRConstructorListEmptyExpression(value);
             }
-            case "Assembly::ConstructListPassthroughExpression": {
-                return IRConstructorListPassthroughExpression.jsonParse_IRConstructorListPassthroughExpression(value);
-            }
             case "Assembly::ConstructListSingletonsExpression": {
                 return IRConstructorListSingletonsExpression.jsonParse_IRConstructorListSingletonsExpression(value);
-            }
-            case "Assembly::ConstructListMixedExpression": {
-                return IRConstructorListMixedExpression.jsonParse_IRConstructorListMixedExpression(value);
             }
             case "Assembly::ConstructSetEmptyExpression": {
                 return IRConstructorSetEmptyExpression.jsonParse_IRConstructorSetEmptyExpression(value);
@@ -1148,6 +1134,7 @@ enum IRStatementTag {
     IRTypeDeclNumericRangeCheckStatement = "IRTypeDeclNumericRangeCheckStatement",
     IRTypeDeclFormatCheckCStringStatement = "IRTypeDeclFormatCheckCStringStatement",
     IRTypeDeclFormatCheckUnicodeStringStatement = "IRTypeDeclFormatCheckUnicodeStringStatement",
+    IRMapConstructorKeyCollideCheckStatement = "IRMapConstructorKeyCollideCheckStatement",
 
     IRTypeDeclInvariantCheckStatement = "IRTypeDeclInvariantCheckStatement",
     IREntityInvariantCheckStatement = "IREntityInvariantCheckStatement",
@@ -1268,6 +1255,9 @@ abstract class IRStatement {
         }
         else if(stmt instanceof IRTypeDeclFormatCheckUnicodeStringStatement) {
             return ["Assembly::TypeDeclFormatCheckUnicodeStringStatement", IRTypeDeclFormatCheckUnicodeStringStatement.jsonEmit_IRTypeDeclFormatCheckUnicodeStringStatement(stmt)];
+        }
+        else if(stmt instanceof IRMapConstructorKeyCollideCheckStatement) {
+            return ["Assembly::MapConstructorKeyCollideCheckStatement", IRMapConstructorKeyCollideCheckStatement.jsonEmit_IRMapConstructorKeyCollideCheckStatement(stmt)];
         }
         else if(stmt instanceof IRTypeDeclInvariantCheckStatement) {
             return ["Assembly::TypeDeclInvariantCheckStatement", IRTypeDeclInvariantCheckStatement.jsonEmit_IRTypeDeclInvariantCheckStatement(stmt)];
@@ -1395,6 +1385,9 @@ abstract class IRStatement {
             }
             case "Assembly::TypeDeclFormatCheckUnicodeStringStatement": {
                 return IRTypeDeclFormatCheckUnicodeStringStatement.jsonParse_IRTypeDeclFormatCheckUnicodeStringStatement(value);
+            }
+            case "Assembly::MapConstructorKeyCollideCheckStatement": {
+                return IRMapConstructorKeyCollideCheckStatement.jsonParse_IRMapConstructorKeyCollideCheckStatement(value);
             }
             case "Assembly::TypeDeclInvariantCheckStatement": {
                 return IRTypeDeclInvariantCheckStatement.jsonParse_IRTypeDeclInvariantCheckStatement(value);
@@ -2969,25 +2962,6 @@ class IRConstructorListEmptyExpression extends IRImmediateExpression {
     }
 }
 
-class IRConstructorListPassthroughExpression extends IRSimpleExpression {
-    readonly constype: IRNominalTypeSignature;
-    readonly ptl: IRSimpleExpression;
-
-    constructor(ctype: IRNominalTypeSignature, ptl: IRSimpleExpression) {
-        super(IRExpressionTag.IRConstructorListPassthroughExpression);
-        this.constype = ctype;
-        this.ptl = ptl;
-    }
-
-    static jsonEmit_IRConstructorListPassthroughExpression(exp: IRConstructorListPassthroughExpression): object {
-        assert(false, "IRConstructorListPassthroughExpression.jsonEmit not implemented");
-    }
-
-    static jsonParse_IRConstructorListPassthroughExpression(obj: any): IRConstructorListPassthroughExpression {
-        assert(false, "IRConstructorListPassthroughExpression.jsonParse not implemented");
-    }
-}
-
 class IRConstructorListSingletonsExpression extends IRConstructExpression {
     readonly elements: IRSimpleExpression[];
 
@@ -3002,23 +2976,6 @@ class IRConstructorListSingletonsExpression extends IRConstructExpression {
 
     static jsonParse_IRConstructorListSingletonsExpression(obj: any): IRConstructorListSingletonsExpression {
         assert(false, "IRConstructorListSingletonsExpression.jsonParse not implemented");
-    }
-}
-
-class IRConstructorListMixedExpression extends IRConstructExpression {
-    readonly elements: { kind: "positional" | "directappend" | "spreadappend", value: IRSimpleExpression }[];
-
-    constructor(ctype: IRNominalTypeSignature, elements: { kind: "positional" | "directappend" | "spreadappend", value: IRSimpleExpression }[]) {
-        super(IRExpressionTag.IRConstructorListMixedExpression, ctype);
-        this.elements = elements;
-    }
-
-    static jsonEmit_IRConstructorListMixedExpression(exp: IRConstructorListMixedExpression): object {
-        assert(false, "IRConstructorListMixedExpression.jsonEmit not implemented");
-    }
-
-    static jsonParse_IRConstructorListMixedExpression(obj: any): IRConstructorListMixedExpression {
-        assert(false, "IRConstructorListMixedExpression.jsonParse not implemented");
     }
 }
 
@@ -5278,6 +5235,43 @@ class IRTypeDeclFormatCheckUnicodeStringStatement extends IRErrorTypedStringChec
     }
 }
 
+class IRMapConstructorKeyCollideCheckStatement extends IRErrorCheckStatement {
+    readonly entrytype: IRTypeSignature;
+    readonly keyType: IRTypeSignature;
+    readonly entryargs: IRImmediateExpression[];
+
+    constructor(file: string, sinfo: IRSourceInfo, checkID: number, entrytype: IRTypeSignature, keyType: IRTypeSignature, entryargs: IRImmediateExpression[]) {
+        super(IRStatementTag.IRMapConstructorKeyCollideCheckStatement, file, sinfo, undefined, checkID);
+        this.entrytype = entrytype;
+        this.keyType = keyType;
+        this.entryargs = entryargs;
+    }
+
+    static jsonEmit_IRMapConstructorKeyCollideCheckStatement(exp: IRMapConstructorKeyCollideCheckStatement): any {
+        const nval = IRErrorCheckStatement.jsonEmitMeta_IRErrorCheckStatement(exp);
+
+        return {
+            ...nval,
+            entrytype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.entrytype),
+            keyType: IRTypeSignature.jsonEmit_IRTypeSignature(exp.keyType),
+            entryargs: exp.entryargs.map(a => IRImmediateExpression.jsonEmit_IRImmediateExpression(a))
+        };
+    }
+
+    static jsonParse_IRMapConstructorKeyCollideCheckStatement(obj: any): IRMapConstructorKeyCollideCheckStatement {
+        const nval = IRErrorCheckStatement.jsonParseMeta_IRErrorCheckStatement(obj);
+
+        return new IRMapConstructorKeyCollideCheckStatement(
+            nval[0],
+            nval[1],
+            nval[3],
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.entrytype),
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.keyType),
+            obj.entryargs.map((a: any) => IRImmediateExpression.jsonParse_IRImmediateExpression(a))
+        );
+    }
+}
+
 /* This calls the defined invariant check function for the target type decl on the provided value -- errors are reported from there */
 class IRTypeDeclInvariantCheckStatement extends IRErrorCheckStatement {
     readonly tkey: string;
@@ -5696,7 +5690,7 @@ export {
     IRConstructorStandardEntityExpression,
     IRConstructorLambdaExpression,
     IRConstructorEListExpression,
-    IRConstructorListEmptyExpression, IRConstructorListPassthroughExpression, IRConstructorListSingletonsExpression, IRConstructorListMixedExpression,
+    IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression,
     IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression,
     IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression,
 
@@ -5753,6 +5747,7 @@ export {
     IRErrorAdditionBoundsCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRErrorDivisionByZeroCheckStatement,
     IRErrorTypeAssertionCheckStatement, IRErrorExhaustiveStatement,
     IRErrorTypedStringCheckStatement, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclNumericRangeCheckStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement,
+    IRMapConstructorKeyCollideCheckStatement,
 
     IRTypeDeclInvariantCheckStatement, IREntityInvariantCheckStatement,
     IRPreconditionCheckStatement, IRPostconditionCheckStatement,

@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 describe ("Map -- merge", () => {
     it("should merge", function () {
         runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{}.merge(Map<Int, Bool>{z => true}); }', [['10i', 'Map<Int, Bool>{ 10i => true }']], []);
-        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.merge(Map<Int, Bool>{z => true, z => true, z => true}); }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], []);
+        runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => true, 5i => true}.merge(Map<Int, Bool>{z => true}); }', [['11i', 'Map<Int, Bool>{ 1i => true, 4i => true, 5i => true, 11i => true }'], ['2i', 'Map<Int, Bool>{ 1i => true, 2i => true, 4i => true, 5i => true }']], []);
 
         runTestSet('public function main(z: Int): Map<Int, Bool> { return Map<Int, Bool>{1i => true, 4i => false, 5i => true}.merge(Map<Int, Bool>{z => true}); }', [], ['4i']);
     });

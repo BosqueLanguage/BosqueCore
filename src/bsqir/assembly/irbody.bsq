@@ -270,20 +270,6 @@ of
     }
 }
 
-datatype ConstructorCollectionPassthroughExpression provides SimpleExpression using {
-    field constype: NominalTypeSignature;
-    field ptl: SimpleExpression;
-}
-of
-    ConstructorListPassthroughExpression { }
-    ConstructorSetPassthroughExpression { }
-    ConstructorMapPassthroughExpression { }
-& {
-    override method computeUseDef(): UseDefInfo {
-        return this.ptl.computeUseDef();
-    }
-}
-
 datatype NumericComparisonExpression provides SimpleExpression using {
     field left: SimpleExpression;
     field right: SimpleExpression;

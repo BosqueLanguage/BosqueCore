@@ -143,22 +143,6 @@ entity CopyPropagationPass {
         }
     }
 
-    method processConstructorCollectionPassthroughExpression(e: Assembly::ConstructorCollectionPassthroughExpression): Assembly::ConstructorCollectionPassthroughExpression {
-        let nptl = this.processSimpleExpression(e.ptl);
-
-        match(e) {
-            Assembly::ConstructorListPassthroughExpression => {
-                return $e.[ptl = nptl];
-            }
-            Assembly::ConstructorSetPassthroughExpression => {
-                return $e.[ptl = nptl];
-            }
-            Assembly::ConstructorMapPassthroughExpression => {
-                return $e.[ptl = nptl];
-            }
-        }
-    }
-
     method processNumericComparisonExpression(exp: Assembly::NumericComparisonExpression): Assembly::NumericComparisonExpression {
         let nleft = this.processSimpleExpression(exp.left);
         let nright = this.processSimpleExpression(exp.right);
@@ -204,9 +188,6 @@ entity CopyPropagationPass {
             }
             Assembly::ConstructorEListExpression => {
                 return $e.[values = $values.map<Assembly::SimpleExpression>(fn(v) => this.processSimpleExpression(v))];
-            }
-            Assembly::ConstructorCollectionPassthroughExpression => {
-                return this.processConstructorCollectionPassthroughExpression($e);
             }
             Assembly::NumericComparisonExpression => {
                 return this.processNumericComparisonExpression($e);
