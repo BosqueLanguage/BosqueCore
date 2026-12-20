@@ -5,7 +5,7 @@ import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, Acces
 import { AbstractCollectionTypeDecl, AbstractConceptTypeDecl, AbstractEntityTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, AgentDecl, APIDecl, APIDeniedTypeDecl, APIErrorTypeDecl, APIDroppedTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, ConstructableTypeDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FailTypeDecl, InvariantDecl, InvokeParameterDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, SomeTypeDecl, StackTypeDecl, TaskActionDecl, TaskConfiguration, TaskDecl, TestAssociation, TypedeclTypeDecl, TypeFunctionDecl, ValidateDecl } from "../../frontend/assembly.js";
 
 import { IRDashResultTypeSignature, IREListTypeSignature, IRFormatCStringTypeSignature, IRFormatPathFragmentTypeSignature, IRFormatPathGlobTypeSignature, IRFormatPathTypeSignature, IRFormatStringTypeSignature, IRFormatTypeSignature, IRLambdaParameterPackTypeSignature, IRNominalTypeSignature, IRTypeSignature, IRVoidTypeSignature } from "../irdefs/irtype.js";
-import { IRDateRepresentation, IRDeltaDateRepresentation, IRDeltaTimeRepresentation, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteBufferExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralCStringExpression, IRLiteralDecimalExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLatLongCoordinateExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralNoneExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralRationalExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRStatement, IRTimeRepresentation, IRLiteralFormatStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRFormatStringComponent, IRLiteralFormatCStringExpression, IRLiteralTypedExpression, IRLiteralExpression, IRTypeDeclInvariantCheckStatement, IRLiteralTypedStringExpression, IRLiteralTypedCStringExpression, IRTaskAccessIDExpression, IRTaskAccessParentIDExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessEnumExpression, IRSimpleExpression, IRPreconditionCheckStatement, IRExpression, IRTempAssignExpressionStatement, IRAccessTempVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessParameterVariableExpression, IRPrefixNotOpExpression, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRErrorAdditionBoundsCheckStatement, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRErrorDivisionByZeroCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRNopStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRReturnVoidStatement, IRAbortStatement, IRImmediateExpression, IRChkLogicImpliesShortCircuitStatement, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRInvokeSimpleExpression, IRInvokeImplicitsExpression, IRDebugStatement, IRBody, IRBuiltinBody, IRHoleBody, IRStandardBody, IRBinKeyEqDirectExpression, IRBinKeyLessDirectExpression, IRIsNoneOptionExpression, IRIsNotNoneOptionExpression, IRIsOptionEqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRIsSomeNeqValueExpression, IRBinKeyNeqDirectExpression, IRConstructorOkTypeExpression, IRConstructorFailTypeExpression, IRConstructorSomeTypeExpression, IRConstructorMapEntryTypeExpression, IRLiteralDecimalDegreeExpression, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement, IRLiteralOptionOfNoneExpression, IRConvertConceptRepresentationExpression, IRConstructResultFromOkExpression, IRConstructOptionFromSomeExpression, IRConstructResultFromFailExpression, IRBoxEntityToConceptRepresentationExpression, IRSimpleIfStatement, IRBlockStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IREntityInvariantCheckStatement, IRConstructExpression, IRVariableAssignmentStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRInvokeSimpleWithImplicitsExpression, IRVoidInvokeStatement, IRInterpolateFormatStringExpression, IRInterpolateFormatCStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldDirectExpression, IRAccessFieldVirtualExpression, IRStaticIsTypeSubtypeOfExpression, IRIsConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRErrorExhaustiveStatement, IRPostconditionCheckStatement, IRTypeDeclNumericRangeCheckStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateParamDirectStatement, IRUpdateLocalDirectStatement, IRAbstractBody, IRInvokeCallAgentOrAPIExpression, IRConstructorAPISuccessTypeExpression, IRInvokeTaskActionExpression, IRImplicitInvokeArgPassKind, IRConstructorGenerateDefaultFieldStatement, IRAtomicStatement, IRInvokeExpression, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression, IRTempAssignMultiStepStatement, IRReturnValueStatement, IRConvertHelper, IRConvertHelperTag, IRReturnValueWConvertStatement, IRVariableInitializationWConvertStatement, IRVariableAssignmentWConvertStatement } from "../irdefs/irbody.js";
+import { IRDateRepresentation, IRDeltaDateRepresentation, IRDeltaTimeRepresentation, IRLiteralChkIntExpression, IRLiteralChkNatExpression, IRLiteralBoolExpression, IRLiteralByteBufferExpression, IRLiteralByteExpression, IRLiteralCCharExpression, IRLiteralComplexExpression, IRLiteralCRegexExpression, IRLiteralCStringExpression, IRLiteralDecimalExpression, IRLiteralDeltaDateTimeExpression, IRLiteralDeltaISOTimeStampExpression, IRLiteralDeltaLogicalTimeExpression, IRLiteralDeltaSecondsExpression, IRLiteralFloatExpression, IRLiteralIntExpression, IRLiteralISOTimeStampExpression, IRLiteralLatLongCoordinateExpression, IRLiteralLogicalTimeExpression, IRLiteralNatExpression, IRLiteralNoneExpression, IRLiteralPlainDateExpression, IRLiteralPlainTimeExpression, IRLiteralRationalExpression, IRLiteralSHAContentHashExpression, IRLiteralStringExpression, IRLiteralTAITimeExpression, IRLiteralTZDateTimeExpression, IRLiteralUnicodeCharExpression, IRLiteralUnicodeRegexExpression, IRLiteralUUIDv4Expression, IRLiteralUUIDv7Expression, IRStatement, IRTimeRepresentation, IRLiteralFormatStringExpression, IRFormatStringTextComponent, IRFormatStringArgComponent, IRFormatStringComponent, IRLiteralFormatCStringExpression, IRLiteralTypedExpression, IRLiteralExpression, IRTypeDeclInvariantCheckStatement, IRLiteralTypedStringExpression, IRLiteralTypedCStringExpression, IRTaskAccessIDExpression, IRTaskAccessParentIDExpression, IRAccessEnvHasExpression, IRAccessEnvGetExpression, IRAccessEnvTryGetExpression, IRAccessConstantExpression, IRAccessEnumExpression, IRSimpleExpression, IRPreconditionCheckStatement, IRExpression, IRTempAssignExpressionStatement, IRAccessTempVariableExpression, IRAccessLocalVariableExpression, IRAccessCapturedVariableExpression, IRAccessParameterVariableExpression, IRPrefixNotOpExpression, IRAccessTypeDeclValueExpression, IRConstructSafeTypeDeclExpression, IRPrefixNegateOpExpression, IRBinAddExpression, IRErrorAdditionBoundsCheckStatement, IRBinSubExpression, IRBinMultExpression, IRBinDivExpression, IRErrorDivisionByZeroCheckStatement, IRErrorSubtractionBoundsCheckStatement, IRErrorMultiplicationBoundsCheckStatement, IRNumericEqExpression, IRNumericNeqExpression, IRNumericLessExpression, IRNumericLessEqExpression, IRNumericGreaterExpression, IRNumericGreaterEqExpression, IRLogicAndExpression, IRLogicOrExpression, IRNopStatement, IRVariableDeclarationStatement, IRVariableInitializationStatement, IRReturnVoidStatement, IRAbortStatement, IRImmediateExpression, IRChkLogicImpliesShortCircuitStatement, IRLogicSimpleConditionalExpression, IRLogicConditionalStatement, IRInvokeSimpleExpression, IRInvokeImplicitsExpression, IRDebugStatement, IRBody, IRBuiltinBody, IRHoleBody, IRStandardBody, IRBinKeyEqDirectExpression, IRBinKeyLessDirectExpression, IRIsNoneOptionExpression, IRIsNotNoneOptionExpression, IRIsOptionEqValueExpression, IRIsOptionNeqValueExpression, IRIsSomeEqValueExpression, IRIsSomeNeqValueExpression, IRBinKeyNeqDirectExpression, IRConstructorOkTypeExpression, IRConstructorFailTypeExpression, IRConstructorSomeTypeExpression, IRConstructorMapEntryTypeExpression, IRLiteralDecimalDegreeExpression, IRTypeDeclSizeRangeCheckCStringStatement, IRTypeDeclSizeRangeCheckUnicodeStringStatement, IRTypeDeclFormatCheckCStringStatement, IRTypeDeclFormatCheckUnicodeStringStatement, IRLiteralOptionOfNoneExpression, IRConvertConceptRepresentationExpression, IRConstructResultFromOkExpression, IRConstructOptionFromSomeExpression, IRConstructResultFromFailExpression, IRBoxEntityToConceptRepresentationExpression, IRSimpleIfStatement, IRBlockStatement, IRSimpleIfElseStatement, IRConstructorStandardEntityExpression, IREntityInvariantCheckStatement, IRConstructExpression, IRVariableAssignmentStatement, IRConstructorListEmptyExpression, IRConstructorListSingletonsExpression, IRInvokeSimpleWithImplicitsExpression, IRVoidInvokeStatement, IRInterpolateFormatStringExpression, IRInterpolateFormatCStringExpression, IRAccessFieldSpecialExpression, IRAccessFieldDirectExpression, IRAccessFieldVirtualExpression, IRStaticIsTypeSubtypeOfExpression, IRIsConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationOfTypeExpression, IRIsNotConceptRepresentationSubtypeOfTypeExpression, IRIsConceptRepresentationSubtypeOfTypeExpression, IRExtractSomeFromOptionExpression, IRExtractSomeValueFromOptionExpression, IRErrorTypeAssertionCheckStatement, IRUnboxEntityFromConceptRepresentationExpression, IRConstructorLambdaExpression, IRMatchExactStatement, IRMatchGeneralStatement, IRErrorExhaustiveStatement, IRPostconditionCheckStatement, IRTypeDeclNumericRangeCheckStatement, IRConstructorEListExpression, IRAccessEListIndexExpression, IRConstructorMapEmptyExpression, IRConstructorMapSingletonsExpression, IRUpdateParamDirectStatement, IRUpdateLocalDirectStatement, IRAbstractBody, IRInvokeCallAgentOrAPIExpression, IRConstructorAPISuccessTypeExpression, IRInvokeTaskActionExpression, IRImplicitInvokeArgPassKind, IRConstructorGenerateDefaultFieldStatement, IRAtomicStatement, IRInvokeExpression, IRConstructorSetEmptyExpression, IRConstructorSetSingletonsExpression, IRTempAssignMultiStepStatement, IRReturnValueStatement, IRConvertHelper, IRConvertHelperTag, IRReturnValueWConvertStatement, IRVariableInitializationWConvertStatement, IRVariableAssignmentWConvertStatement, IRMapConstructorKeyCollideCheckStatement } from "../irdefs/irbody.js";
 import { IRCRegex, IRURegex, IRSourceInfo, IRCodeFileInfo } from "../irdefs/irsupport.js";
 import { IRAgentDecl, IRAPIDecl, IRAPIDeniedTypeDecl, IRAPIErrorTypeDecl, IRAPIDroppedTypeDecl, IRAPIRejectedTypeDecl, IRAPIResultTypeDecl, IRAPISuccessTypeDecl, IRAssembly, IRConceptTypeDecl, IRConstantDecl, IRDatatypeMemberEntityTypeDecl, IRDatatypeTypeDecl, IRDeclarationDocString, IRDeclarationMetaTag, IREntityTypeDecl, IREnumTypeDecl, IREnvironmentVariableInformation, IREventListTypeDecl, IRExampleDecl, IRFailTypeDecl, IRInvariantDecl, IRInvokeDecl, IRInvokeParameterDecl, IRLambdaParameterPackDecl, IRListTypeDecl, IRMapEntryTypeDecl, IRMapTypeDecl, IRMemberFieldDecl, IROkTypeDecl, IROptionTypeDecl, IRPostConditionDecl, IRPreConditionDecl, IRPrimitiveEntityTypeDecl, IRQueueTypeDecl, IRResourceInformation, IRResultTypeDecl, IRSetTypeDecl, IRSomeTypeDecl, IRStackTypeDecl, IRTaskActionDecl, IRTaskConfiguration, IRTaskDecl, IRTestAssociation, IRTestDecl, IRTypedeclCStringTypeDecl, IRTypedeclStringTypeDecl, IRTypedeclSimpleTypeDecl, IRTypedeclBoundedTypeDecl, IRValidateDecl, IRVInvokeInfo } from "../irdefs/irassembly.js";
 
@@ -1028,7 +1028,22 @@ class ASMToIRConverter {
         }
     }
 
-    private flattenInvokeArgs(haspreconds: boolean, haspostconds: boolean, shuffleinfo: [number, TypeSignature][], params: InvokeParameterDecl[], args: ArgumentList, resttype: TypeSignature | undefined, restinfo: [number, TypeSignature][] | undefined, imapper: TemplateNameMapper | undefined): IRSimpleExpression[] {
+    private getExpandoableOfType(t: NominalTypeSignature): TypeSignature {
+        const decl = t.decl;
+        if((decl instanceof ListTypeDecl) || (decl instanceof StackTypeDecl) || (decl instanceof QueueTypeDecl)) {
+            return t.alltermargs[0];
+        }
+        else if(decl instanceof SetTypeDecl) {
+            return t.alltermargs[0];
+        }
+        else {
+            const medecl = this.assembly.getCoreNamespace().typedecls.find((td) => td.name === "MapEntry") as MapTypeDecl;
+
+            return new NominalTypeSignature(t.sinfo, undefined, medecl, [t.alltermargs[0], t.alltermargs[1]]);
+        }
+    }
+
+    private flattenInvokeArgs(sinfo: SourceInfo, haspreconds: boolean, haspostconds: boolean, shuffleinfo: [number, TypeSignature][], params: InvokeParameterDecl[], args: ArgumentList, resttype: TypeSignature | undefined, restinfo: [number, TypeSignature][] | undefined, imapper: TemplateNameMapper | undefined): IRSimpleExpression[] {
         const aargs: IRSimpleExpression[] = [];
 
         for(let i = 0; i < shuffleinfo.length; ++i) {
@@ -1063,12 +1078,19 @@ class ASMToIRConverter {
         //do rest parameter as needed
         if(resttype !== undefined) {
             const rrtype = this.applyLocalTemplateMapping(resttype, imapper);
+            const oftype = this.getExpandoableOfType(rrtype as NominalTypeSignature);
             const rrinfo = restinfo as [number, TypeSignature][];
 
             let clexp: IRConstructExpression;
             if(rrinfo.length === 0) {
                 if((rrtype as NominalTypeSignature).decl instanceof ListTypeDecl) {
                     clexp = new IRConstructorListEmptyExpression(this.processTypeSignature(rrtype));
+                }
+                else if((rrtype as NominalTypeSignature).decl instanceof SetTypeDecl) {
+                    clexp = new IRConstructorSetEmptyExpression(this.processTypeSignature(rrtype));
+                }
+                else if((rrtype as NominalTypeSignature).decl instanceof MapTypeDecl) {
+                    clexp = new IRConstructorMapEmptyExpression(this.processTypeSignature(rrtype));
                 }
                 else {                    
                     assert(false, "ASMToIRConverter::flattenCallExpression - Invoke computation for rest arguments with empty non-list type not implemented");
@@ -1078,7 +1100,7 @@ class ASMToIRConverter {
                 const clist = rrinfo.map((rri) => {
                     const eexp = args.args[rri[0]] as StdArgumentValue;
                     const sexp = this.flattenExpression(eexp.exp);
-                    return this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(sexp, eexp.exp.getType()), eexp.exp.getType(), rri[1]);
+                    return this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(sexp, eexp.exp.getType()), eexp.exp.getType(), oftype);
                 }); 
 
                 if((rrtype as NominalTypeSignature).decl instanceof ListTypeDecl) {
@@ -1088,8 +1110,14 @@ class ASMToIRConverter {
                     clexp = new IRConstructorSetSingletonsExpression(this.processTypeSignature(rrtype), clist);
                 }
                 else if((rrtype as NominalTypeSignature).decl instanceof MapTypeDecl) {
-                    xxxx; //add key clash check
-                    clexp = new IRConstructorMapSingletonsExpression(this.processTypeSignature(rrtype), clist);
+                    let ilist = clist;
+                    if(clist.length >= 2) {
+                        ilist = clist.map((e) => this.makeExpressionImmediate(e, oftype));
+
+                        const keytype = (oftype as NominalTypeSignature).alltermargs[0];
+                        this.pushStatement(new IRMapConstructorKeyCollideCheckStatement(this.currentFile as string, this.convertSourceInfo(sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(sinfo), "runtime"), this.processTypeSignature(oftype), this.processTypeSignature(keytype), ilist));
+                    }
+                    clexp = new IRConstructorMapSingletonsExpression(this.processTypeSignature(rrtype), ilist);
                 }
                 else {
                     assert(false, "ASMToIRConverter::flattenCallExpression - Invoke computation for rest arguments with non-list type not implemented");
@@ -1112,7 +1140,7 @@ class ASMToIRConverter {
         const [iname, _] = (this.currentMonoInvIdMap as Map<number, [string, string]>).get(exp.monoinvid as number) as [string, string];
 
         const imapper = this.generateLocalTemplateMapping(fdecl.terms.map((t) => t.name), exp.terms);
-        const aargs = this.flattenInvokeArgs(haspreconds, haspostconds, exp.shuffleinfo, fdecl.params, exp.args, exp.resttype, exp.restinfo, imapper);
+        const aargs = this.flattenInvokeArgs(exp.sinfo, haspreconds, haspostconds, exp.shuffleinfo, fdecl.params, exp.args, exp.resttype, exp.restinfo, imapper);
 
         //do preconditions as needed
         for(let i = 0; i < fdecl.preconditions.length; ++i) {
@@ -1253,7 +1281,7 @@ class ASMToIRConverter {
         const tmapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(this.tproc(exp.resolvedDeclType as TypeSignature) as NominalTypeSignature);
         const imapper = this.generateLocalTemplateMapping(fdecl.terms.map((t) => t.name), exp.terms);
         const fullmapper = TemplateNameMapper.tryMerge(tmapper, imapper);
-        const aargs = this.flattenInvokeArgs(haspreconds, haspostconds, exp.shuffleinfo, fdecl.params, exp.args, exp.resttype, exp.restinfo, fullmapper);
+        const aargs = this.flattenInvokeArgs(exp.sinfo, haspreconds, haspostconds, exp.shuffleinfo, fdecl.params, exp.args, exp.resttype, exp.restinfo, fullmapper);
 
         //do preconditions as needed
         for(let i = 0; i < fdecl.preconditions.length; ++i) {
@@ -1544,7 +1572,7 @@ class ASMToIRConverter {
         const tmapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(this.tproc(exp.resolvedDeclType as TypeSignature) as NominalTypeSignature);
         const imapper = this.generateLocalTemplateMapping(mimpl.terms.map((t) => t.name), exp.terms);
         const fullmapper = TemplateNameMapper.tryMerge(tmapper, imapper);
-        const aargs = [rexp, ...this.flattenInvokeArgs(haspreconds, haspostconds, exp.shuffleinfo, mimpl.params, exp.args, exp.resttype, exp.restinfo, fullmapper)];
+        const aargs = [rexp, ...this.flattenInvokeArgs(exp.sinfo, haspreconds, haspostconds, exp.shuffleinfo, mimpl.params, exp.args, exp.resttype, exp.restinfo, fullmapper)];
         
         let cargs: IRImmediateExpression[] = [];
         if(haspreconds || haspostconds) {
@@ -1785,22 +1813,28 @@ class ASMToIRConverter {
 
     private flattenMapConstructor(decl: MapTypeDecl, exp: ConstructorPrimaryExpression): IRExpression {
         const tcons = this.tproc(exp.ctype) as NominalTypeSignature;
+        const oftype = this.getExpandoableOfType(tcons);
         
         if(exp.args.args.length === 0) {
             return new IRConstructorMapEmptyExpression(this.processTypeSignature(tcons));
         }
         else {
             if(exp.args.args.every((a) => a instanceof PositionalArgumentValue)) {
-                const aargs: IRSimpleExpression[] = [];
+                const aargs: IRImmediateExpression[] = [];
                 for(let i = 0; i < exp.args.args.length; ++i) {
                     const eexp = exp.args.args[i] as PositionalArgumentValue;
                     const sexp = this.flattenExpression(eexp.exp); //By construction this is always of the right type (only one possibility)
 
-                    aargs.push(sexp);
+                    const cexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(sexp, eexp.exp.getType()), eexp.exp.getType(), oftype);
+                    const iexp = (exp.args.args.length > 1) ? this.makeExpressionImmediate(cexp, oftype) : cexp;
+
+                    aargs.push(iexp);
                 }
 
-                xxxx; // Add key clash check
-
+                if(aargs.length > 1) {
+                    const keytype = (oftype as NominalTypeSignature).alltermargs[0];
+                    this.pushStatement(new IRMapConstructorKeyCollideCheckStatement(this.currentFile as string, this.convertSourceInfo(exp.sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(exp.sinfo), "runtime"), this.processTypeSignature(oftype), this.processTypeSignature(keytype), aargs));
+                }
                 return new IRConstructorMapSingletonsExpression(this.processTypeSignature(tcons), aargs);
             }
             else {
@@ -3116,7 +3150,7 @@ class ASMToIRConverter {
         const tmapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(this.tproc(exp.resolvedDeclType as TypeSignature) as NominalTypeSignature);
         const imapper = this.generateLocalTemplateMapping(mimpl.terms.map((t) => t.name), exp.terms);
         const fullmapper = TemplateNameMapper.tryMerge(tmapper, imapper);
-        const aargs = [rexp, ...this.flattenInvokeArgs(haspreconds, haspostconds, exp.shuffleinfo, mimpl.params, exp.args, exp.resttype, exp.restinfo, fullmapper)];
+        const aargs = [rexp, ...this.flattenInvokeArgs(exp.sinfo, haspreconds, haspostconds, exp.shuffleinfo, mimpl.params, exp.args, exp.resttype, exp.restinfo, fullmapper)];
 
         //do preconditions as needed
         for(let i = 0; i < mdecl.preconditions.length; ++i) {
@@ -3167,7 +3201,7 @@ class ASMToIRConverter {
         const [iname, _] = (this.currentMonoInvIdMap as Map<number, [string, string]>).get(exp.monoinvid as number) as [string, string];
 
         const tmapper = TemplateNameMapper.generateTemplateMappingForTypeDecl(this.tproc(exp.resolvedTaskDecl as TypeSignature) as NominalTypeSignature);
-        const aargs = [new IRAccessLocalVariableExpression(selfname), ...this.flattenInvokeArgs(haspreconds, haspostconds, exp.shuffleinfo, aimpl.params, exp.args, exp.resttype, exp.restinfo, tmapper)];
+        const aargs = [new IRAccessLocalVariableExpression(selfname), ...this.flattenInvokeArgs(exp.sinfo, haspreconds, haspostconds, exp.shuffleinfo, aimpl.params, exp.args, exp.resttype, exp.restinfo, tmapper)];
 
         //do preconditions as needed
         for(let i = 0; i < aimpl.preconditions.length; ++i) {

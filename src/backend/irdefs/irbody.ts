@@ -5237,11 +5237,13 @@ class IRTypeDeclFormatCheckUnicodeStringStatement extends IRErrorTypedStringChec
 
 class IRMapConstructorKeyCollideCheckStatement extends IRErrorCheckStatement {
     readonly entrytype: IRTypeSignature;
+    readonly keyType: IRTypeSignature;
     readonly entryargs: IRImmediateExpression[];
 
-    constructor(file: string, sinfo: IRSourceInfo, diagnosticTag: string | undefined, checkID: number, entrytype: IRTypeSignature, entryargs: IRImmediateExpression[]) {
-        super(IRStatementTag.IRMapConstructorKeyCollideCheckStatement, file, sinfo, diagnosticTag, checkID);
+    constructor(file: string, sinfo: IRSourceInfo, checkID: number, entrytype: IRTypeSignature, keyType: IRTypeSignature, entryargs: IRImmediateExpression[]) {
+        super(IRStatementTag.IRMapConstructorKeyCollideCheckStatement, file, sinfo, undefined, checkID);
         this.entrytype = entrytype;
+        this.keyType = keyType;
         this.entryargs = entryargs;
     }
 
@@ -5251,6 +5253,7 @@ class IRMapConstructorKeyCollideCheckStatement extends IRErrorCheckStatement {
         return {
             ...nval,
             entrytype: IRTypeSignature.jsonEmit_IRTypeSignature(exp.entrytype),
+            keyType: IRTypeSignature.jsonEmit_IRTypeSignature(exp.keyType),
             entryargs: exp.entryargs.map(a => IRImmediateExpression.jsonEmit_IRImmediateExpression(a))
         };
     }
@@ -5258,7 +5261,14 @@ class IRMapConstructorKeyCollideCheckStatement extends IRErrorCheckStatement {
     static jsonParse_IRMapConstructorKeyCollideCheckStatement(obj: any): IRMapConstructorKeyCollideCheckStatement {
         const nval = IRErrorCheckStatement.jsonParseMeta_IRErrorCheckStatement(obj);
 
-        return new IRMapConstructorKeyCollideCheckStatement(nval[0], nval[1], nval[2], nval[3], IRTypeSignature.jsonParse_IRTypeSignature(obj.entrytype), obj.entryargs.map((a: any) => IRImmediateExpression.jsonParse_IRImmediateExpression(a)));
+        return new IRMapConstructorKeyCollideCheckStatement(
+            nval[0],
+            nval[1],
+            nval[3],
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.entrytype),
+            IRTypeSignature.jsonParse_IRTypeSignature(obj.keyType),
+            obj.entryargs.map((a: any) => IRImmediateExpression.jsonParse_IRImmediateExpression(a))
+        );
     }
 }
 

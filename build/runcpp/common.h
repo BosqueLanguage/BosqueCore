@@ -179,6 +179,7 @@ namespace ᐸRuntimeᐳ
         NumericUnderflow,
         DivisionByZero,
 
+        MapKeyCollision,
         InvalidCast,
         ExhaustiveCheck,
 
@@ -211,6 +212,19 @@ namespace ᐸRuntimeᐳ
     {
         if(!cond) [[unlikely]] {
             bsq_handle_error(file, line, ErrorKind::InvalidCast, tag, message);
+        }
+    }
+
+    template<typename K, typename E>
+    void bsq_keyunique(std::initializer_list<E> entries, const char* file, uint32_t line, const char* tag, const char* message)
+    {
+        K* keys = (K*)alloca(sizeof(K) * entries.size());
+        std::transform(entries.begin(), entries.end(), keys, [](const E& e) { return e.key; });
+        std::sort(keys, keys + entries.size(), [](const K& a, const K& b) { return (bool)(a < b); });
+        auto dupi = std::adjacent_find(keys, keys + entries.size(), [](const K& a, const K& b) { return (bool)(a == b); });
+
+        if(dupi != keys + entries.size()) {
+            bsq_handle_error(file, line, ErrorKind::MapKeyCollision, tag, message);
         }
     }
 
