@@ -31,6 +31,12 @@ describe ("List -- unionmap basic", () => {
     });
 });
 
+describe ("List -- intersectmap basic", () => {
+    it("should do simple intersectmap", function () {
+        runTestSet('public function main(z: Int): Set<Int> { return List<Int>{1i, z}.intersectmap<Int>(fn(x) => Set<Int>{ x }); }', [['1i', 'Set<Int>{ 1i }'], ['3i', 'Set<Int>{ }']], []);
+    });
+});
+
 describe ("List -- disjointunionmap basic", () => {
     it("should do simple disjointunionmap", function () {
         runTestSet('public function main(z: Int): Map<Int, Int> { return List<Int>{1i, z, 5i}.disjointunionmap<Int, Int>(fn(x) => Map<Int, Int>{ x => x + 1i }); }', [['3i', 'Map<Int, Int>{ 1i => 2i, 3i => 4i, 5i => 6i }']], ['1i']);

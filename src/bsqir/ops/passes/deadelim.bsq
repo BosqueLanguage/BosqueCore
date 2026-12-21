@@ -12,6 +12,31 @@ entity DeadAssignmentEliminationPass {
     field assignedparams: Set<Assembly::Identifier> = Set<Assembly::Identifier>{};
     field assignedlocals: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
 
+    ref method joinenvs(...envs: List<DeadAssignmentEliminationPass>) {
+        if(envs.size() <= 1n) {
+            return;
+        }
+        
+        %%live sets must be live in all environments
+        let nliveparams = envs.intersectmap<Assembly::Identifier>(fn(ev) => ev.liveparams);
+        let nlivecaptured = envs.intersectmap<Assembly::VarIdentifier>(fn(ev) => ev.livecaptured);
+        let nlivelocals = envs.intersectmap<Assembly::VarIdentifier>(fn(ev) => ev.livelocals);
+        let nlivetemps = envs.intersectmap<Nat>(fn(ev) => ev.livetemps);
+
+        %%assigned sets are elements assigned in any environment
+        let nassignedparams = envs.unionmap<Assembly::Identifier>(fn(ev) => ev.assignedparams);
+        let nassignedlocals = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.assignedlocals);
+
+        ref this[
+            liveparams = nliveparams,
+            livecaptured = nlivecaptured,
+            livelocals = nlivelocals,
+            livetemps = nlivetemps,
+            assignedparams = nassignedparams,
+            assignedlocals = nassignedlocals
+        ];
+    }
+
     ref method processAtomicStatement(stmt: Assembly::AtomicStatement): Option<Assembly::Statement> {
         if(stmt)@<Assembly::ReturnStatement> {
             %%At return we restore the the implicitly live parameters and reset other liveness
@@ -114,10 +139,21 @@ entity DeadAssignmentEliminationPass {
                 return nstmt;
             }
             Assembly::SimpleIfStatement => {
-                abort;
+                var tenv = this;
+                let ntrue = ref tenv.processBlockStatement($s.tblock);
+
+                ref this.joinenvs(tenv, this);
+                return some($s.[tblock = ntrue]);
             }
             Assembly::SimpleIfElseStatement => {
-                abort;
+                var tenv = this;
+                let ntrue = ref tenv.processBlockStatement($s.tblock);
+
+                var fenv = this;
+                let nfalse = ref fenv.processBlockStatement($s.eblock);
+
+                ref this.joinenvs(tenv, fenv);
+                return some($s.[tblock = ntrue, eblock = nfalse]);
             }
             Assembly::BlockStatement => {
                 let nbb = ref this.processBlockStatement($s);
