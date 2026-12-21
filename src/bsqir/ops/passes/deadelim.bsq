@@ -17,13 +17,13 @@ entity DeadAssignmentEliminationPass {
             return;
         }
         
-        %%live sets must be live in all environments
-        let nliveparams = envs.intersectmap<Assembly::Identifier>(fn(ev) => ev.liveparams);
-        let nlivecaptured = envs.intersectmap<Assembly::VarIdentifier>(fn(ev) => ev.livecaptured);
-        let nlivelocals = envs.intersectmap<Assembly::VarIdentifier>(fn(ev) => ev.livelocals);
-        let nlivetemps = envs.intersectmap<Nat>(fn(ev) => ev.livetemps);
+        %%live sets must be live in some environments
+        let nliveparams = envs.unionmap<Assembly::Identifier>(fn(ev) => ev.liveparams);
+        let nlivecaptured = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.livecaptured);
+        let nlivelocals = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.livelocals);
+        let nlivetemps = envs.unionmap<Nat>(fn(ev) => ev.livetemps);
 
-        %%assigned sets are elements assigned in any environment
+        %%assigned sets are elements assigned in some environment
         let nassignedparams = envs.unionmap<Assembly::Identifier>(fn(ev) => ev.assignedparams);
         let nassignedlocals = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.assignedlocals);
 
@@ -126,7 +126,7 @@ entity DeadAssignmentEliminationPass {
     }
 
     ref method processBlockStatement(s: Assembly::BlockStatement): Assembly::BlockStatement {
-        let newstmts = s.statements.transduce<DeadAssignmentEliminationPass, Option<Assembly::Statement>>(fn(ref e, s) => { return ref e.processStatement(s); }, ref this);
+        let newstmts = s.statements.transduceReverse<DeadAssignmentEliminationPass, Option<Assembly::Statement>>(fn(ref e, s) => { return ref e.processStatement(s); }, ref this);
         return s.[statements = newstmts.filtersome<Assembly::Statement>()];
     }
 
@@ -142,7 +142,7 @@ entity DeadAssignmentEliminationPass {
                 var tenv = this;
                 let ntrue = ref tenv.processBlockStatement($s.tblock);
 
-                ref this.joinenvs(tenv, this);
+                ref this.joinenvs(tenv, this); xxxx;
                 return some($s.[tblock = ntrue]);
             }
             Assembly::SimpleIfElseStatement => {
@@ -152,7 +152,7 @@ entity DeadAssignmentEliminationPass {
                 var fenv = this;
                 let nfalse = ref fenv.processBlockStatement($s.eblock);
 
-                ref this.joinenvs(tenv, fenv);
+                ref this.joinenvs(tenv, fenv); xxxx;
                 return some($s.[tblock = ntrue, eblock = nfalse]);
             }
             Assembly::BlockStatement => {

@@ -6,30 +6,44 @@ entity CopyPropagationPass {
     field localremap: Map<Assembly::VarIdentifier, Assembly::ImmediateExpression> = Map<Assembly::VarIdentifier, Assembly::ImmediateExpression>{};
     field tempremap: Map<Nat, Assembly::ImmediateExpression> = Map<Nat, Assembly::ImmediateExpression>{};
 
-    ref method updatePropagationInfoFromUseMod(...uminfos: List<Assembly::UseDefInfo>) {
-        let allmodifiedparams = uminfos.unionmap<Assembly::Identifier>(fn(umi) => umi.modifiedparams);
-        let allmodifiedlocals = uminfos.unionmap<Assembly::VarIdentifier>(fn(umi) => umi.modifiedlocals);
-
-        ref this[
-            paramremap = $paramremap.difference(allmodifiedparams),
-            localremap = $localremap.difference(allmodifiedlocals)
-        ];
-    }
-
-    function getIdentifierName(e: Assembly::Expression): Option<CString> {
+    function getIdentifierOption(e: Assembly::ImmediateExpression): Option<Assembly::Identifier> {
         match(e) {
             Assembly::AccessParameterVariableExpression => { return some($e.pname.value); }
+            _ => { return none; }
+        }
+    }
+
+    function getVarIdentifierOption(e: Assembly::ImmediateExpression): Option<Assembly::VarIdentifier> {
+        match(e) {
             Assembly::AccessLocalVariableExpression => { return some($e.vname.value); }
             Assembly::AccessCapturedVariableExpression => { return some($e.vname.value); }
             _ => { return none; }
         }
     }
 
-    function getTempId(e: Assembly::Expression): Option<Nat> {
+    function getTempIdOption(e: Assembly::ImmediateExpression): Option<Nat> {
         match(e) {
             Assembly::AccessTempVariableExpression => { return some($e.tvid); }
             _ => { return none; }
         }
+    }
+
+    ref method updatePropagationInfoFromUseMod(...uminfos: List<Assembly::UseDefInfo>) {
+        let allmodifiedparams = uminfos.unionmap<Assembly::Identifier>(fn(umi) => umi.modifiedparams);
+        let allmodifiedlocals = uminfos.unionmap<Assembly::VarIdentifier>(fn(umi) => umi.modifiedlocals);
+
+xxxx;
+        let nparamremap = this.paramremap.difference(allmodifiedparams)
+                .filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals));
+                
+            capturedremap = $capturedremap.filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals)),
+            localremap = $localremap.difference(allmodifiedlocals).filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals)),
+            tempremap = $tempremap.filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals))
+
+        ref this[
+            paramremap = $paramremap.difference(allmodifiedparams),
+            localremap = $localremap.difference(allmodifiedlocals)
+        ];
     }
 
     ref method addLocalToMapping(vname: Assembly::VarIdentifier, expr: Assembly::ImmediateExpression) {
@@ -43,19 +57,19 @@ entity CopyPropagationPass {
     }
 
     ref method removeLocalFromMapping(vname: Assembly::VarIdentifier) {
-        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
-        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
-        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value).clear(vname);
-        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname).clear(vname);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
 
     ref method removeTempFromMapping(tid: Nat) {
-        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid).clear(tid);
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid).clear(tid);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
