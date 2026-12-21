@@ -3490,11 +3490,8 @@ class ASMToIRConverter {
         if(ttag === RValueExpressionTag.BaseExpression) {
             return this.flattenBaseRValueExpression((exp as BaseRValueExpression).exp);
         }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionFail) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSFailExpression");
-        }
         else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSReturnExpression");
+            xxxx;
         }
         else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
             return this.flattenConditionalValueExpression(exp as ConditionalValueExpression);

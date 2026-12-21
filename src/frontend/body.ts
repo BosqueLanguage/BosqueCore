@@ -2136,8 +2136,7 @@ class ChkLogicBaseExpression extends ChkLogicExpression {
 
 enum RValueExpressionTag {
     ConditionalValueExpression = "ConditionalValueExpression",
-    ShortCircuitAssignRHSExpressionFail = "ShortCircuitAssignRHSExpressionFail",
-    ShortCircuitAssignRHSExpressionReturn = "ShortCircuitAssignRHSExpressionReturn",
+    ShortCircuitAssignRHSExpression = "ShortCircuitAssignRHSExpression",
     BaseExpression = "BaseExpression"
 }
 
@@ -2180,33 +2179,17 @@ class ConditionalValueExpression extends RValueExpression {
     }
 }
 
-abstract class ShortCircuitAssignRHSITestExpression extends RValueExpression {
+class ShortCircuitAssignRHSExpression extends RValueExpression {
     readonly exp: Expression; //Can be a RHS expression too
     readonly itest: ITest;
-
-    constructor(tag: RValueExpressionTag, exp: Expression, itest: ITest) {
-        super(tag);
-
-        this.exp = exp;
-        this.itest = itest;
-    }
-}
-
-class ShortCircuitAssignRHSExpressionFail extends ShortCircuitAssignRHSITestExpression {
-    constructor(exp: Expression, itest: ITest) {
-        super(RValueExpressionTag.ShortCircuitAssignRHSExpressionFail, exp, itest);
-    }
-
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        return `${this.exp.emit(true, fmt)} @@ ${this.itest.emit(fmt)}`;
-    }
-}
-
-class ShortCircuitAssignRHSExpressionReturn extends ShortCircuitAssignRHSITestExpression {
     readonly failexp: Expression | undefined;
 
+    bbinds: TypeTestBindInfo[] = [];
+
     constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
-        super(RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn, exp, itest);
+        super(RValueExpressionTag.ShortCircuitAssignRHSExpression);
+        this.exp = exp;
+        this.itest = itest;
         this.failexp = failexp;
     }
 
@@ -2964,7 +2947,7 @@ export {
     HoleExpression,
     MapEntryConstructorExpression,
     ChkLogicExpressionTag, ChkLogicExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
-    RValueExpressionTag, RValueExpression, ConditionalValueExpression, ShortCircuitAssignRHSITestExpression, ShortCircuitAssignRHSExpressionFail, ShortCircuitAssignRHSExpressionReturn, BaseRValueExpression,
+    RValueExpressionTag, RValueExpression, ConditionalValueExpression, ShortCircuitAssignRHSExpression, BaseRValueExpression,
     EnvironmentGenerationExpressionTag, EnvironmentGenerationExpression, ErrorEnvironmentExpression, EmptyEnvironmentExpression, InitializeEnvironmentExpression, CurrentEnvironmentExpression,
     TaskRunExpression, TaskMultiExpression, TaskDashExpression, TaskDashAnyExpression, TaskAllExpression, TaskRaceExpression, TaskRaceAnyExpression,
     APIInvokeExpression, AgentInvokeExpression,

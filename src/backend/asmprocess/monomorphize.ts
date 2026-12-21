@@ -1465,11 +1465,8 @@ class Monomorphizer {
         if(ttag === RValueExpressionTag.BaseExpression) {
             this.instantiateBaseRValueExpression((exp as BaseRValueExpression).exp);
         }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionFail) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSFailExpression");
-        }
         else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSReturnExpression");
+            xxxx;
         }
         else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
             this.instantiateConditionalValueExpression(exp as ConditionalValueExpression);

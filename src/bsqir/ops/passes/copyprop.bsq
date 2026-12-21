@@ -32,17 +32,35 @@ entity CopyPropagationPass {
         let allmodifiedparams = uminfos.unionmap<Assembly::Identifier>(fn(umi) => umi.modifiedparams);
         let allmodifiedlocals = uminfos.unionmap<Assembly::VarIdentifier>(fn(umi) => umi.modifiedlocals);
 
-xxxx;
-        let nparamremap = this.paramremap.difference(allmodifiedparams)
-                .filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals));
-                
-            capturedremap = $capturedremap.filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals)),
-            localremap = $localremap.difference(allmodifiedlocals).filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals)),
-            tempremap = $tempremap.filter(pred(kme) => !Set<Assembly::Identifier>::overlaps(kme.value.computeUseDef().getUsedParams(), allmodifiedparams) & !Set<Assembly::VarIdentifier>::overlaps(kme.value.computeUseDef().getUsedLocals(), allmodifiedlocals))
+        let nparamremap = this.paramremap.difference(allmodifiedparams).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+        
+        let ncapturedremap = this.capturedremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+
+        let nlocalremap = this.localremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+        
+        let ntempremap = this.tempremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
 
         ref this[
-            paramremap = $paramremap.difference(allmodifiedparams),
-            localremap = $localremap.difference(allmodifiedlocals)
+            paramremap = nparamremap,
+            capturedremap = ncapturedremap,
+            localremap = nlocalremap,
+            tempremap = ntempremap
         ];
     }
 

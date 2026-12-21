@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { APIDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, AbstractNominalTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, FailTypeDecl, EventListTypeDecl, ExplicitInvokeDecl, InternalEntityTypeDecl, InvariantDecl, InvokeTemplateTermDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, TemplateTermDeclExtraTag, SomeTypeDecl, MAX_SAFE_NAT, MIN_SAFE_INT, MAX_SAFE_INT, InvokeTemplateTypeRestrictionClause, MAX_SAFE_CHK_NAT, MIN_SAFE_CHK_INT, MAX_SAFE_CHK_INT, APIDeniedTypeDecl, APIDroppedTypeDecl, AgentDecl, TaskConfiguration, AbstractCollectionTypeDecl, ConstructableTypeDecl, InvokeParameterDecl, AbstractEntityTypeDecl, WELL_KNOWN_RESULT_EVENT_NAME } from "./assembly.js";
 import { CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AutoTypeSignature, DashResultTypeSignature, EListTypeSignature, ErrorTypeSignature, FormatPathTypeSignature, FormatStringTypeSignature, LambdaParameterSignature, LambdaTypeSignature, NominalTypeSignature, TemplateConstraintScope, TemplateNameMapper, TemplateTypeSignature, TypeSignature, VoidTypeSignature } from "./type.js";
-import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BaseRValueExpression, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ChkLogicBaseExpression, ChkLogicExpression, ChkLogicExpressionTag, ChkLogicImpliesExpression, ConditionalValueExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestGuardSet, ITestSimpleGuard, IfElifElseStatement, IfElseStatement, IfStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, RValueExpression, RValueExpressionTag, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression } from "./body.js";
+import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BaseRValueExpression, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ChkLogicBaseExpression, ChkLogicExpression, ChkLogicExpressionTag, ChkLogicImpliesExpression, ConditionalValueExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestGuardSet, ITestSimpleGuard, IfElifElseStatement, IfElseStatement, IfStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, RValueExpression, RValueExpressionTag, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression, ShortCircuitAssignRHSExpression } from "./body.js";
 import { SimpleTypeInferContext, TypeEnvironment, TypeResultWRefVarInfoResult, TypeInferContext, VarInfo, EListStyleTypeInferContext } from "./checker_environment.js";
 import { MemberLookupInfo, TypeCheckerRelations } from "./checker_relations.js";
 
@@ -556,6 +556,23 @@ class TypeChecker {
                     return TypeResultWRefVarInfoResult.makeSimpleResult(this.checkExpression(env, exp, undefined));
                 }
             }
+        }
+    }
+
+    private processITestBinderGuardForConditionalAssign(sinfo: SourceInfo, exp: Expression, typeinfer: TypeInferContext | undefined,env: TypeEnvironment, itest: ITest): TypeResultWRefVarInfoResult {
+        //TODO: we could be clever with the infer context and itest to get a good context for this expression -- e.g. if typeinfer is Int and test is some/none then context is Option<Int>, ...
+        const evinfo = this.processITestGuardExpression(env, exp, true);
+
+        if(evinfo.tsig instanceof ErrorTypeSignature) {
+            return evinfo;
+        }
+        else {
+            const splits = this.processITestAsConvert(sinfo, env, evinfo.tsig, itest);
+            this.checkError(exp.sinfo, splits.ttrue === undefined, "Test is never true");
+            this.checkError(exp.sinfo, splits.tfalse === undefined, "Test is never false");
+
+            const nbind: TypeTestBindInfo = new TypeTestBindInfo(0, "$_", splits.ttrue || evinfo.tsig, splits.tfalse || evinfo.tsig);
+            return new TypeResultWRefVarInfoResult(this.getWellKnownType("Bool"), false, false, evinfo.setcondout, evinfo.setuncond, evinfo.usemod, [nbind, ...evinfo.bbinds]);
         }
     }
 
@@ -4128,6 +4145,35 @@ class TypeChecker {
         }
     }
 
+    private checkShortCircuitAssignRHSExpression(env: TypeEnvironment, exp: ShortCircuitAssignRHSExpression, typeinfer: TypeInferContext | undefined): TypeSignature {
+        const renv = this.processITestBinderGuardForConditionalAssign(exp.exp.sinfo, exp.exp, typeinfer, env, exp.itest);
+
+        this.checkError(exp.exp.sinfo, renv.alwaysfalse, "Condition is never true -- true branch of if is unreachable");
+        this.checkError(exp.exp.sinfo, renv.alwaystrue, "Condition is never false -- false branch of if is unreachable");
+
+        let [tenv, fenv] = env.generateBranchFlows(renv);
+
+        const ebind = (renv.bbinds.find((binfo) => binfo.bname === "$_") as TypeTestBindInfo);
+
+        const ttype = ebind.ttrue ?? renv.tsig;
+        const ftype = (exp.failexp !== undefined) ? this.checkExpressionRHS(fenv, exp.failexp, env.inferReturn) : (ebind.tfalse ?? renv.tsig);
+
+        env.updateUsedBindersFromOtherEnv(tenv);
+        env.updateUsedBindersFromOtherEnv(fenv);
+
+        exp.bbinds = renv.bbinds;
+
+        if(ttype instanceof ErrorTypeSignature || ftype instanceof ErrorTypeSignature) {
+            exp.rtype = new ErrorTypeSignature(exp.exp.sinfo, undefined);
+        }
+        else {
+            this.checkError(exp.exp.sinfo, !this.relations.isSubtypeOf(ftype, env.declReturnType, this.constraints), "Type of short-circuit assignment branch does not match declared return type");
+            exp.rtype = ttype;
+        }
+
+        return exp.rtype;
+    }
+
     private checkConditionalValueExpression(env: TypeEnvironment, exp: ConditionalValueExpression, typeinfer: TypeInferContext | undefined): TypeSignature {
         const renv = this.processITestGuardSet(exp.sinfo, env, exp.guardset);
 
@@ -4136,8 +4182,8 @@ class TypeChecker {
 
         let [tenv, fenv] = env.generateBranchFlows(renv);
 
-        const ttype = this.checkExpression(tenv, exp.trueValue, typeinfer);
-        const ftype = this.checkExpression(fenv, exp.falseValue, typeinfer);
+        const ttype = this.checkExpressionRHS(tenv, exp.trueValue, typeinfer);
+        const ftype = this.checkExpressionRHS(fenv, exp.falseValue, typeinfer);
 
         env.updateUsedBindersFromOtherEnv(tenv);
         env.updateUsedBindersFromOtherEnv(fenv);
@@ -4248,11 +4294,8 @@ class TypeChecker {
         if(ttag === RValueExpressionTag.BaseExpression) {
             cbb = this.checkBaseRValueExpression(env, (exp as BaseRValueExpression).exp, typeinfer);
         }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionFail) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSFailExpression");
-        }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSReturnExpression");
+        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpression) {
+            cbb = TypeResultWRefVarInfoResult.makeSimpleResult(this.checkShortCircuitAssignRHSExpression(env, exp as ShortCircuitAssignRHSExpression, typeinfer));
         }
         else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
             cbb = TypeResultWRefVarInfoResult.makeSimpleResult(this.checkConditionalValueExpression(env, exp as ConditionalValueExpression, typeinfer));
