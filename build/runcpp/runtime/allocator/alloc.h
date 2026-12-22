@@ -231,6 +231,20 @@ namespace ᐸRuntimeᐳ
         }
     };
 
+	//
+	// TODO: we may be interested in using different min/max page addrs from 
+	// AllocatorThreadLocalInfo to prevent any clashes and help gc allocs always
+	// be at linearly increasing addresses (could help caching?)
+	//
+	class SupportPageManager {
+	public:
+		SupportPageManager(): empty_pages() {}
+		void* allocate();
+	private:
+		std::vector<void*> empty_pages;
+		void allocateSlow();
+	};
+
     class AllocatorThreadLocalInfo
     {
     public:
@@ -390,4 +404,5 @@ namespace ᐸRuntimeᐳ
 
     extern thread_local AllocatorThreadLocalInfo tl_alloc_info;
     extern AllocatorGlobalInfo g_alloc_info;
+	extern SupportPageManager g_support_page_manager;
 }

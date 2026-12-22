@@ -4,6 +4,7 @@ namespace ᐸRuntimeᐳ
 {
     thread_local AllocatorThreadLocalInfo tl_alloc_info;
     AllocatorGlobalInfo g_alloc_info;
+	SupportPageManager g_support_page_manager;
 
     PageInfo* PageInfo::setPageMetaData(void* vpp, GCAllocatorImpl* gcalloc, std::thread::id threadid)
     {
@@ -299,4 +300,26 @@ namespace ᐸRuntimeᐳ
 
         return true;
     }
+
+	void* SupportPageManager::allocate()
+	{
+		if(this->empty_pages.empty()) {
+			this->allocateSlow();
+		}
+
+		void* const page = this->empty_pages.back();
+		this->empty_pages.pop_back();
+
+		assert(page != nullptr);
+
+		return page;
+	}
+
+	void SupportPageManager::allocateSlow()
+	{
+		for(int i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
+			void* const page = g_alloc_info.allocateFreshPage();
+			this->empty_pages.push_back(page);
+		}
+	}
 }
