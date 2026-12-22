@@ -68,31 +68,37 @@ namespace ᐸRuntimeᐳ
             }
         }
     }
-    
+
+	void* AllocatorGlobalInfo::allocateFreshPage()
+	{
+        void* addr = MAP_FAILED;
+		if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
+			addr = mmap(NULL, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, 0, 0);
+
+			this->minpageaddr = std::min(this->minpageaddr, (uintptr_t)addr);
+			this->maxpageaddr = std::max(this->maxpageaddr, (uintptr_t)addr);
+		}
+		else {
+			while(addr == MAP_FAILED) {
+				assert(this->maxpageaddr < AllocatorGlobalInfo::max_allocatable_page_address); //We have exhausted our deterministic address space -- need to increase the range
+
+				addr = mmap((void*)this->maxpageaddr, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, 0, 0);
+				this->maxpageaddr += GC_PAGE_SIZE;
+			}
+		}
+
+		assert(addr != MAP_FAILED);
+
+		return addr;
+	}
+
     PageInfo* AllocatorGlobalInfo::getEmptyPage(GCAllocatorImpl* gcalloc)
     {
         std::lock_guard lk(this->g_pages_mutex);
 
 	    if(this->emptypages.empty()) {
             for(size_t i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
-                void* addr = MAP_FAILED;
-
-                if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
-                    addr = mmap(NULL, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, 0, 0);
-
-                    this->minpageaddr = std::min(this->minpageaddr, (uintptr_t)addr);
-                    this->maxpageaddr = std::max(this->maxpageaddr, (uintptr_t)addr);
-                }
-                else {
-                    while(addr == MAP_FAILED) {
-                        assert(this->maxpageaddr < AllocatorGlobalInfo::max_allocatable_page_address); //We have exhausted our deterministic address space -- need to increase the range
-
-                        addr = mmap((void*)this->maxpageaddr, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, 0, 0);
-                        this->maxpageaddr += GC_PAGE_SIZE;
-                    }
-                }
-                assert(addr != MAP_FAILED);
-
+				void* const addr = this->allocateFreshPage();
                 this->allocatedpages.insert(addr);
                 this->emptypages.push_back(addr);
             }

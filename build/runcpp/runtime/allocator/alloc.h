@@ -301,7 +301,8 @@ namespace ᐸRuntimeᐳ
         void* getGlobalRegionStorageOfSize(size_t k);
         bool loadGlobalRootsToProc(std::vector<void*>& possibleroots);
         void unloadGlobalRootsFromProc(bool processed);
-
+		
+		void* allocateFreshPage();
         PageInfo* getEmptyPage(GCAllocatorImpl* gcalloc);
 
         //A quick sanity check to see if the address is in the range of allocated pages -- this is a quick check to avoid lsearching the allocatedpages in the final check below
