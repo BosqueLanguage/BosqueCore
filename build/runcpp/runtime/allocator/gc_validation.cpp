@@ -1,5 +1,7 @@
 #include "./gc_validation.h"
 
+#include "./page_table.h"
+
 namespace ᐸRuntimeᐳ
 {
     std::pair<size_t, size_t> processInfoForSinglePage(PageInfo* pp, UtilizationStat& stat, const std::unordered_set<void*>& pendingdeletes)
@@ -179,7 +181,7 @@ namespace ᐸRuntimeᐳ
         }
     }
 
-    void processAllocatorInfo(const GCAllocatorImpl* allocator, HeapStats& stat, const std::unordered_set<void*>& pendingdeletes, const std::unordered_set<void*>& allpages)
+    void processAllocatorInfo(const GCAllocatorImpl* allocator, HeapStats& stat, const std::unordered_set<void*>& pendingdeletes, const PageTable& allpages)
     {
         if(allocator->evacpage != nullptr) {
             assert(std::find(allocator->hot_nursery_pages.begin(), allocator->hot_nursery_pages.end(), allocator->evacpage) == allocator->hot_nursery_pages.end());
@@ -228,10 +230,15 @@ namespace ᐸRuntimeᐳ
         assert(pendingdeletes.size() == tl_alloc_info.pendingdeletecount);
         assert(lastpending == tl_alloc_info.pendingdeletetail);
 
+		//
+		// TODO: re-enable me once page table iteration is supported!
+		//
+/*
         for(auto iter = g_alloc_info.allocatedpages.cbegin(); iter != g_alloc_info.allocatedpages.cend(); iter++) {
             assert(g_alloc_info.minpageaddr <= (uintptr_t)(*iter));
             assert((uintptr_t)(*iter) < g_alloc_info.maxpageaddr);
         }
+*/
 
         for(auto iter = gcallocs.begin(); iter != gcallocs.end(); iter++) {
             processAllocatorInfo(iter->second, stat, pendingdeletes, g_alloc_info.allocatedpages);

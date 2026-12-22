@@ -1,6 +1,7 @@
 #pragma once
 
 #include "./memory.h"
+#include "./page_table.h"
 
 namespace ᐸRuntimeᐳ
 {
@@ -282,7 +283,7 @@ namespace ᐸRuntimeᐳ
         constexpr static uintptr_t initial_deterministic_page_address = (1ull << 30); //I just like this address
         constexpr static uintptr_t max_allocatable_page_address = (1ull << 42); //2^48 
 
-        std::unordered_set<void*> allocatedpages;
+        PageTable allocatedpages;
         std::vector<void*> emptypages;
 
     public:
@@ -296,7 +297,7 @@ namespace ᐸRuntimeᐳ
         std::mutex g_ioalloc_mutex;
 
         AllocatorGlobalInfo() : g_globals_mutex{}, g_globals{}, g_globals_lastproc{}, g_globals_end{}, minpageaddr{}, maxpageaddr{}, allocatedpages{}, emptypages{}, g_pages_mutex{}, g_rcops_mutex{}, g_ioalloc_mutex{} { 
-            this->allocatedpages.reserve(1000); 
+            //this->allocatedpages.reserve(1000); 
 
             if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
                 this->minpageaddr = AllocatorGlobalInfo::max_allocatable_page_address;
