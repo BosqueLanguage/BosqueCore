@@ -302,26 +302,19 @@ namespace ᐸRuntimeᐳ
         return true;
     }
 
-	void* SupportPageManager::allocate()
-	{
-		if(this->empty_pages.empty()) {
-			this->allocateSlow();
-		}
-
-		void* const page = this->empty_pages.back();
-		this->empty_pages.pop_back();
-
-		assert(page != nullptr);
-
-		return page;
-	}
-
 	void SupportPageManager::allocateSlow()
 	{
 		for(int i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
 			void* const page = 
 				g_alloc_info.allocateFreshPage(this->minpageaddr, this->maxpageaddr);
 			this->empty_pages.push_back(page);
+		}
+	}
+
+	void SupportPageManager::reserve(size_t n)
+	{
+		while(this->empty_pages.size() < n) {
+			this->allocateSlow();
 		}
 	}
 }

@@ -181,7 +181,7 @@ namespace ᐸRuntimeᐳ
         }
     }
 
-    void processAllocatorInfo(const GCAllocatorImpl* allocator, HeapStats& stat, const std::unordered_set<void*>& pendingdeletes, const PageTable& allpages)
+    void processAllocatorInfo(const GCAllocatorImpl* allocator, HeapStats& stat, const std::unordered_set<void*>& pendingdeletes, PageTable& allpages)
     {
         if(allocator->evacpage != nullptr) {
             assert(std::find(allocator->hot_nursery_pages.begin(), allocator->hot_nursery_pages.end(), allocator->evacpage) == allocator->hot_nursery_pages.end());

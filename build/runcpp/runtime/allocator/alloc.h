@@ -402,9 +402,25 @@ namespace ᐸRuntimeᐳ
 			AllocatorGlobalInfo::setupMinMaxPageAddrs(
 				SupportPageManager::initial_deterministic_page_address, 
 				this->minpageaddr, this->maxpageaddr);
+
+			// pre-allocate a reasonable amount of pages
+			this->reserve(1000);
 		}
 		~SupportPageManager() { this->empty_pages.clear(); }
-		void* allocate();
+
+		void* allocate()
+		{
+			if(this->empty_pages.empty()) {
+				this->allocateSlow();
+			}
+
+			void* const page = this->empty_pages.back();
+			this->empty_pages.pop_back();
+
+			assert(page != nullptr);
+
+			return page;
+		}
 	private:
 		static constexpr uintptr_t initial_deterministic_page_address = 1ull << 22;
 	
@@ -413,6 +429,7 @@ namespace ᐸRuntimeᐳ
 		uintptr_t maxpageaddr;
 
 		void allocateSlow();
+		void reserve(size_t n);
 	};
 
     extern thread_local AllocatorThreadLocalInfo tl_alloc_info;
