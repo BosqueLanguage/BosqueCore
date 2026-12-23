@@ -7,8 +7,28 @@ namespace ᐸRuntimeᐳ
 	class PageTable {
 	public:
 		PageTable();
-		void insert(void* addr);
-		bool contains(void* addr) const;
+		void insert(void* addr)
+		{
+			const uintptr_t naddr = (uintptr_t)addr;
+			const uint64_t path = naddr >> GC_BITS_IN_ADDR_FOR_PAGE;
+			if(this->last_insert_path == path) {
+				this->last_insert_page[path & PageTable::MASK] = (void*)1;
+			}
+			else {
+				this->insertSlow(naddr);
+			}
+		}
+		bool contains(void* addr)
+		{
+			const uintptr_t naddr = (uintptr_t)addr;
+			const uint64_t path = naddr >> GC_BITS_IN_ADDR_FOR_PAGE;
+			if(this->last_contains_path == path) {
+				return this->last_contains_page[path & PageTable::MASK] == (void*)1;
+			}
+			else {
+				return this->containsSlow(naddr);
+			}
+		}
 	private:
 		static constexpr size_t VIRTUAL_ADDR_SIZE = 48;
 		static constexpr size_t VARIANT_ADDR_BITS = 
@@ -23,6 +43,14 @@ namespace ᐸRuntimeᐳ
 		static constexpr uintptr_t MASK = (1 << BITS_PER_LEVEL) - 1;
 	
 		void** root;
+
+		void** last_insert_page;
+		void** last_contains_page;
+		uint64_t last_insert_path;
+		uint64_t last_contains_path;
+
+		void insertSlow(uintptr_t addr);
+		bool containsSlow(uintptr_t addr);
 
 		static size_t index(uintptr_t addr, size_t shift) 
 		{ 

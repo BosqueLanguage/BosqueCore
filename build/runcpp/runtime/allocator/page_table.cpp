@@ -2,11 +2,12 @@
 
 #include "./alloc.h"
 
-#define PAGE_PRESENT ((void*)1)
-
 namespace ᐸRuntimeᐳ
 {
-	PageTable::PageTable(): root(nullptr)
+	PageTable::PageTable(): 
+		root(nullptr), 
+		last_insert_page(nullptr), last_contains_page(nullptr),
+		last_insert_path(0), last_contains_path(0)
 	{
 		this->root = (void**)g_support_page_manager.allocate();
 	}
@@ -18,22 +19,10 @@ namespace ᐸRuntimeᐳ
 	// i dont duplicate myself?
 	//
 
-	void PageTable::insert(void* addr)
+	void PageTable::insertSlow(uintptr_t addr)
 	{
-		//
-		// TODO: it seems insertion is the hottest function of the page table
-		// and still needs further optimization to be viable
-		// 1. looks like the comparison of itr[idx] is a hot path so we may want
-		//    to modify the loop structure and analyze perf impacts
-		// 2. a caching opportunity is to store a pointer to the last fetched
-		//    page (or possibly last N) and the last address inserted into the 
-		//    table such that when a new insertion occurs we can check if the
-		//    path will be the same as our cached path and if so skip the entire
-		//    table walk
-		//
-		const uintptr_t naddr = (uintptr_t)addr;
 		size_t shift = PageTable::VIRTUAL_ADDR_SIZE - PageTable::BITS_PER_LEVEL;
-		size_t idx = PageTable::index(naddr, shift);
+		size_t idx = PageTable::index(addr, shift);
 
 		void** itr = this->root;
 		for(size_t i = PageTable::NLEVELS - 1; i > 0; i--) {
@@ -43,13 +32,16 @@ namespace ᐸRuntimeᐳ
 
 			itr = (void**)itr[idx];
 			shift -= PageTable::BITS_PER_LEVEL;
-			idx = PageTable::index(naddr, shift);
+			idx = PageTable::index(addr, shift);
 		}
 
-		itr[idx] = PAGE_PRESENT;
+		this->last_insert_page = itr;
+		this->last_insert_path = addr >> GC_BITS_IN_ADDR_FOR_PAGE;
+
+		itr[idx] = (void*)1;
 	}
 
-	bool PageTable::contains(void* addr) const
+	bool PageTable::containsSlow(uintptr_t addr)
 	{
 		const uintptr_t naddr = (uintptr_t)addr;
 		size_t shift = PageTable::VIRTUAL_ADDR_SIZE - PageTable::BITS_PER_LEVEL;
@@ -65,7 +57,12 @@ namespace ᐸRuntimeᐳ
 			shift -= PageTable::BITS_PER_LEVEL;
 			idx = PageTable::index(naddr, shift);
 		}
+		
+		// although there is an early return path, we want to store the last
+		// full path taken (down to the last page) as this is the most expensive
+		this->last_contains_page = itr;
+		this->last_contains_path = addr >> GC_BITS_IN_ADDR_FOR_PAGE;
 
-		return itr[idx] == PAGE_PRESENT;
+		return itr[idx] == (void*)1;
 	}
 }
