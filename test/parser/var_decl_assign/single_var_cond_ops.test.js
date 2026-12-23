@@ -8,17 +8,17 @@ describe ("Parser -- simple declare-assign-cond only", () => {
         parseTestFunction("function main(): Int { var x: Int = false ?? 1i : 0i; return x; }", undefined);
         parseTestFunction("function main(): Int { let x: Int = false ?? 1i : 0i; return x; }", undefined);
 
-        parseTestFunction("function main(): Int { let x: Int = (some(3i).@<Option<Int>>)@some ?? $_ : 0i; return x; }", undefined);
+        parseTestFunction("function main(): Int { let x: Int = some(3i).@<Option<Int>> ??@some $_ : 0i; return x; }", undefined);
     });
     
     it("should parse simple cond return declare-assign", function () {
-        parseTestFunction("function main(): Option<Int> { let x: Int = some(3i) ?@some; return some(x + 1i); }", undefined);
+        parseTestFunction("function main(): Option<Int> { let x: Int = some(3i) ?!@some; return some(x + 1i); }", undefined);
         parseTestFunction("function main(): Int { let x: Int = some(3i) ?@some : 0i; return x; }", undefined);
     });
 
     it("should fail declare-assign mixups", function () {
-        parseTestFunctionError("function main(): Int { let x: Int = false ?? 1i 0i; return x; }", "aaa");
-        parseTestFunctionError("function main(): Int { let x: Int = ?? 1i : 0i; return x; }", "bbb");
+        parseTestFunctionError("function main(): Int { let x: Int = false ?? 1i 0i; return x; }", 'Expected ":" but got "0i" when parsing "conditional expression"');
+        parseTestFunctionError("function main(): Int { let x: Int = ?? 1i : 0i; return x; }", "Unexpected token in expression -- ??");
         parseTestFunctionError("function main(): Int { let x: Int = false ?? 1i; return x; }", "kkk");
 
         parseTestFunctionError("function main(): Int { let x: Int = some(3i) ??@some : 0i; return x; }", "ddd");

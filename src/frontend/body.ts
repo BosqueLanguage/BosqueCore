@@ -153,9 +153,9 @@ class ITestGuardSet {
         this.guards = guards;
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(mustparens: boolean, fmt: CodeFormatter): string {
         if(this.guards.length === 1) {
-            return this.guards[0].emit(true, fmt);
+            return this.guards[0].emit(mustparens, fmt);
         }
         else {
             return this.guards.map((g) => g.emit(false, fmt)).join(" && ");
@@ -1795,9 +1795,9 @@ class EmptyEnvironmentExpression extends EnvironmentGenerationExpression {
 }
 
 class InitializeEnvironmentExpression extends EnvironmentGenerationExpression {
-    readonly args: {envkey: string, value: RValueExpression}[];
+    readonly args: {envkey: string, value: Expression}[];
 
-    constructor(sinfo: SourceInfo, args: {envkey: string, value: RValueExpression}[]) {
+    constructor(sinfo: SourceInfo, args: {envkey: string, value: Expression}[]) {
         super(EnvironmentGenerationExpressionTag.InitializeEnvironmentExpression, sinfo);
         this.args = args;
     }
@@ -2116,7 +2116,7 @@ class ChkLogicImpliesExpression extends ChkLogicExpression {
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.lhs.emit(fmt)} ==> ${this.rhs.emit(true, fmt)}`;
+        return `${this.lhs.emit(false, fmt)} ==> ${this.rhs.emit(true, fmt)}`;
     }
 }
 
@@ -2174,7 +2174,7 @@ class ConditionalValueExpression extends RValueExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const ttest = this.guardset.emit(fmt);
+        const ttest = this.guardset.emit(false, fmt);
         return `${ttest} ?? ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
     }
 }
@@ -2195,10 +2195,10 @@ class ShortCircuitAssignRHSExpression extends RValueExpression {
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
         if(this.failexp === undefined) {
-            return `${this.exp.emit(true, fmt)} ?@ ${this.itest.emit(fmt)}`;
+            return `${this.exp.emit(true, fmt)} ?@${this.itest.emit(fmt)}`;
         }
         else {
-            return `${this.exp.emit(true, fmt)} ?@ ${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
+            return `${this.exp.emit(true, fmt)} ?@${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
         }
     }
 }
@@ -2450,7 +2450,7 @@ class IfStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {    
-        return `if ${this.cond.emit(fmt)} ${this.trueBlock.emit(fmt)}`;
+        return `if ${this.cond.emit(true, fmt)} ${this.trueBlock.emit(fmt)}`;
     }
 }
 
@@ -2472,7 +2472,7 @@ class IfElseStatement extends Statement {
         const ttif = this.trueBlock.emit(fmt);
         const ttelse = this.falseBlock.emit(fmt);
 
-        return [`if ${this.cond.emit(fmt)} ${ttif}`, `else ${ttelse}`].join("\n");
+        return [`if ${this.cond.emit(true, fmt)} ${ttif}`, `else ${ttelse}`].join("\n");
     }
 }
 

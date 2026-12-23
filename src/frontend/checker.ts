@@ -4145,7 +4145,7 @@ class TypeChecker {
         }
     }
 
-    private checkShortCircuitAssignRHSExpression(env: TypeEnvironment, exp: ShortCircuitAssignRHSExpression, typeinfer: TypeInferContext | undefined): TypeSignature {
+    private checkShortCircuitAssignRHSExpression(env: TypeEnvironment, exp: ShortCircuitAssignRHSExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
         const renv = this.processITestBinderGuardForConditionalAssign(exp.exp.sinfo, exp.exp, typeinfer, env, exp.itest);
 
         this.checkError(exp.exp.sinfo, renv.alwaysfalse, "Condition is never true -- true branch of if is unreachable");
@@ -4156,7 +4156,7 @@ class TypeChecker {
         const ebind = (renv.bbinds.find((binfo) => binfo.bname === "$_") as TypeTestBindInfo);
 
         const ttype = ebind.ttrue ?? renv.tsig;
-        const ftype = (exp.failexp !== undefined) ? this.checkExpressionRHS(fenv, exp.failexp, env.inferReturn) : (ebind.tfalse ?? renv.tsig);
+        const ftype = (exp.failexp !== undefined) ? this.checkBaseRValueExpression(fenv, exp.failexp, env.inferReturn).tsig : (ebind.tfalse ?? renv.tsig);
 
         env.updateUsedBindersFromOtherEnv(tenv);
         env.updateUsedBindersFromOtherEnv(fenv);
@@ -4171,10 +4171,21 @@ class TypeChecker {
             exp.rtype = ttype;
         }
 
-        return exp.rtype;
+        const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
+            exp.rtype,
+            renv.alwaystrue,
+            renv.alwaysfalse,
+            renv.setcondout,
+            renv.setuncond,
+            renv.usemod,
+            []
+        );
+
+        this.checkError(exp.exp.sinfo, rr === undefined, "Failed to create type result for conditional value expression");
+        return rr as TypeResultWRefVarInfoResult;
     }
 
-    private checkConditionalValueExpression(env: TypeEnvironment, exp: ConditionalValueExpression, typeinfer: TypeInferContext | undefined): TypeSignature {
+    private checkConditionalValueExpression(env: TypeEnvironment, exp: ConditionalValueExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
         const renv = this.processITestGuardSet(exp.sinfo, env, exp.guardset);
 
         this.checkError(exp.sinfo, renv.alwaysfalse, "Condition is never true -- true branch of if is unreachable");
@@ -4182,8 +4193,8 @@ class TypeChecker {
 
         let [tenv, fenv] = env.generateBranchFlows(renv);
 
-        const ttype = this.checkExpressionRHS(tenv, exp.trueValue, typeinfer);
-        const ftype = this.checkExpressionRHS(fenv, exp.falseValue, typeinfer);
+        const ttype = this.checkBaseRValueExpression(tenv, exp.trueValue, typeinfer);
+        const ftype = this.checkBaseRValueExpression(fenv, exp.falseValue, typeinfer);
 
         env.updateUsedBindersFromOtherEnv(tenv);
         env.updateUsedBindersFromOtherEnv(fenv);
@@ -4194,13 +4205,30 @@ class TypeChecker {
             exp.rtype = new ErrorTypeSignature(exp.sinfo, undefined);
         }
         else {
-            const jtype = this.relations.flowTypeLUB(exp.sinfo, TypeInferContext.asSimpleType(typeinfer), [ttype, ftype], this.constraints);
+            const jtype = this.relations.flowTypeLUB(exp.sinfo, TypeInferContext.asSimpleType(typeinfer), [ttype.tsig, ftype.tsig], this.constraints);
             this.checkError(exp.sinfo, jtype instanceof ErrorTypeSignature, "Could not unify types of true and false branches of if expression");
 
             exp.rtype = jtype;
         }
 
-        return exp.rtype;
+        const setcondout = { 
+            ttrue: ttype.setcondout.ttrue.filter((vv) => ftype.setcondout.ttrue.includes(vv)),
+            tfalse: ttype.setcondout.tfalse.filter((vv) => ftype.setcondout.tfalse.includes(vv))
+        };
+        const setuncond = ttype.setuncond.filter((vv) => ftype.setuncond.includes(vv));
+        const usemod = [...ttype.usemod, ...ftype.usemod.filter((vv) => !ttype.usemod.includes(vv))];
+        const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
+            exp.rtype,
+            ttype.alwaystrue && ftype.alwaystrue,
+            ttype.alwaysfalse && ftype.alwaysfalse,
+            setcondout,
+            setuncond,
+            usemod,
+            []
+        );
+        
+        this.checkError(exp.sinfo, rr === undefined, "Failed to create type result for conditional value expression");
+        return rr as TypeResultWRefVarInfoResult;
     }
 
     private checkBaseRValueExpression(env: TypeEnvironment, exp: Expression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
@@ -4295,10 +4323,10 @@ class TypeChecker {
             cbb = this.checkBaseRValueExpression(env, (exp as BaseRValueExpression).exp, typeinfer);
         }
         else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpression) {
-            cbb = TypeResultWRefVarInfoResult.makeSimpleResult(this.checkShortCircuitAssignRHSExpression(env, exp as ShortCircuitAssignRHSExpression, typeinfer));
+            cbb = this.checkShortCircuitAssignRHSExpression(env, exp as ShortCircuitAssignRHSExpression, typeinfer);
         }
         else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
-            cbb = TypeResultWRefVarInfoResult.makeSimpleResult(this.checkConditionalValueExpression(env, exp as ConditionalValueExpression, typeinfer));
+            cbb = this.checkConditionalValueExpression(env, exp as ConditionalValueExpression, typeinfer);
         }
         else {
             assert(false, "Unknown RValueExpression kind");

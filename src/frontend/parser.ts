@@ -4236,11 +4236,11 @@ class Parser {
                 return new CurrentEnvironmentExpression(sinfo);
             }
             else {
-                const pprms = this.parseListOf<{envkey: string, value: RValueExpression}>("environment construction parameters", SYM_lbrace, SYM_rbrace, SYM_coma, () => {
+                const pprms = this.parseListOf<{envkey: string, value: Expression}>("environment construction parameters", SYM_lbrace, SYM_rbrace, SYM_coma, () => {
                     this.ensureToken(TokenStrings.IdentifierName, "environment construction parameter");
                     const envkey = this.consumeTokenAndGetValue();
                     this.ensureAndConsumeTokenAlways(SYM_bigarrow, "environment construction parameter");
-                    const value = this.parseRValueExpression(false);
+                    const value = this.parseExpression();
 
                     return { envkey: envkey, value: value };
                 });
@@ -4519,9 +4519,9 @@ class Parser {
     private parseConditionalExpressionTail(sinfo: SourceInfo, exp: ITestGuardSet): RValueExpression {
         this.ensureAndConsumeTokenAlways(SYM_questionquestion, "conditional expression");
 
-        const thenexp = this.parseExpression();
+        const thenexp = this.parseRValueInTopTestExpression();
         this.ensureAndConsumeTokenAlways(SYM_colon, "conditional expression");
-        const elseexp = this.parseExpression();
+        const elseexp = this.parseRValueInTopTestExpression();
 
         return new ConditionalValueExpression(sinfo, exp, thenexp, elseexp);
     }
@@ -4530,8 +4530,11 @@ class Parser {
         this.ensureAndConsumeTokenAlways(SYM_questionat, "short-circuit options");
 
         const itest = this.parseITest() as ITest;
-        this.ensureAndConsumeTokenAlways(SYM_colon, "short-circuit options");
-        const rexp = this.parseExpression();
+        
+        let rexp: Expression | undefined = undefined;
+        if(this.testAndConsumeTokenIf(SYM_colon)) {
+            rexp = this.parseRValueInTopTestExpression();
+        }
 
         return new ShortCircuitAssignRHSExpression(exp, itest, rexp);
     }
@@ -4665,7 +4668,7 @@ class Parser {
         }
     }
 
-    private parseRValueExpression(isassign: boolean, norec: boolean): RValueExpression {
+    private parseRValueExpression(isassign: boolean): RValueExpression {
         const sinfo = this.peekToken().getSourceInfo();
 
         if(this.testToken(KW_ref)) {
@@ -4683,11 +4686,12 @@ class Parser {
             }
 
             const oop = this.peekToken(2);
-            if(oop.kind === TokenStrings.IdentifierName && (oop.data === "currentID" || oop.data === "parentID")) {
-                return this.parseRValueOfLHSExpression(sinfo, isassign); //Task::currentID() or Task::parentID() -- followed maybe by some more stuff
+            if(oop.kind === TokenStrings.IdentifierName && (oop.data === "run" || oop.data === "multi") || oop.data === "all" || oop.data === "dash" || oop.data === "dashAny" || oop.data === "race" || oop.data === "raceAny") {
+                const expr = this.parseTaskRunRValueExpression(execmode);
+                return new BaseRValueExpression(expr);
             }
             else {
-                const expr = this.parseTaskRunRValueExpression(execmode);
+                const expr = this.parseExpression();
                 return new BaseRValueExpression(expr);
             }
         }
@@ -4700,12 +4704,7 @@ class Parser {
             return new BaseRValueExpression(expr);
         }
         else {
-            if(norec) {
-                xxxx;
-            }
-            else {
-                return this.parseRValueOfLHSExpression(sinfo, isassign);
-            }
+            return this.parseRValueOfLHSExpression(sinfo, isassign);
         }
     }
 
