@@ -70,21 +70,21 @@ namespace ᐸRuntimeᐳ
         }
     }
 
-	void* AllocatorGlobalInfo::allocateFreshPage()
+	void* AllocatorGlobalInfo::allocateFreshPage(uintptr_t& min_addr, uintptr_t& max_addr)
 	{
         void* addr = MAP_FAILED;
 		if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
 			addr = mmap(NULL, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, 0, 0);
 
-			this->minpageaddr = std::min(this->minpageaddr, (uintptr_t)addr);
-			this->maxpageaddr = std::max(this->maxpageaddr, (uintptr_t)addr);
+			min_addr = std::min(min_addr, (uintptr_t)addr);
+			max_addr = std::max(max_addr, (uintptr_t)addr);
 		}
 		else {
 			while(addr == MAP_FAILED) {
-				assert(this->maxpageaddr < AllocatorGlobalInfo::max_allocatable_page_address); //We have exhausted our deterministic address space -- need to increase the range
+				assert(max_addr < AllocatorGlobalInfo::max_allocatable_page_address); //We have exhausted our deterministic address space -- need to increase the range
 
-				addr = mmap((void*)this->maxpageaddr, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, 0, 0);
-				this->maxpageaddr += GC_PAGE_SIZE;
+				addr = mmap((void*)max_addr, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, 0, 0);
+				max_addr += GC_PAGE_SIZE;
 			}
 		}
 
@@ -99,7 +99,8 @@ namespace ᐸRuntimeᐳ
 
 	    if(this->emptypages.empty()) {
             for(size_t i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
-				void* const addr = this->allocateFreshPage();
+				void* const addr = 
+					this->allocateFreshPage(this->minpageaddr, this->maxpageaddr);
                 this->allocatedpages.insert(addr);
                 this->emptypages.push_back(addr);
             }
@@ -318,7 +319,8 @@ namespace ᐸRuntimeᐳ
 	void SupportPageManager::allocateSlow()
 	{
 		for(int i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
-			void* const page = g_alloc_info.allocateFreshPage();
+			void* const page = 
+				g_alloc_info.allocateFreshPage(this->minpageaddr, this->maxpageaddr);
 			this->empty_pages.push_back(page);
 		}
 	}

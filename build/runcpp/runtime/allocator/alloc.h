@@ -232,20 +232,6 @@ namespace ᐸRuntimeᐳ
         }
     };
 
-	//
-	// TODO: we may be interested in using different min/max page addrs from 
-	// AllocatorThreadLocalInfo to prevent any clashes and help gc allocs always
-	// be at linearly increasing addresses (could help caching?)
-	//
-	class SupportPageManager {
-	public:
-		SupportPageManager(): empty_pages() {}
-		void* allocate();
-	private:
-		std::vector<void*> empty_pages;
-		void allocateSlow();
-	};
-
     class AllocatorThreadLocalInfo
     {
     public:
@@ -297,16 +283,9 @@ namespace ᐸRuntimeᐳ
         std::mutex g_ioalloc_mutex;
 
         AllocatorGlobalInfo() : g_globals_mutex{}, g_globals{}, g_globals_lastproc{}, g_globals_end{}, minpageaddr{}, maxpageaddr{}, allocatedpages{}, emptypages{}, g_pages_mutex{}, g_rcops_mutex{}, g_ioalloc_mutex{} { 
-            //this->allocatedpages.reserve(1000); 
-
-            if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
-                this->minpageaddr = AllocatorGlobalInfo::max_allocatable_page_address;
-                this->maxpageaddr = 0;
-            }
-            else {
-                this->minpageaddr = AllocatorGlobalInfo::initial_deterministic_page_address;
-                this->maxpageaddr = AllocatorGlobalInfo::initial_deterministic_page_address;
-            }
+			AllocatorGlobalInfo::setupMinMaxPageAddrs(
+				AllocatorGlobalInfo::initial_deterministic_page_address, 
+				this->minpageaddr, this->maxpageaddr);
         }
 
         ////////////////
@@ -317,7 +296,7 @@ namespace ᐸRuntimeᐳ
         bool loadGlobalRootsToProc(std::vector<void*>& possibleroots);
         void unloadGlobalRootsFromProc(bool processed);
 		
-		void* allocateFreshPage();
+		void* allocateFreshPage(uintptr_t& min_addr, uintptr_t& max_addr);
         PageInfo* getEmptyPage(GCAllocatorImpl* gcalloc);
 
         //A quick sanity check to see if the address is in the range of allocated pages -- this is a quick check to avoid lsearching the allocatedpages in the final check below
@@ -325,6 +304,18 @@ namespace ᐸRuntimeᐳ
         {
             return (this->minpageaddr <= (uintptr_t)addr) && ((uintptr_t)addr < this->maxpageaddr);
         }
+
+		static void setupMinMaxPageAddrs(uintptr_t initial, uintptr_t& min, uintptr_t& max)
+		{
+            if constexpr (GC_ALLOW_NON_DETERMINISTIC_MMAP) {
+                min = AllocatorGlobalInfo::max_allocatable_page_address;
+                max = 0;
+            }
+            else {
+                min = initial;
+                max = initial;
+            }
+		}
 
         // Check if the address refers into any valid allocation (even in middle of it) and if so get the associated metadata
         bool isAllocatedAddress(void* addr, AtomicGCMetadata*& meta, void*& raddr);
@@ -402,6 +393,27 @@ namespace ᐸRuntimeᐳ
             buflist.clear();
         }   
     };
+
+	class SupportPageManager {
+	public:
+		SupportPageManager(): 
+			empty_pages(), minpageaddr(), maxpageaddr() 
+		{
+			AllocatorGlobalInfo::setupMinMaxPageAddrs(
+				SupportPageManager::initial_deterministic_page_address, 
+				this->minpageaddr, this->maxpageaddr);
+		}
+		~SupportPageManager() { this->empty_pages.clear(); }
+		void* allocate();
+	private:
+		static constexpr uintptr_t initial_deterministic_page_address = 1ull << 22;
+	
+		std::vector<void*> empty_pages;
+		uintptr_t minpageaddr;
+		uintptr_t maxpageaddr;
+
+		void allocateSlow();
+	};
 
     extern thread_local AllocatorThreadLocalInfo tl_alloc_info;
     extern AllocatorGlobalInfo g_alloc_info;
