@@ -4,7 +4,7 @@ import assert from "node:assert";
 import { VariableDefinitionInfo, ParserEnvironment, StandardScopeInfo } from "./parser_env.js";
 import { AutoTypeSignature, DashResultTypeSignature, EListTypeSignature, ErrorTypeSignature, FormatPathTypeSignature, FormatStringTypeSignature, FullyQualifiedNamespace, LambdaParameterSignature, LambdaTypeSignature, NominalTypeSignature, TemplateTypeSignature, TypeSignature, VoidTypeSignature } from "./type.js";
 import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessNamespaceConstantExpression, AccessVariableExpression, ArgumentList, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BinderInfo, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, DebugStatement, EmptyStatement, ErrorExpression, ErrorStatement, Expression, ExpressionBodyImplementation, ExpressionTag, ITest, ITestFail, ITestNone, ITestOk, ITestSome, ITestType, IfElifElseStatement, IfElseStatement, IfStatement, LiteralRegexExpression, LiteralSimpleExpression, LiteralNoneExpression, LiteralTypeDeclValueExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PositionalArgumentValue, PostfixAsConvert, PostfixIsTest, PostfixOp, PostfixOperation, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, StandardBodyImplementation, Statement, SwitchStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, SpecialConstructorExpression, ConstructorPrimaryExpression, PostfixAccessFromName, ReturnVoidStatement, ReturnSingleStatement, PostfixInvoke, KeyCompareEqExpression, KeyCompareLessExpression, ReturnMultiStatement, PostfixAccessFromIndex, AccessStaticFieldExpression, CallTypeFunctionExpression, LambdaInvokeExpression, ThisUpdateStatement, VarUpdateStatement, CallRefThisExpression, VoidRefCallStatement, CallRefSelfExpression, CallRefVariableExpression, CallRefInvokeExpression, PostfixAssignFields, ChkLogicExpression, RValueExpression, ITestGuard, ITestGuardSet, ITestBinderGuard, ITestSimpleGuard, ITestTypeGuard, PassingArgumentValue, LiteralStringExpression, LiteralCStringExpression, LiteralFormatStringExpression, LiteralFormatCStringExpression, LiteralFormatPathItemExpression, LiteralPathItemExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LiteralTypedCStringExpression, LiteralTypedPathExpression, FormatStringComponent, FormatStringTextComponent, FormatStringArgComponent, LiteralTypedFormatCStringExpression, LiteralTypedPathFormatExpression, AccessEnvValueExpression, TaskAccessInfoExpression, InterpolateFormatExpression, PostfixSliceOperator, HoleExpression, LogicAndExpression, LogicOrExpression, TaskRunExpression, EnvironmentGenerationExpression, EmptyEnvironmentExpression, CurrentEnvironmentExpression, InitializeEnvironmentExpression, TaskMultiExpression, TaskAllExpression, TaskDashExpression, TaskDashAnyExpression, TaskRaceExpression, TaskRaceAnyExpression, APIInvokeExpression, AgentInvokeExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression, BaseRValueExpression, ConditionalValueExpression, ShortCircuitAssignRHSExpression, CallTaskActionExpression, SelfUpdateStatement, TaskCheckAndHandleTerminationStatement, TaskStatusStatement, TaskYieldStatement, DispatchTaskStatement, DispatchPatternStatement, HoleStatement, HoleBodyImplementation, SkipArgumentValue, StdArgumentValue } from "./body.js";
-import { APIDecl, APIResultTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FunctionInvokeDecl, InternalConceptTypeDecl, InvariantDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestriction, InvokeTemplateTypeRestrictionClause, LambdaDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, NamespaceFunctionDecl, NamespaceUsing, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, SomeTypeDecl, OptionTypeDecl, TemplateTermDeclExtraTag, InvokeParameterDecl, OkTypeDecl, FailTypeDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIDeniedTypeDecl, APIDroppedTypeDecl, APISuccessTypeDecl, InternalEntityTypeDecl, AbstractCollectionTypeDecl, TestAssociation, TaskConfiguration, AgentDecl } from "./assembly.js";
+import { APIDecl, APIResultTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FunctionInvokeDecl, InternalConceptTypeDecl, InvariantDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestriction, InvokeTemplateTypeRestrictionClause, LambdaDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, NamespaceFunctionDecl, NamespaceUsing, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, SomeTypeDecl, OptionTypeDecl, TemplateTermDeclExtraTag, InvokeParameterDecl, OkTypeDecl, FailTypeDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIDeniedTypeDecl, APIDroppedTypeDecl, APISuccessTypeDecl, InternalEntityTypeDecl, AbstractCollectionTypeDecl, TestAssociation, AgentDecl } from "./assembly.js";
 import { BuildLevel, CodeFileInfo, CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AllAttributes, CoreOnlyAttributes, KeywordStrings, KW__debug, KW_abort, KW_action, KW_agent, KW_api, KW_as, KW_assert, KW_chktest, KW_concept, KW_configs, KW_const, KW_datatype, KW_debug, KW_declare, KW_dispatch, KW_do, KW_elif, KW_else, KW_ensures, KW_entity, KW_enum, KW_env, KW_errtest, KW_event, KW_example, KW_fail, KW_false, KW_field, KW_fn, KW_function, KW_if, KW_inout, KW_invariant, KW_let, KW_match, KW_method, KW_namespace, KW_none, KW_of, KW_ok, KW_out, KW_out_q, KW_parallel, KW_pred, KW_provides, KW_recursive, KW_recursive_q, KW_ref, KW_release, KW_requires, KW_resource, KW_return, KW_safety, KW_self, KW_sequential, KW_slice, KW_softcheck, KW_some, KW_spec, KW_status, KW_switch, KW_task, KW_Task, KW_test, KW_this, KW_true, KW_type, KW_under, KW_using, KW_validate, KW_var, KW_when, KW_yield, LeftScanParens, ParenSymbols, RightScanParens, SpaceRequiredSymbols, SpecialNominalTypes, SpecialPathFormatTypes, SpecialStringFormatTypes, StandardSymbols, SYM_amp, SYM_arrow, SYM_at, SYM_bang, SYM_bangeq, SYM_bangeqeq, SYM_bar, SYM_bigarrow, SYM_colon, SYM_coloncolon, SYM_coma, SYM_div, SYM_dot, SYM_dotdotdot, SYM_eq, SYM_eqeq, SYM_eqeqeq, SYM_gt, SYM_gteq, SYM_hash, SYM_HOLE, SYM_implies, SYM_langle, SYM_lbrace, SYM_lbrack, SYM_lparen, SYM_lparenbar, SYM_lt, SYM_lteq, SYM_minus, SYM_negate, SYM_plus, SYM_positive, SYM_question, SYM_questionquestion, SYM_rangle, SYM_rbrace, SYM_rbrack, SYM_rparen, SYM_rparenbar, SYM_semicolon, SYM_times, TaskConfigs, TermRestrictions, KW_success } from "./parser_kw.js";
 
@@ -2974,56 +2974,24 @@ class Parser {
         }
     }
 
-    private parseITestGuard(): ITestGuard {
-        if(this.testFollows(SYM_lparen, TokenStrings.IdentifierName, SYM_eq)) {
-            this.consumeToken();
-            const binfo = this.parseBinderInfo();
-            this.ensureAndConsumeTokenAlways(SYM_eq, "binder in ITest guard");
-            const bexp = this.parseRValueInTopTestExpression();
-            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in ITest guard");
+    private parseITestGuard(bexp: Expression, srcname: string | undefined): ITestGuard {
+        if(this.testToken(SYM_at)) {
+            let stdbindname = "$_";
+            if(bexp instanceof AccessVariableExpression) {
+                stdbindname = "$" + bexp.srcname;
+            }
 
-            this.ensureAndConsumeTokenAlways(SYM_at, "binder in ITest guard");
+            this.consumeToken();
             const itest = this.parseITest() as ITest;
-            return new ITestBinderGuard(bexp, itest, new BinderInfo(binfo as string, false));
+            return new ITestBinderGuard(bexp, itest, new BinderInfo(srcname ?? stdbindname, srcname === undefined));
+        }
+        else if(this.checkITestFirstToken()) {
+            const itest = this.parseITest() as ITest;
+            return new ITestTypeGuard(bexp, itest);
         }
         else {
-            const isparened = this.testToken(SYM_lparen);
-            const bexp = this.parseRValueInTopTestExpression();
-            
-            if((this.testToken(SYM_at) || this.checkITestFirstToken()) && !isparened) {
-                this.recordErrorGeneral(bexp.sinfo, "ITest guard expression is missing parentheses");
-            }
-
-            if(this.testToken(SYM_at)) {
-                let stdbindname = "$_";
-                if(bexp instanceof AccessVariableExpression) {
-                    stdbindname = "$" + bexp.srcname;
-                }
-
-                this.consumeToken();
-                const itest = this.parseITest() as ITest;
-                return new ITestBinderGuard(bexp, itest, new BinderInfo(stdbindname, true));
-            }
-            else if(this.checkITestFirstToken()) {
-                const itest = this.parseITest() as ITest;
-                return new ITestTypeGuard(bexp, itest);
-            }
-            else {
-                return new ITestSimpleGuard(bexp);
-            }
+            return new ITestSimpleGuard(bexp);
         }
-    }
-
-    private XparseITestGuardSet(): ITestGuardSet {
-        const lg = this.parseITestGuard();
-        let guards = [lg];
-
-        while (this.testToken(SYM_ampamp)) {
-            this.consumeToken();
-            guards.push(this.parseITestGuard());
-        }
-
-        return new ITestGuardSet(guards);
     }
 
     private parseInvokeTemplateArguments() {
@@ -4286,47 +4254,6 @@ class Parser {
         return [args, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo())];
     }
 
-    private parseTaskConfigs(config: TaskConfiguration)  {
-        while(this.testToken(TokenStrings.IdentifierName) && TaskConfigs.includes(this.peekToken().data as string)) {
-            const sinfo = this.peekToken().getSourceInfo();
-
-            const cname = this.consumeTokenAndGetValue();
-            this.ensureAndConsumeTokenAlways(SYM_eq, "task configs section");
-
-            if(cname === "priority") {
-                this.ensureToken(TokenStrings.IdentifierName, "task configs section");
-                const pstr = this.consumeTokenAndGetValue();
-                if(!["immediate", "fast", "normal", "longrunning", "background", "optional"].includes(pstr)) {
-                    this.recordErrorGeneral(sinfo, `Invalid task priority -- ${pstr}`);
-                }
-                    
-                config.priority = pstr as "immediate" | "fast" | "normal" | "longrunning" | "background" | "optional";
-            }
-            else if(cname === "retry") {
-                this.ensureAndConsumeTokenAlways(SYM_lparen, "task configs section");
-                this.ensureToken(TokenStrings.NumberinoInt, "task configs section");
-                const retrycount = Number.parseInt(this.consumeTokenAndGetValue());
-                this.ensureAndConsumeTokenAlways(SYM_coma, "task configs section");
-                this.ensureToken(TokenStrings.NumberinoInt, "task configs section");
-                const retrydelay = Number.parseInt(this.consumeTokenAndGetValue());
-                this.ensureAndConsumeTokenAlways(TokenStrings.IdentifierName, "ms value");
-                this.ensureAndConsumeTokenAlways(SYM_rparen, "task configs section");
-
-                config.retry = { tries: retrycount, delay: retrydelay };
-            }
-            else if(cname === "timeout") {
-                this.ensureToken(TokenStrings.NumberinoInt, "task configs section");
-                const msexp = Number.parseInt(this.consumeTokenAndGetValue());
-                this.ensureAndConsumeTokenAlways(TokenStrings.IdentifierName, "ms value");
-
-                config.timeout = msexp;
-            }
-            else {
-                this.recordErrorGeneral(sinfo, `Unknown task config -- ${cname}`);
-            }
-        }
-    }
-
     private parseTaskRunExpression(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std"): Expression {
         if(execmode !== "std") {
             this.recordErrorGeneral(sinfo, "Parallel/Sequential are not allowed on single Task::run");
@@ -4334,8 +4261,6 @@ class Parser {
 
         this.consumeToken(); //<
         const task = this.parseNominalType();
-        const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
         this.consumeToken(); //>
 
         const [args, envexp] = this.parseTaskArguments();
@@ -4344,13 +4269,7 @@ class Parser {
     }
 
     private parseTaskMultiExpression(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std"): Expression {
-        const tasks = this.parseListOf<[TypeSignature, TaskConfiguration]>("Task multi types", SYM_langle, SYM_rangle, SYM_coma, () => {
-            const task = this.parseNominalType();
-            const configs = new TaskConfiguration(undefined, undefined, undefined);
-            this.parseTaskConfigs(configs);
-
-            return [task, configs];
-        });
+        const tasks = this.parseListOf<TypeSignature>("Task multi types", SYM_langle, SYM_rangle, SYM_coma, () => this.parseNominalType());
 
         const args = this.parseListOf<[Expression[], EnvironmentGenerationExpression]>("Task multi arguments", SYM_lparen, SYM_rparen, SYM_semicolon, () => {
             return this.parseTaskArguments();
@@ -4362,8 +4281,6 @@ class Parser {
     private parseTaskAllExpression(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std"): Expression {
         this.consumeToken(); //<
         const task = this.parseNominalType();
-        const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
         this.consumeToken(); //>
 
         this.ensureAndConsumeTokenAlways(SYM_lparen, "Task all expression");
@@ -4374,17 +4291,11 @@ class Parser {
         const argl = this.parseExpression();
         this.ensureAndConsumeTokenAlways(SYM_rparen, "Task all expression");
 
-        return new TaskAllExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()), configs);
+        return new TaskAllExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()));
     }
 
     private parseTaskDashStyleExpression(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", isany: boolean): Expression {
-        const tasks = this.parseListOf<[TypeSignature, TaskConfiguration]>("Task dash types", SYM_langle, SYM_rangle, SYM_coma, () => {
-            const task = this.parseNominalType();
-            const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
-
-            return [task, configs];
-        });
+        const tasks = this.parseListOf<TypeSignature>("Task dash types", SYM_langle, SYM_rangle, SYM_coma, () => this.parseNominalType());
 
         const args = this.parseListOf<[Expression[], EnvironmentGenerationExpression]>("Task dash arguments", SYM_lparen, SYM_rparen, SYM_semicolon, () => {
             return this.parseTaskArguments();
@@ -4401,8 +4312,6 @@ class Parser {
     private parseTaskRaceStyleExpression(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", isany: boolean): Expression {
         this.consumeToken(); //<
         const task = this.parseNominalType();
-        const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
         this.consumeToken(); //>
 
         this.ensureAndConsumeTokenAlways(SYM_lparen, "Task race expression");
@@ -4414,10 +4323,10 @@ class Parser {
         this.ensureAndConsumeTokenAlways(SYM_rparen, "Task race expression");
 
         if(!isany) {
-            return new TaskRaceExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()), configs);
+            return new TaskRaceExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()));
         }
         else {
-            return new TaskRaceAnyExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()), configs);
+            return new TaskRaceAnyExpression(sinfo, execmode, task, argl, envexp ?? new EmptyEnvironmentExpression(this.peekToken().getSourceInfo()));
         }
     }
 
@@ -4443,14 +4352,10 @@ class Parser {
         this.ensureToken(TokenStrings.IdentifierName, "api scoped expression");
         const api = this.parseIdentifierAsStdVariable();
 
-        const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
-
         const targs = this.parseInvokeTemplateArguments();
-
         const [args, envexp] = this.parseTaskArguments();
 
-        return new APIInvokeExpression(sinfo, (nscope ?? this.env.currentNamespace).fullnamespace, api, targs, args, envexp, configs);
+        return new APIInvokeExpression(sinfo, (nscope ?? this.env.currentNamespace).fullnamespace, api, targs, args, envexp);
     }
 
     private parseAgentInvokeExpression(): AgentInvokeExpression {
@@ -4474,20 +4379,29 @@ class Parser {
 
         this.ensureToken(TokenStrings.IdentifierName, "agent scoped expression");
         const api = this.parseIdentifierAsStdVariable();
-
-        const configs = new TaskConfiguration(undefined, undefined, undefined);
-        this.parseTaskConfigs(configs);
         
         const targs = this.parseInvokeTemplateArguments();
-
         const [args, envexp] = this.parseTaskArguments();
 
-        return new AgentInvokeExpression(sinfo, (nscope ?? this.env.currentNamespace).fullnamespace, api, targs, args, envexp, configs);
+        return new AgentInvokeExpression(sinfo, (nscope ?? this.env.currentNamespace).fullnamespace, api, targs, args, envexp);
+    }
+
+    private parseLogicLHSExp(): Expression {
+        if(this.testToken(KW_ref)) {
+            return this.parseRefRValueExpression();
+        }
+        else if(this.testToken(KW_do)) {
+            return this.parseTaskActionRValueExpression();
+        }
+        else {
+            return this.parseExpression();
+        }
     }
 
     private parseChkLogicExpression(): ChkLogicExpression {
         const sinfo = this.peekToken().getSourceInfo();
 
+        xxxx;
         const cle = this.parseITestGuardSet();
 
         if(this.testToken(SYM_implies)) {
@@ -5271,9 +5185,13 @@ class Parser {
         const sinfo = this.peekToken().getSourceInfo();
 
         this.ensureAndConsumeTokenAlways(KW_if, "if statement cond");
-        this.ensureToken(SYM_lparen, "if statement cond"); //always need parens here
-
+        this.ensureAndConsumeTokenAlways(SYM_lparen, "if statement cond"); //always need parens here
+        xxxx; //check for optional binder name here
         const itest = this.parseITestGuardSet();
+        this.ensureAndConsumeTokenAlways(SYM_rparen, "if statement cond");
+
+        xxxx; //check for binder 
+
         const ifbody = this.parseScopedBlockStatement();
 
         let conds: {cond: Expression, block: BlockStatement}[] = [];
@@ -5312,6 +5230,8 @@ class Parser {
     private parseSwitchStatement(): Statement {
         const sinfo = this.peekToken().getSourceInfo();
         
+        xxxx; //TODO: multi-switch
+
         this.ensureAndConsumeTokenAlways(KW_switch, "switch statement dispatch value");
 
         this.ensureAndConsumeTokenAlways(SYM_lparen, "switch statement dispatch value");
@@ -5346,16 +5266,16 @@ class Parser {
         if(this.testFollows(SYM_lparen, TokenStrings.IdentifierName, SYM_eq)) {
             this.consumeToken();
             const binfo = this.parseBinderInfo();
-            this.ensureAndConsumeTokenAlways(SYM_eq, "binder in ITest guard");
+            this.ensureAndConsumeTokenAlways(SYM_eq, "binder in guard");
             const bexp = this.parseRValueInTopTestExpression();
-            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in ITest guard");
+            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
 
             return [binfo as string, bexp];
         }
         else {
-            this.ensureAndConsumeTokenAlways(SYM_lparen, "binder in ITest guard");
+            this.ensureAndConsumeTokenAlways(SYM_lparen, "binder in guard");
             const bexp = this.parseRValueInTopTestExpression();
-            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in ITest guard");
+            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
 
             let stdbindname = "$_";
             if(bexp instanceof AccessVariableExpression) {
@@ -5369,6 +5289,8 @@ class Parser {
     private parseMatchStatement(): Statement {
         const sinfo = this.peekToken().getSourceInfo();
         
+        xxxx; //TODO: multi-match and where
+
         this.ensureAndConsumeTokenAlways(KW_match, "match statement dispatch value");
         const sguard = this.parseMatchOrDispatchGuard();
 

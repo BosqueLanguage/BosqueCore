@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { FullyQualifiedNamespace, AutoTypeSignature, RecursiveAnnotation, TypeSignature, LambdaTypeSignature, NominalTypeSignature } from "./type.js";
 
 import { CodeFormatter, SourceInfo } from "./build_decls.js";
-import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TaskConfiguration, TypeFunctionDecl } from "./assembly.js";
+import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TypeFunctionDecl } from "./assembly.js";
 
 class BinderInfo {
     readonly srcname: string; //the name in the source code
@@ -143,23 +143,6 @@ class ITestSimpleGuard extends ITestGuard {
     emit(mustparens: boolean, fmt: CodeFormatter): string {
         let ee = this.exp.emit(true, fmt);
         return mustparens ? `(${ee})` : ee;
-    }
-}
-
-class ITestGuardSet {
-    readonly guards: ITestGuard[];
-
-    constructor(guards: ITestGuard[]) {
-        this.guards = guards;
-    }
-
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        if(this.guards.length === 1) {
-            return this.guards[0].emit(mustparens, fmt);
-        }
-        else {
-            return this.guards.map((g) => g.emit(false, fmt)).join(" && ");
-        }
     }
 }
 
@@ -1822,48 +1805,34 @@ abstract class TaskInvokeExpression extends Expression {
     constructor(tag: ExpressionTag, sinfo: SourceInfo) {
         super(tag, sinfo);
     }
-
-    static emitconfigs(configs: TaskConfiguration, fmt: CodeFormatter): string {
-        const ccf = configs.emit();
-        
-        if(ccf === undefined) {
-            return "";
-        }
-        else {
-            return `[${ccf}]`;
-        }
-    }
 }
 
 class TaskRunExpression extends TaskInvokeExpression {
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression[];
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, task: TypeSignature, args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, task: TypeSignature, args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRunExpression, sinfo);
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `Task::run<${this.task.emit()}${configs}>(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `Task::run<${this.task.emit()}>(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
 class TaskMultiExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskMultiExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1871,10 +1840,7 @@ class TaskMultiExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1890,34 +1856,31 @@ class TaskMultiExpression extends TaskInvokeExpression {
 class TaskAllExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskAllExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::all<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::all<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
 class TaskDashExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskDashExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1925,10 +1888,7 @@ class TaskDashExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1943,10 +1903,10 @@ class TaskDashExpression extends TaskInvokeExpression {
 
 class TaskDashAnyExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskDashAnyExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1954,10 +1914,7 @@ class TaskDashAnyExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1973,50 +1930,44 @@ class TaskDashAnyExpression extends TaskInvokeExpression {
 class TaskRaceExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRaceExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::race<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::race<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
 class TaskRaceAnyExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRaceAnyExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::raceAny<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::raceAny<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
@@ -2025,30 +1976,27 @@ class APIInvokeExpression extends Expression {
     readonly api: string;
     readonly terms: TypeSignature[];
     readonly args: Expression[];
-    readonly configs: TaskConfiguration;
     readonly envexp: EnvironmentGenerationExpression;
 
     monoinvid: number | undefined = undefined;
     resolvedAPI: APIDecl | undefined = undefined;
     
-    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, api: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, api: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.APIInvokeExpression, sinfo);
         this.ns = ns;
         this.api = api;
         this.terms = terms;
         this.args = args;
         this.envexp = envexp;
-        this.configs = configs;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
         const nsstr = this.ns.emit() + "::";
         const termstr = this.terms.length > 0 ? `<${this.terms.map((t) => t.emit()).join(", ")}>` : "";
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `api ${nsstr}${this.api}${configs}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `api ${nsstr}${this.api}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
@@ -2057,30 +2005,28 @@ class AgentInvokeExpression extends Expression {
     readonly agent: string;
     readonly terms: TypeSignature[];
     readonly args: Expression[];
-    readonly configs: TaskConfiguration;
     readonly envexp: EnvironmentGenerationExpression;
 
     monoinvid: number | undefined = undefined;
     resolvedAgent: AgentDecl | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, agent: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, agent: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.AgentInvokeExpression, sinfo);
         this.ns = ns;
         this.agent = agent;
         this.terms = terms;
         this.args = args;
         this.envexp = envexp;
-        this.configs = configs;
+        // this.configs = configs;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
         const nsstr = this.ns.emit() + "::";
         const termstr = this.terms.length > 0 ? `<${this.terms.map((t) => t.emit()).join(", ")}>` : "";
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `agent ${nsstr}${this.agent}${configs}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `agent ${nsstr}${this.agent}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
@@ -2102,12 +2048,12 @@ abstract class ChkLogicExpression {
 class ChkLogicImpliesExpression extends ChkLogicExpression {
     readonly sinfo: SourceInfo;
 
-    readonly lhs: ITestGuardSet;
+    readonly lhs: ITestGuard;
     readonly rhs: Expression;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, lhs: ITestGuardSet, rhs: Expression) {
+    constructor(sinfo: SourceInfo, lhs: ITestGuard, rhs: Expression) {
         super(ChkLogicExpressionTag.ChkLogicImpliesExpression);
 
         this.sinfo = sinfo;
@@ -2136,7 +2082,7 @@ class ChkLogicBaseExpression extends ChkLogicExpression {
 
 enum RValueExpressionTag {
     ConditionalValueExpression = "ConditionalValueExpression",
-    ShortCircuitAssignRHSExpression = "ShortCircuitAssignRHSExpression",
+    AndValueExpression = "AndValueExpression",
     BaseExpression = "BaseExpression"
 }
 
@@ -2155,14 +2101,14 @@ abstract class RValueExpression {
 class ConditionalValueExpression extends RValueExpression {
     readonly sinfo: SourceInfo;
 
-    readonly guardset: ITestGuardSet;
+    readonly guardset: ITestGuard;
 
     readonly trueValue: Expression
     readonly falseValue: Expression;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, guardset: ITestGuardSet, trueValue: Expression, falseValue: Expression) {
+    constructor(sinfo: SourceInfo, guardset: ITestGuard, trueValue: Expression, falseValue: Expression) {
         super(RValueExpressionTag.ConditionalValueExpression);
 
         this.sinfo = sinfo;
@@ -2179,27 +2125,27 @@ class ConditionalValueExpression extends RValueExpression {
     }
 }
 
-class ShortCircuitAssignRHSExpression extends RValueExpression {
-    readonly exp: Expression; //Can be a RHS expression too
-    readonly itest: ITest;
-    readonly failexp: Expression | undefined;
+class AndValueExpression extends RValueExpression {
+    readonly sinfo: SourceInfo;
 
-    bbinds: TypeTestBindInfo[] = [];
+    readonly guardvalue: ITestGuard;
+    readonly andvalue: Expression
 
-    constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
-        super(RValueExpressionTag.ShortCircuitAssignRHSExpression);
-        this.exp = exp;
-        this.itest = itest;
-        this.failexp = failexp;
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, guardvalue: ITestGuard, andvalue: Expression) {
+        super(RValueExpressionTag.AndValueExpression);
+
+        this.sinfo = sinfo;
+
+        this.guardvalue = guardvalue;
+
+        this.andvalue = andvalue;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        if(this.failexp === undefined) {
-            return `${this.exp.emit(true, fmt)} ?@${this.itest.emit(fmt)}`;
-        }
-        else {
-            return `${this.exp.emit(true, fmt)} ?@${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
-        }
+        const ttest = this.guardvalue.emit(false, fmt);
+        return `${ttest} ?& ${this.andvalue.emit(true, fmt)}`;
     }
 }
 
@@ -2209,6 +2155,60 @@ class BaseRValueExpression extends RValueExpression {
     constructor(exp: Expression) {
         super(RValueExpressionTag.BaseExpression);
 
+        this.exp = exp;
+    }
+
+    emit(toplevel: boolean, fmt: CodeFormatter): string {
+        return this.exp.emit(true, fmt);
+    }
+}
+
+enum AssignRValueExpressionTag {
+    ShortCircuitAssignRHSExpression = "ShortCircuitAssignRHSExpression",
+    BaseAssignRHSExpression = "BaseAssignRHSExpression"
+}
+
+abstract class AssignRValueExpression {
+    readonly tag: AssignRValueExpressionTag;
+    
+    rtype: TypeSignature | undefined = undefined;
+
+    constructor(tag: AssignRValueExpressionTag) {
+        this.tag = tag;
+    }
+
+    abstract emit(toplevel: boolean, fmt: CodeFormatter): string;
+}
+
+class ShortCircuitAssignRHSExpression extends AssignRValueExpression {
+    readonly exp: Expression; //Can be a RHS expression too
+    readonly itest: ITest;
+    readonly failexp: Expression | undefined;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
+        super(AssignRValueExpressionTag.ShortCircuitAssignRHSExpression);
+        this.exp = exp;
+        this.itest = itest;
+        this.failexp = failexp;
+    }
+
+    emit(toplevel: boolean, fmt: CodeFormatter): string {
+        if(this.failexp === undefined) {
+            return `${this.exp.emit(true, fmt)} ?*${this.itest.emit(fmt)}`;
+        }
+        else {
+            return `${this.exp.emit(true, fmt)} ?*${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
+        }
+    }
+}
+
+class BaseAssignRHSExpression extends AssignRValueExpression {
+    readonly exp: Expression;
+
+    constructor(exp: Expression) {
+        super(AssignRValueExpressionTag.BaseAssignRHSExpression);
         this.exp = exp;
     }
 
@@ -2325,9 +2325,9 @@ class VariableInitializationStatement extends Statement {
     readonly name: string;
     readonly vtype: TypeSignature; //maybe Auto
     actualtype: TypeSignature | undefined = undefined;
-    readonly exp: RValueExpression;
+    readonly exp: AssignRValueExpression;
 
-    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: RValueExpression) {
+    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: AssignRValueExpression) {
         super(StatementTag.VariableInitializationStatement, sinfo);
         this.vkind = vkind;
         this.name = name;
@@ -2346,9 +2346,9 @@ class VariableMultiInitializationStatement extends Statement {
     readonly vkind: "var" | "ref" | "let";
     readonly decls: {name: string, vtype: TypeSignature}[]; //maybe Auto
     actualtypes: TypeSignature[] = [];
-    readonly exp: RValueExpression | Expression[]; //could be a single expression of type EList or multiple expressions
+    readonly exp: Expression | Expression[]; //could be a single expression of type EList or multiple expressions
 
-    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", decls: {name: string, vtype: TypeSignature}[], exp: RValueExpression | Expression[]) {
+    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", decls: {name: string, vtype: TypeSignature}[], exp: Expression | Expression[]) {
         super(StatementTag.VariableMultiInitializationStatement, sinfo);
         this.vkind = vkind;
         this.decls = decls;
@@ -2366,9 +2366,9 @@ class VariableMultiInitializationStatement extends Statement {
 class VariableAssignmentStatement extends Statement {
     readonly name: string;
     vtype: TypeSignature | undefined = undefined;
-    readonly exp: RValueExpression;
+    readonly exp: AssignRValueExpression;
 
-    constructor(sinfo: SourceInfo, name: string, exp: RValueExpression) {
+    constructor(sinfo: SourceInfo, name: string, exp: AssignRValueExpression) {
         super(StatementTag.VariableAssignmentStatement, sinfo);
         this.name = name;
         this.exp = exp;
@@ -2382,9 +2382,9 @@ class VariableAssignmentStatement extends Statement {
 class VariableMultiAssignmentStatement extends Statement {
     readonly names: string[];
     vtypes: TypeSignature[] = [];
-    readonly exp: RValueExpression | Expression[]; //could be a single expression of type EList or multiple expressions
+    readonly exp: Expression | Expression[]; //could be a single expression of type EList or multiple expressions
 
-    constructor(sinfo: SourceInfo, names: string[], exp: RValueExpression | Expression[]) {
+    constructor(sinfo: SourceInfo, names: string[], exp: Expression | Expression[]) {
         super(StatementTag.VariableMultiAssignmentStatement, sinfo);
         this.names = names;
         this.exp = exp;
@@ -2409,6 +2409,8 @@ class ReturnVoidStatement extends Statement {
 }
 
 class ReturnSingleStatement extends Statement {
+    xxxx; //todo wtirch to ReturnRValueExpression
+    
     readonly value: RValueExpression;
     rtype: TypeSignature | undefined = undefined;
 
@@ -2947,7 +2949,8 @@ export {
     HoleExpression,
     MapEntryConstructorExpression,
     ChkLogicExpressionTag, ChkLogicExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
-    RValueExpressionTag, RValueExpression, ConditionalValueExpression, ShortCircuitAssignRHSExpression, BaseRValueExpression,
+    RValueExpressionTag, RValueExpression, ConditionalValueExpression, AndValueExpression, BaseRValueExpression,
+    AssignRValueExpressionTag, AssignRValueExpression, ShortCircuitAssignRHSExpression, BaseAssignRHSExpression,
     EnvironmentGenerationExpressionTag, EnvironmentGenerationExpression, ErrorEnvironmentExpression, EmptyEnvironmentExpression, InitializeEnvironmentExpression, CurrentEnvironmentExpression,
     TaskRunExpression, TaskMultiExpression, TaskDashExpression, TaskDashAnyExpression, TaskAllExpression, TaskRaceExpression, TaskRaceAnyExpression,
     APIInvokeExpression, AgentInvokeExpression,

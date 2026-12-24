@@ -120,32 +120,6 @@ class InvokeTemplateTypeRestriction {
     }
 }
 
-class TaskConfiguration {
-    timeout: number | undefined;
-    retry: {delay: number, tries: number} | undefined;
-    priority: "immediate" | "fast" | "normal" | "longrunning" | "background" | "optional" | undefined;
-
-    constructor(timeout: number | undefined, retry: {delay: number, tries: number} | undefined, priority: "immediate" | "fast" | "normal" | "longrunning" | "background" | "optional" | undefined) {
-        this.timeout = timeout;
-        this.retry = retry;
-        this.priority = priority;
-    }
-
-    emit(): string | undefined {
-        if(this.priority === undefined && this.retry === undefined && this.timeout === undefined) {
-            return undefined;
-        }
-
-        const cs = [
-            this.timeout !== undefined ? `timeout=${this.timeout}ms` : undefined,
-            this.retry !== undefined ? `retry=(${this.retry.tries}@${this.retry.delay}ms)` : undefined,
-            this.priority !== undefined ? `priority=${this.priority}` : undefined
-        ].filter((c) => c !== undefined) as string[];
-
-        return cs.join(", ");
-    }
-}
-
 abstract class AbstractDecl {
     readonly file: string;
     readonly sinfo: SourceInfo;
@@ -1232,8 +1206,6 @@ class APIDecl extends AbstractCoreDecl {
     readonly preconditions: PreConditionDecl[];
     readonly postconditions: PostConditionDecl[];
 
-    readonly configs: TaskConfiguration;
-
     readonly statusinfo: TypeSignature[];
     readonly envreqs: EnvironmentVariableInformation[];
     readonly resourcereqs: ResourceInformation;
@@ -1242,7 +1214,7 @@ class APIDecl extends AbstractCoreDecl {
 
     resolvename: string | undefined = undefined;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], configs: TaskConfiguration, statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
         super(file, sinfo, attributes, name);
 
         this.terms = terms;
@@ -1252,8 +1224,6 @@ class APIDecl extends AbstractCoreDecl {
 
         this.preconditions = preconds;
         this.postconditions = postconds
-
-        this.configs = configs;
 
         this.statusinfo = statusinfo;
         this.envreqs = envreqs;
@@ -1275,11 +1245,6 @@ class APIDecl extends AbstractCoreDecl {
             postc = this.postconditions.map((pc) => fmt.indent(pc.emit(fmt)));
         }
 
-        let configs: string[] = [];
-        if(this.configs.priority !== undefined || this.configs.retry !== undefined || this.configs.timeout !== undefined) {
-            configs = [fmt.indent(`configs { ${this.configs.emit()} }`)];
-        }
-
         let status: string[] = [];
         if(this.statusinfo.length !== 0) {
             status = [fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)];
@@ -1298,11 +1263,11 @@ class APIDecl extends AbstractCoreDecl {
         }
 
         fmt.indentPop();
-        if(prec.length === 0 && postc.length === 0 && configs.length === 0 && status.length === 0 && evs.length === 0) {
+        if(prec.length === 0 && postc.length === 0 && status.length === 0 && evs.length === 0) {
             return undefined;
         }
         else {
-            return [...prec, ...postc, ...configs, ...status, ...evs, ...resources].join("\n");
+            return [...prec, ...postc, ...status, ...evs, ...resources].join("\n");
         }
     }
 
@@ -1328,8 +1293,6 @@ class AgentDecl extends AbstractCoreDecl {
     readonly preconditions: PreConditionDecl[];
     readonly postconditions: PostConditionDecl[];
 
-    readonly configs: TaskConfiguration;
-
     readonly statusinfo: TypeSignature[];
     readonly envreqs: EnvironmentVariableInformation[];
     readonly resourcereqs: ResourceInformation;
@@ -1338,7 +1301,7 @@ class AgentDecl extends AbstractCoreDecl {
 
     resolvename: string | undefined = undefined;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], configs: TaskConfiguration, statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
         super(file, sinfo, attributes, name);
 
         this.terms = terms;
@@ -1348,8 +1311,6 @@ class AgentDecl extends AbstractCoreDecl {
 
         this.preconditions = preconds;
         this.postconditions = postconds
-
-        this.configs = configs;
 
         this.statusinfo = statusinfo;
         this.envreqs = envreqs;
@@ -1371,11 +1332,6 @@ class AgentDecl extends AbstractCoreDecl {
             postc = this.postconditions.map((pc) => fmt.indent(pc.emit(fmt)));
         }
 
-        let configs: string[] = [];
-        if(this.configs.priority !== undefined || this.configs.retry !== undefined || this.configs.timeout !== undefined) {
-            configs = [fmt.indent(`configs { ${this.configs.emit()} }`)];
-        }
-
         let status: string[] = [];
         if(this.statusinfo.length !== 0) {
             status = [fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)];
@@ -1394,11 +1350,11 @@ class AgentDecl extends AbstractCoreDecl {
         }
 
         fmt.indentPop();
-        if(prec.length === 0 && postc.length === 0 && configs.length === 0 && status.length === 0 && evs.length === 0) {
+        if(prec.length === 0 && postc.length === 0 && status.length === 0 && evs.length === 0) {
             return undefined;
         }
         else {
-            return [...prec, ...postc, ...configs, ...status, ...evs, ...resources].join("\n");
+            return [...prec, ...postc, ...status, ...evs, ...resources].join("\n");
         }
     }
 
@@ -1417,8 +1373,6 @@ class AgentDecl extends AbstractCoreDecl {
 class TaskDecl extends AbstractNominalTypeDecl {
     readonly fields: MemberFieldDecl[] = [];
     readonly actions: TaskActionDecl[] = [];
-
-    readonly configs: TaskConfiguration = new TaskConfiguration(undefined, undefined, undefined);
 
     readonly statusinfo: TypeSignature[] = [];
     readonly envreqs: EnvironmentVariableInformation[] = [];
@@ -1439,11 +1393,6 @@ class TaskDecl extends AbstractNominalTypeDecl {
 
         fmt.indentPush();
         const mg: string[][] = [];
-        
-        const confstr = this.configs.emit();
-        if(confstr !== undefined) {
-            mg.push([fmt.indent(`configs { ${confstr} }`)]);
-        }
 
         if(this.statusinfo.length !== 0) {
             mg.push([fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)]);
@@ -1974,8 +1923,7 @@ export {
     MIN_SAFE_INT, MAX_SAFE_INT, MAX_SAFE_NAT, MIN_SAFE_CHK_INT, MAX_SAFE_CHK_INT, MAX_SAFE_CHK_NAT,
     WELL_KNOWN_RETURN_VAR_NAME, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RESULT_EVENT_NAME,
     TemplateTermDeclExtraTag, AllTemplateTermDeclExtraTags,
-    TemplateTermDecl, TypeTemplateTermDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestrictionClause, InvokeTemplateTypeRestriction, 
-    TaskConfiguration,
+    TemplateTermDecl, TypeTemplateTermDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestrictionClause, InvokeTemplateTypeRestriction,
     AbstractDecl, 
     ConditionDecl, PreConditionDecl, PostConditionDecl, InvariantDecl, ValidateDecl,
     DeclarationAttibute, AbstractCoreDecl,
