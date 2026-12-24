@@ -65,6 +65,32 @@ namespace ᐸRuntimeᐳ
 		{ 
 			return (addr >> shift) & PageTable::MASK; 
 		}
+	private:
+		class LevelIterator {
+		public: 
+			void** itr;
+			void** next;
+			
+			LevelIterator(uintptr_t _addr, void** start): 
+				itr(start), next(nullptr),
+				addr(_addr),
+				shift(PageTable::VIRTUAL_ADDR_SIZE - PageTable::BITS_PER_LEVEL) 
+			{
+				this->next = this->itr + this->index();
+			}
+			bool done() const { return this->shift == GC_BITS_IN_ADDR_FOR_PAGE; }
+			LevelIterator& operator++()
+			{
+				this->itr = this->next; 
+				this->shift -= PageTable::BITS_PER_LEVEL;
+				this->next = this->itr + LevelIterator::index();
+				return *this;
+			}
+		private:
+			uintptr_t addr;
+			int shift;
 
+			int index() const { return (this->addr >> this->shift) & PageTable::MASK; }
+		};
 	};
 }
