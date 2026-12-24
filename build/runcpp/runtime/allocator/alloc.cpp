@@ -2,10 +2,6 @@
 
 namespace ᐸRuntimeᐳ
 {
-    thread_local AllocatorThreadLocalInfo tl_alloc_info;
-    AllocatorGlobalInfo g_alloc_info;
-	SupportPageManager g_support_page_manager;
-
     PageInfo* PageInfo::setPageMetaData(void* vpp, GCAllocatorImpl* gcalloc, std::thread::id threadid)
     {
         PageInfo* pp = (PageInfo*)vpp;
