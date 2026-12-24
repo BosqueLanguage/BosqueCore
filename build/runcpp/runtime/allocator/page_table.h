@@ -23,9 +23,8 @@ namespace ᐸRuntimeᐳ
 			else {
 				this->insertSlow(naddr);
 			}
-#ifdef GC_VALIDATE
-			this->entries.push_back(addr);
-#endif
+
+			GC_IF_ENABLED(GC_VALIDATE, this->entries.push_back(addr));
 		}
 		bool contains(void* addr)
 		{
@@ -76,6 +75,7 @@ namespace ᐸRuntimeᐳ
 				addr(_addr),
 				shift(PageTable::VIRTUAL_ADDR_SIZE - PageTable::BITS_PER_LEVEL) 
 			{
+				assert(this->itr != nullptr);
 				this->next = this->itr + this->index();
 			}
 			bool done() const { return this->shift == GC_BITS_IN_ADDR_FOR_PAGE; }

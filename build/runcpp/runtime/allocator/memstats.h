@@ -99,7 +99,8 @@ namespace ᐸRuntimeᐳ
         CollectionDataInfo collectstats{};
         HeapStats heapstats{};
 
-        size_t totalpages = 0;
+        size_t totalgcpages = 0;
+		size_t totalsupportpages = 0;
 
         size_t collectioncount = 0;
         size_t totalallocs = 0;
@@ -107,14 +108,20 @@ namespace ᐸRuntimeᐳ
 
         void processallocpage()
         {
-            this->totalpages += 1;
+            this->totalgcpages += 1;
         }
+
 
         void processalloc(size_t bytes) 
         {
             this->totalallocs += 1;
             this->totalbytes += bytes;
         }
+
+		void processsupportpage()
+		{
+			this->totalsupportpages += 1;
+		}
 
         void processcollect(struct timespec tstart, struct timespec twalkdone, struct timespec trcdone, struct timespec tend) 
         {
@@ -137,7 +144,8 @@ namespace ᐸRuntimeᐳ
 
             out << "MEMSTATS: Total Time: " << this->totalstats.timetotal_us / 1000 << "ms, Young Time: " << this->totalstats.young_time_us / 1000 << "ms, RC Time: " << this->totalstats.rc_time_us / 1000 << "ms" << std::endl;
             out << "Collection (Approx) Distribution -- Min: " << min_time << "us, Max: " << max_time << "us, Avg: " << avg_time << "us" << std::endl;
-            out << "Total Pages: " << this->totalpages << ", Total Collections: " << this->collectioncount << ", Total Allocations: " << this->totalallocs << ", Total Bytes: " << this->totalbytes << std::endl;
+            out << "Total GC Pages: " << this->totalgcpages << ", Total Collections: " << this->collectioncount << ", Total Allocations: " << this->totalallocs << ", Total Bytes: " << this->totalbytes << std::endl;
+			out << "Total Support Pages: " << this->totalsupportpages << std::endl;
 
 #if GC_METRICS_DETAILED
             const CollectionDataInfo& stats = this->collectstats;

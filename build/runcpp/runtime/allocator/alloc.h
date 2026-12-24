@@ -406,7 +406,6 @@ namespace ᐸRuntimeᐳ
 			// pre-allocate a reasonable amount of pages
 			this->reserve(1000);
 		}
-		~SupportPageManager() { this->empty_pages.clear(); }
 
 		void* allocate()
 		{
@@ -416,6 +415,9 @@ namespace ᐸRuntimeᐳ
 
 			void* const page = this->empty_pages.back();
 			this->empty_pages.pop_back();
+
+            assert((uintptr_t)page >= this->minpageaddr);
+            assert((uintptr_t)page < this->maxpageaddr);
 
 			assert(page != nullptr);
 

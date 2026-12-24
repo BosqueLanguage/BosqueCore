@@ -309,6 +309,8 @@ namespace ᐸRuntimeᐳ
 			void* const page = 
 				g_alloc_info.allocateFreshPage(this->minpageaddr, this->maxpageaddr);
 			this->empty_pages.push_back(page);
+
+			GC_IF_ENABLED(GC_METRICS, g_memstats.processsupportpage());
 		}
 	}
 
