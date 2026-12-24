@@ -6,6 +6,12 @@ namespace ᐸRuntimeᐳ
 {
 	class PageTable {
 	public:
+#ifdef GC_VALIDATE
+		// iterating over a vector is much easier than a page table as we would
+		// need to do dfs and manually construct every address
+		// if necessary we can manually implement an iterator that does this
+		std::vector<void*> entries;
+#endif
 		PageTable();
 		void insert(void* addr)
 		{
@@ -17,6 +23,9 @@ namespace ᐸRuntimeᐳ
 			else {
 				this->insertSlow(naddr);
 			}
+#ifdef GC_VALIDATE
+			this->entries.push_back(addr);
+#endif
 		}
 		bool contains(void* addr)
 		{

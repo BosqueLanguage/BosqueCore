@@ -81,7 +81,8 @@ namespace ᐸRuntimeᐳ
 		}
 		else {
 			while(addr == MAP_FAILED) {
-				assert(max_addr < AllocatorGlobalInfo::max_allocatable_page_address); //We have exhausted our deterministic address space -- need to increase the range
+				//We have exhausted our deterministic address space -- need to increase the range
+				assert(max_addr < AllocatorGlobalInfo::max_allocatable_page_address);
 
 				addr = mmap((void*)max_addr, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, 0, 0);
 				max_addr += GC_PAGE_SIZE;
