@@ -17,7 +17,7 @@ namespace ᐸRuntimeᐳ
 		{
 			const uint64_t path = PageTable::path(addr);	
 			if(this->last_insert_path == path) {
-				const uint64_t idx = PageTable::index(addr, GC_BITS_IN_ADDR_FOR_PAGE);
+				const size_t idx = PageTable::index(addr, GC_BITS_IN_ADDR_FOR_PAGE);
 				this->last_insert_page[idx] = (void*)1;
 			}
 			else {
@@ -30,7 +30,7 @@ namespace ᐸRuntimeᐳ
 		{
 			const uint64_t path = PageTable::path(addr);
 			if(this->last_contains_path == path) {
-				const uint64_t idx = PageTable::index(addr, GC_BITS_IN_ADDR_FOR_PAGE);
+				const size_t idx = PageTable::index(addr, GC_BITS_IN_ADDR_FOR_PAGE);
 				return this->last_contains_page[idx] == (void*)1;
 			}
 			else {
