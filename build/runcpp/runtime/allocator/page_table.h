@@ -83,7 +83,7 @@ namespace ᐸRuntimeᐳ
 			{
 				this->itr = this->next; 
 				this->shift -= PageTable::BITS_PER_LEVEL;
-				this->next = this->itr + LevelIterator::index();
+				this->next = this->itr + this->index();
 				return *this;
 			}
 		private:

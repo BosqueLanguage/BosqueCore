@@ -419,8 +419,6 @@ namespace ᐸRuntimeᐳ
             assert((uintptr_t)page >= this->minpageaddr);
             assert((uintptr_t)page < this->maxpageaddr);
 
-			assert(page != nullptr);
-
 			return page;
 		}
 	private:
