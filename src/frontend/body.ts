@@ -45,7 +45,7 @@ abstract class ITest {
         this.isnot = isnot;
     }
 
-    abstract emit(fmt: CodeFormatter): string;
+    abstract emit(): string;
 }
 
 class ITestType extends ITest {
@@ -56,7 +56,7 @@ class ITestType extends ITest {
         this.ttype = ttype;
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}<${this.ttype.emit()}>`;
     }
 }
@@ -66,7 +66,7 @@ class ITestNone extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}none`;
     }
 }
@@ -76,7 +76,7 @@ class ITestSome extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}some`;
     }
 }
@@ -86,7 +86,7 @@ class ITestOk extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}ok`;
     }
 }
@@ -96,33 +96,35 @@ class ITestFail extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}fail`;
     }
 }
 
 abstract class ITestGuard {
-    readonly exp: Expression;
-    
-    constructor(exp: Expression) {
-        this.exp = exp;
+    constructor() {
     }
 
-    abstract emit(mustparens: boolean, fmt: CodeFormatter): string;
+    abstract emitbind(expstr: string): string;
+    abstract emitchk(): string;
 }
 
 class ITestBinderGuard extends ITestGuard {
     readonly itest: ITest;
     readonly bindinfo: BinderInfo;
 
-    constructor(exp: Expression, itest: ITest, bindinfo: BinderInfo ) {
-        super(exp);
+    constructor(itest: ITest, bindinfo: BinderInfo ) {
+        super();
         this.itest = itest;
         this.bindinfo = bindinfo;
     }
 
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        return `(${this.bindinfo.emitoptdef()}${this.exp.emit(true, fmt)})@${this.itest.emit(fmt)}`;
+    emitbind(expstr: string): string {
+        return `(${this.bindinfo.emitoptdef()}${expstr})`;
+    }
+
+    emitchk(): string {
+        return `@${this.itest.emit()}`;
     }
 }
 
@@ -130,19 +132,26 @@ class ITestTypeGuard extends ITestGuard {
     readonly itest: ITest;
 
     constructor(exp: Expression, itest: ITest) {
-        super(exp);
+        super();
         this.itest = itest;
     }
 
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        return `(${this.exp.emit(true, fmt)})${this.itest.emit(fmt)}`;
+    emitbind(expstr: string): string {
+        return `(${expstr})`;
+    }
+    
+    emitchk(): string {
+        return this.itest.emit();
     }
 }
 
 class ITestSimpleGuard extends ITestGuard {
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        let ee = this.exp.emit(true, fmt);
-        return mustparens ? `(${ee})` : ee;
+    emitbind(expstr: string): string {
+        return expstr;
+    }
+
+    emitchk(): string {
+        return "";
     }
 }
 
@@ -1305,7 +1314,7 @@ class PostfixIsTest extends PostfixOperation {
     }
 
     emit(fmt: CodeFormatter): string {
-        return ".?" + this.ttest.emit(fmt);
+        return ".?" + this.ttest.emit();
     }
 }
 
@@ -1319,7 +1328,7 @@ class PostfixAsConvert extends PostfixOperation {
     }
 
     emit(fmt: CodeFormatter): string {
-        return ".@" + this.ttest.emit(fmt);
+        return ".@" + this.ttest.emit();
     }
 }
 
@@ -2048,21 +2057,25 @@ abstract class ChkLogicExpression {
 class ChkLogicImpliesExpression extends ChkLogicExpression {
     readonly sinfo: SourceInfo;
 
-    readonly lhs: ITestGuard;
+    readonly lhs: Expression;
+    readonly itguard: ITestGuard;
+
     readonly rhs: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, lhs: ITestGuard, rhs: Expression) {
+    constructor(sinfo: SourceInfo, lhs: Expression, itguard: ITestGuard, rhs: Expression) {
         super(ChkLogicExpressionTag.ChkLogicImpliesExpression);
 
         this.sinfo = sinfo;
         this.lhs = lhs;
+        this.itguard = itguard;
         this.rhs = rhs;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.lhs.emit(false, fmt)} ==> ${this.rhs.emit(true, fmt)}`;
+        const lhsstr = this.lhs.emit(true, fmt);
+        return `${this.itguard.emitbind(lhsstr)}${this.itguard.emitchk()} ==> ${this.rhs.emit(true, fmt)}`;
     }
 }
 
@@ -2080,107 +2093,135 @@ class ChkLogicBaseExpression extends ChkLogicExpression {
     }
 }
 
-enum RValueExpressionTag {
-    ConditionalValueExpression = "ConditionalValueExpression",
-    AndValueExpression = "AndValueExpression",
-    BaseExpression = "BaseExpression"
+enum TestValueExpressionTag {
+    ConditionalTestValueExpression = "ConditionalTestValueExpression",
+    AndTestValueExpression = "AndTestValueExpression",
+    BaseTestValueExpression = "BaseTestValueExpression"
 }
 
-abstract class RValueExpression {
-    readonly tag: RValueExpressionTag;
+abstract class TestValueExpression {
+    readonly tag: TestValueExpressionTag;
     
     rtype: TypeSignature | undefined = undefined;
 
-    constructor(tag: RValueExpressionTag) {
+    constructor(tag: TestValueExpressionTag) {
         this.tag = tag;
     }
 
-    abstract emit(toplevel: boolean, fmt: CodeFormatter): string;
+    abstract emit(fmt: CodeFormatter): string;
 }
 
-class ConditionalValueExpression extends RValueExpression {
+class ConditionalTestValueExpression extends TestValueExpression {
     readonly sinfo: SourceInfo;
 
-    readonly guardset: ITestGuard;
+    readonly testexp: Expression;
 
-    readonly trueValue: Expression
-    readonly falseValue: Expression;
+    readonly trueexp: Expression
+    readonly falseexp: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, guardset: ITestGuard, trueValue: Expression, falseValue: Expression) {
-        super(RValueExpressionTag.ConditionalValueExpression);
+    constructor(sinfo: SourceInfo, testexp: Expression, trueexp: Expression, falseexp: Expression) {
+        super(TestValueExpressionTag.ConditionalTestValueExpression);
 
         this.sinfo = sinfo;
 
-        this.guardset = guardset;
+        this.testexp = testexp;
 
-        this.trueValue = trueValue;
-        this.falseValue = falseValue;
+        this.trueexp = trueexp;
+        this.falseexp = falseexp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const ttest = this.guardset.emit(false, fmt);
-        return `${ttest} ?? ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
+    emit(fmt: CodeFormatter): string {
+        return `${this.testexp.emit(true, fmt)} ?? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
     }
 }
 
-class AndValueExpression extends RValueExpression {
+class AndTestValueExpression extends TestValueExpression {
     readonly sinfo: SourceInfo;
 
-    readonly guardvalue: ITestGuard;
+    readonly guardvalue: Expression;
+    readonly itguard: ITestGuard;
     readonly andvalue: Expression
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, guardvalue: ITestGuard, andvalue: Expression) {
-        super(RValueExpressionTag.AndValueExpression);
+    constructor(sinfo: SourceInfo, guardvalue: Expression, itguard: ITestGuard, andvalue: Expression) {
+        super(TestValueExpressionTag.AndTestValueExpression);
 
         this.sinfo = sinfo;
 
         this.guardvalue = guardvalue;
+        this.itguard = itguard;
 
         this.andvalue = andvalue;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const ttest = this.guardvalue.emit(false, fmt);
-        return `${ttest} ?& ${this.andvalue.emit(true, fmt)}`;
+    emit(fmt: CodeFormatter): string {
+        const ttest = this.guardvalue.emit(true, fmt);
+        return `${this.itguard.emitbind(ttest)} ?&${this.itguard.emitchk()} ${this.andvalue.emit(true, fmt)}`;
     }
 }
 
-class BaseRValueExpression extends RValueExpression {
+class BaseTestValueExpression extends TestValueExpression {
     readonly exp: Expression;
 
     constructor(exp: Expression) {
-        super(RValueExpressionTag.BaseExpression);
+        super(TestValueExpressionTag.BaseTestValueExpression);
 
         this.exp = exp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
+    emit(fmt: CodeFormatter): string {
         return this.exp.emit(true, fmt);
     }
 }
 
-enum AssignRValueExpressionTag {
-    ShortCircuitAssignRHSExpression = "ShortCircuitAssignRHSExpression",
-    BaseAssignRHSExpression = "BaseAssignRHSExpression"
+enum AssignValueExpressionTag {
+    ConditionalAssignValueExpression = "ConditionalAssignValueExpression",
+    ShortCircuitAssignValueExpression = "ShortCircuitAssignValueExpression",
+    BaseAssignValueExpression = "BaseAssignValueExpression"
 }
 
-abstract class AssignRValueExpression {
-    readonly tag: AssignRValueExpressionTag;
+abstract class AssignValueExpression {
+    readonly tag: AssignValueExpressionTag;
     
     rtype: TypeSignature | undefined = undefined;
 
-    constructor(tag: AssignRValueExpressionTag) {
+    constructor(tag: AssignValueExpressionTag) {
         this.tag = tag;
     }
 
-    abstract emit(toplevel: boolean, fmt: CodeFormatter): string;
+    abstract emit(fmt: CodeFormatter): string;
 }
 
-class ShortCircuitAssignRHSExpression extends AssignRValueExpression {
+class ConditionalAssignValueExpression extends AssignValueExpression {
+    readonly sinfo: SourceInfo;
+
+    readonly testexp: Expression;
+
+    readonly trueexp: Expression
+    readonly falseexp: Expression;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, trueexp: Expression, falseexp: Expression) {
+        super(AssignValueExpressionTag.ConditionalAssignValueExpression);
+
+        this.sinfo = sinfo;
+
+        this.testexp = testexp;
+
+        this.trueexp = trueexp;
+        this.falseexp = falseexp;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        return `${this.testexp.emit(true, fmt)} ?? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+    }
+}
+
+class ShortCircuitAssignValueExpression extends AssignValueExpression {
     readonly exp: Expression; //Can be a RHS expression too
     readonly itest: ITest;
     readonly failexp: Expression | undefined;
@@ -2188,13 +2229,13 @@ class ShortCircuitAssignRHSExpression extends AssignRValueExpression {
     bbind: TypeTestBindInfo | undefined = undefined;
 
     constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
-        super(AssignRValueExpressionTag.ShortCircuitAssignRHSExpression);
+        super(AssignValueExpressionTag.ShortCircuitAssignValueExpression);
         this.exp = exp;
         this.itest = itest;
         this.failexp = failexp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
+    emit(fmt: CodeFormatter): string {
         if(this.failexp === undefined) {
             return `${this.exp.emit(true, fmt)} ?*${this.itest.emit(fmt)}`;
         }
@@ -2204,15 +2245,73 @@ class ShortCircuitAssignRHSExpression extends AssignRValueExpression {
     }
 }
 
-class BaseAssignRHSExpression extends AssignRValueExpression {
+class BaseAssignValueExpression extends AssignValueExpression {
     readonly exp: Expression;
 
     constructor(exp: Expression) {
-        super(AssignRValueExpressionTag.BaseAssignRHSExpression);
+        super(AssignValueExpressionTag.BaseAssignValueExpression);
         this.exp = exp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
+    emit(fmt: CodeFormatter): string {
+        return this.exp.emit(true, fmt);
+    }
+}
+
+enum ReturnValueExpressionTag {
+    ConditionalReturnValueExpression = "ConditionalReturnValueExpression",
+    BaseReturnValueExpression = "BaseReturnValueExpression"
+}
+
+abstract class ReturnValueExpression {
+    readonly tag: ReturnValueExpressionTag;
+    
+    rtype: TypeSignature | undefined = undefined;
+
+    constructor(tag: ReturnValueExpressionTag) {
+        this.tag = tag;
+    }
+
+    abstract emit(fmt: CodeFormatter): string;
+}
+
+class ConditionalValueExpression extends ReturnValueExpression {
+    readonly sinfo: SourceInfo;
+
+    readonly testexp: Expression;
+
+    readonly trueValue: Expression
+    readonly falseValue: Expression;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, trueValue: Expression, falseValue: Expression) {
+        super(ReturnValueExpressionTag.ConditionalReturnValueExpression);
+
+        this.sinfo = sinfo;
+
+        this.testexp = testexp;
+
+        this.trueValue = trueValue;
+        this.falseValue = falseValue;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        const ttest = this.testexp.emit(true, fmt);
+        return `${ttest} ?? ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
+    }
+}
+
+class BaseReturnValueExpression extends ReturnValueExpression {
+    readonly exp: Expression;
+
+    constructor(exp: Expression) {
+        super(ReturnValueExpressionTag.BaseReturnValueExpression);
+
+        this.exp = exp;
+    }
+
+    emit(fmt: CodeFormatter): string {
         return this.exp.emit(true, fmt);
     }
 }
