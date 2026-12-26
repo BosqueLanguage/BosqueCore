@@ -131,7 +131,7 @@ class ITestBinderGuard extends ITestGuard {
 class ITestTypeGuard extends ITestGuard {
     readonly itest: ITest;
 
-    constructor(exp: Expression, itest: ITest) {
+    constructor(itest: ITest) {
         super();
         this.itest = itest;
     }
@@ -2039,7 +2039,35 @@ class AgentInvokeExpression extends Expression {
     }
 }
 
+class ConditionalCoreExpressionInfo {
+    readonly testexp: Expression;
+    readonly itguard: ITestGuard;
+
+    readonly trueexp: Expression;
+    readonly falseexp: Expression;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(testexp: Expression, itguard: ITestGuard, trueexp: Expression, falseexp: Expression) {
+        this.testexp = testexp;
+        this.itguard = itguard;
+        this.trueexp = trueexp;
+        this.falseexp = falseexp;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        const teststr = this.testexp.emit(true, fmt);
+        if(this.itguard instanceof ITestSimpleGuard) {
+            return `${this.itguard.emitbind(teststr)} ? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        }
+        else {
+            return `${this.itguard.emitbind(teststr)} (${this.itguard.emitchk()}) ? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        }
+    }
+}
+
 enum ChkLogicExpressionTag {
+    ChkLogicConditionalExpression = "ChkLogicConditionalExpression",
     ChkLogicImpliesExpression = "ChkLogicImpliesExpression",
     ChkLogicBaseExpression = "ChkLogicBaseExpression"
 }
@@ -2052,6 +2080,21 @@ abstract class ChkLogicExpression {
     }
 
     abstract emit(fmt: CodeFormatter): string;
+}
+
+class ChkLogicConditionalExpression extends ChkLogicExpression {
+    readonly sinfo: SourceInfo;
+    readonly ccond: ConditionalCoreExpressionInfo;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, itguard: ITestGuard, trueexp: Expression, falseexp: Expression) {
+        super(ChkLogicExpressionTag.ChkLogicConditionalExpression);
+        this.sinfo = sinfo;
+        this.ccond = new ConditionalCoreExpressionInfo(testexp, itguard, trueexp, falseexp);
+    }
+
+    emit(fmt: CodeFormatter): string {
+        return this.ccond.emit(fmt);
+    }
 }
 
 class ChkLogicImpliesExpression extends ChkLogicExpression {
@@ -2118,30 +2161,16 @@ abstract class TestValueExpression {
 
 class ConditionalTestValueExpression extends TestValueExpression {
     readonly sinfo: SourceInfo;
-
-    readonly testexp: Expression;
-    readonly itest: ITestGuard;
-
-    readonly trueexp: Expression
-    readonly falseexp: Expression;
-
-    bbind: TypeTestBindInfo | undefined = undefined;
+    readonly ccond: ConditionalCoreExpressionInfo;
 
     constructor(sinfo: SourceInfo, testexp: Expression, itest: ITestGuard, trueexp: Expression, falseexp: Expression) {
         super(TestValueExpressionTag.ConditionalTestValueExpression);
-
         this.sinfo = sinfo;
-
-        this.testexp = testexp;
-        this.itest = itest;
-
-        this.trueexp = trueexp;
-        this.falseexp = falseexp;
+        this.ccond = new ConditionalCoreExpressionInfo(testexp, itest, trueexp, falseexp);
     }
 
     emit(fmt: CodeFormatter): string {
-        const ttest = this.testexp.emit(true, fmt);
-        return `${this.itest.emitbind(ttest)} ??${this.itest.emitchk()} ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        return this.ccond.emit(fmt);
     }
 }
 
@@ -2205,30 +2234,17 @@ abstract class AssignValueExpression {
 
 class ConditionalAssignValueExpression extends AssignValueExpression {
     readonly sinfo: SourceInfo;
-
-    readonly testexp: Expression;
-    readonly itest: ITestGuard;
-
-    readonly trueexp: Expression
-    readonly falseexp: Expression;
-
-    bbind: TypeTestBindInfo | undefined = undefined;
+    readonly ccond: ConditionalCoreExpressionInfo;
 
     constructor(sinfo: SourceInfo, testexp: Expression, itest: ITestGuard, trueexp: Expression, falseexp: Expression) {
         super(AssignValueExpressionTag.ConditionalAssignValueExpression);
 
         this.sinfo = sinfo;
-
-        this.testexp = testexp;
-        this.itest = itest;
-
-        this.trueexp = trueexp;
-        this.falseexp = falseexp;
+        this.ccond = new ConditionalCoreExpressionInfo(testexp, itest, trueexp, falseexp);
     }
 
     emit(fmt: CodeFormatter): string {
-        const ttest = this.testexp.emit(true, fmt);
-        return `${this.itest.emitbind(ttest)} ??${this.itest.emitchk()} ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        return this.ccond.emit(fmt);
     }
 }
 
@@ -2258,7 +2274,7 @@ class ShortCircuitAssignValueExpression extends AssignValueExpression {
 }
 
 class BaseAssignValueExpression extends AssignValueExpression {
-    readonly exp: Expression;
+    readonly exp: Expression; //Can include tasks and everything
 
     constructor(exp: Expression) {
         super(AssignValueExpressionTag.BaseAssignValueExpression);
@@ -3103,7 +3119,8 @@ export {
     LogicExpression, LogicAndExpression, LogicOrExpression,
     HoleExpression,
     MapEntryConstructorExpression,
-    ChkLogicExpressionTag, ChkLogicExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
+    ConditionalCoreExpressionInfo,
+    ChkLogicExpressionTag, ChkLogicExpression, ChkLogicConditionalExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
     TestValueExpressionTag, TestValueExpression, ConditionalTestValueExpression, AndTestValueExpression, BaseTestValueExpression,
     AssignValueExpressionTag, AssignValueExpression, ConditionalAssignValueExpression, ShortCircuitAssignValueExpression, BaseAssignValueExpression,
     ReturnValueExpressionTag, ReturnValueExpression, ConditionalReturnValueExpression, BaseReturnValueExpression,
