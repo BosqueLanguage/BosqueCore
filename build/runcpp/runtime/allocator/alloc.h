@@ -296,7 +296,7 @@ namespace ᐸRuntimeᐳ
         bool loadGlobalRootsToProc(std::vector<void*>& possibleroots);
         void unloadGlobalRootsFromProc(bool processed);
 		
-		void* allocateFreshPage(uintptr_t& min_addr, uintptr_t& max_addr);
+		static void* allocateFreshPage(uintptr_t& min_addr, uintptr_t& max_addr);
         PageInfo* getEmptyPage(GCAllocatorImpl* gcalloc);
 
         //A quick sanity check to see if the address is in the range of allocated pages -- this is a quick check to avoid lsearching the allocatedpages in the final check below

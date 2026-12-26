@@ -229,11 +229,14 @@ namespace ᐸRuntimeᐳ
         }
         assert(pendingdeletes.size() == tl_alloc_info.pendingdeletecount);
         assert(lastpending == tl_alloc_info.pendingdeletetail);
-
-        for(void* addr : g_alloc_info.allocatedpages.entries) {
-            assert(g_alloc_info.minpageaddr <= (uintptr_t)(addr));
-            assert((uintptr_t)(addr) < g_alloc_info.maxpageaddr);
-        }
+		
+		{
+			std::lock_guard lk(g_alloc_info.g_pages_mutex);
+			for(void* addr : g_alloc_info.allocatedpages.entries) {
+				assert(g_alloc_info.minpageaddr <= (uintptr_t)(addr));
+				assert((uintptr_t)(addr) < g_alloc_info.maxpageaddr);
+			}
+		}
 
         for(auto iter = gcallocs.begin(); iter != gcallocs.end(); iter++) {
             processAllocatorInfo(iter->second, stat, pendingdeletes, g_alloc_info.allocatedpages);

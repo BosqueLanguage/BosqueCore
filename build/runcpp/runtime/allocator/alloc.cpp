@@ -97,7 +97,7 @@ namespace ᐸRuntimeᐳ
 	    if(this->emptypages.empty()) {
             for(size_t i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
 				void* const addr = 
-					this->allocateFreshPage(this->minpageaddr, this->maxpageaddr);
+					AllocatorGlobalInfo::allocateFreshPage(this->minpageaddr, this->maxpageaddr);
                 this->allocatedpages.insert(addr);
                 this->emptypages.push_back(addr);
             }
@@ -303,7 +303,7 @@ namespace ᐸRuntimeᐳ
 	{
 		for(int i = 0; i < GC_NUM_PAGES_ON_REQ; i++) {
 			void* const page = 
-				g_alloc_info.allocateFreshPage(this->minpageaddr, this->maxpageaddr);
+				AllocatorGlobalInfo::allocateFreshPage(this->minpageaddr, this->maxpageaddr);
 			this->empty_pages.push_back(page);
 
 			GC_IF_ENABLED(GC_METRICS, g_memstats.processsupportpage());
