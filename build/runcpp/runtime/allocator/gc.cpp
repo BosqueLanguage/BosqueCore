@@ -122,7 +122,11 @@ namespace ᐸRuntimeᐳ
     };
 
     void processPotentialPtr(void* addr, std::vector<std::pair<AtomicGCMetadata*, void*>>& roots_young, std::vector<std::pair<AtomicGCMetadata*, void*>>& roots_rc)
-    { 
+    {
+		if(addr == nullptr) {
+			return;
+		}
+
         AtomicGCMetadata* meta = nullptr;
         void* realaddr = nullptr;
 	    if(g_alloc_info.isAllocatedAddress(addr, meta, realaddr)) {
