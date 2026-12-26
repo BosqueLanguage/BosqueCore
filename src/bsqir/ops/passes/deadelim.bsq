@@ -12,6 +12,31 @@ entity DeadAssignmentEliminationPass {
     field assignedparams: Set<Assembly::Identifier> = Set<Assembly::Identifier>{};
     field assignedlocals: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
 
+    ref method joinenvs(...envs: List<DeadAssignmentEliminationPass>) {
+        if(envs.size() <= 1n) {
+            return;
+        }
+        
+        %%live sets must be live in some environments
+        let nliveparams = envs.unionmap<Assembly::Identifier>(fn(ev) => ev.liveparams);
+        let nlivecaptured = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.livecaptured);
+        let nlivelocals = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.livelocals);
+        let nlivetemps = envs.unionmap<Nat>(fn(ev) => ev.livetemps);
+
+        %%assigned sets are elements assigned in some environment
+        let nassignedparams = envs.unionmap<Assembly::Identifier>(fn(ev) => ev.assignedparams);
+        let nassignedlocals = envs.unionmap<Assembly::VarIdentifier>(fn(ev) => ev.assignedlocals);
+
+        ref this[
+            liveparams = nliveparams,
+            livecaptured = nlivecaptured,
+            livelocals = nlivelocals,
+            livetemps = nlivetemps,
+            assignedparams = nassignedparams,
+            assignedlocals = nassignedlocals
+        ];
+    }
+
     ref method processAtomicStatement(stmt: Assembly::AtomicStatement): Option<Assembly::Statement> {
         if(stmt)@<Assembly::ReturnStatement> {
             %%At return we restore the the implicitly live parameters and reset other liveness
@@ -100,6 +125,11 @@ entity DeadAssignmentEliminationPass {
         }
     }
 
+    ref method processBlockStatement(s: Assembly::BlockStatement): Assembly::BlockStatement {
+        let newstmts = s.statements.transduceReverse<DeadAssignmentEliminationPass, Option<Assembly::Statement>>(fn(ref e, s) => { return ref e.processStatement(s); }, ref this);
+        return s.[statements = newstmts.filtersome<Assembly::Statement>()];
+    }
+
     ref method processStatement(s: Assembly::Statement): Option<Assembly::Statement> {
         match(s) {
             Assembly::AtomicStatement => {
@@ -108,8 +138,26 @@ entity DeadAssignmentEliminationPass {
                 
                 return nstmt;
             }
-            _ => {
-                abort; %%Not implemented for non-atomic statements yet
+            Assembly::SimpleIfStatement => {
+                var tenv = this;
+                let ntrue = ref tenv.processBlockStatement($s.tblock);
+
+                ref this.joinenvs(tenv, this); xxxx;
+                return some($s.[tblock = ntrue]);
+            }
+            Assembly::SimpleIfElseStatement => {
+                var tenv = this;
+                let ntrue = ref tenv.processBlockStatement($s.tblock);
+
+                var fenv = this;
+                let nfalse = ref fenv.processBlockStatement($s.eblock);
+
+                ref this.joinenvs(tenv, fenv); xxxx;
+                return some($s.[tblock = ntrue, eblock = nfalse]);
+            }
+            Assembly::BlockStatement => {
+                let nbb = ref this.processBlockStatement($s);
+                return some(nbb);
             }
         }
     }

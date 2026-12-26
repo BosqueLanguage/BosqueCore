@@ -408,6 +408,52 @@ entity ReturnValueStatement provides ReturnStatement {
     }
 }
 
+entity SimpleIfStatement provides Statement {
+    field cond: SimpleExpression;
+    field tblock: BlockStatement;
+
+    override method isTerminalFlow(): Bool {
+        return false;
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        let condud = this.cond.computeUseDef();
+        let tblockud = this.tblock.computeUseDef();
+
+        return UseDefInfo::union(condud, tblockud);
+    }
+}
+
+entity SimpleIfElseStatement provides Statement {
+    field cond: SimpleExpression;
+    field tblock: BlockStatement;
+    field eblock: BlockStatement;
+
+    override method isTerminalFlow(): Bool {
+        return this.tblock.isTerminalFlow() & this.eblock.isTerminalFlow();
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        let condud = this.cond.computeUseDef();
+        let tblockud = this.tblock.computeUseDef();
+        let eblockud = this.eblock.computeUseDef();
+
+        return UseDefInfo::union(UseDefInfo::union(condud, tblockud), eblockud);
+    }
+}
+
+entity BlockStatement provides Statement {
+    field statements: List<Statement>;
+
+    override method isTerminalFlow(): Bool {
+        return this.statements.someOf(pred(s) => s.isTerminalFlow());
+    }
+
+    override method computeUseDef(): UseDefInfo {
+        return this.statements.mapreduce<UseDefInfo>(fn(s) => s.computeUseDef(), fn(ud1, ud2) => UseDefInfo::union(ud1, ud2), UseDefInfo::empty);
+    }
+}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
 %% Body definitions
