@@ -7,7 +7,7 @@ namespace ᐸRuntimeᐳ
 	PageTable::PageTable(): 
 		root(nullptr), 
 		last_insert_page(nullptr), last_contains_page(nullptr),
-		last_insert_path(0), last_contains_path(0)
+		last_insert_path(UINT64_MAX), last_contains_path(UINT64_MAX)
 	{
 		this->root = (void**)g_support_page_manager.allocate();
 	}

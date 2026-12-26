@@ -42,9 +42,9 @@ namespace ᐸRuntimeᐳ
 		static constexpr size_t VARIANT_ADDR_BITS = 
 			VIRTUAL_ADDR_SIZE - GC_BITS_IN_ADDR_FOR_PAGE;
 
-		// we store pointers at each position so rshift by 3 accounts for 8 byte
-		// pointer size
-		static constexpr size_t BITS_PER_LEVEL = GC_BITS_IN_ADDR_FOR_PAGE >> 3;
+		// we store pointers at each index inside a page in the page table, so 
+		// 2^(GC_BITS_IN_ADDR_FOR_PAGE - 3) would account for sizeof(void*) == 8 
+		static constexpr size_t BITS_PER_LEVEL = GC_BITS_IN_ADDR_FOR_PAGE - 3;
 
 		static constexpr size_t NLEVELS = 
 			std::ceil((float)VARIANT_ADDR_BITS / (float)BITS_PER_LEVEL); 
@@ -85,7 +85,7 @@ namespace ᐸRuntimeᐳ
 			bool done() const { return this->shift == GC_BITS_IN_ADDR_FOR_PAGE; }
 			LevelIterator& operator++()
 			{
-				this->itr = this->next; 
+				this->itr = (void**)*this->next; 
 				this->shift -= PageTable::BITS_PER_LEVEL;
 				this->next = this->itr + PageTable::index(this->addr, this->shift);
 				return *this;

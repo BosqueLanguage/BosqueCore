@@ -73,7 +73,7 @@ namespace ᐸRuntimeᐳ
 			addr = mmap(NULL, GC_PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, 0, 0);
 
 			min_addr = std::min(min_addr, (uintptr_t)addr);
-			max_addr = std::max(max_addr, (uintptr_t)addr);
+			max_addr = std::max(max_addr, (uintptr_t)addr + GC_PAGE_SIZE);
 		}
 		else {
 			while(addr == MAP_FAILED) {
