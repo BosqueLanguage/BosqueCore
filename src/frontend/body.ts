@@ -2075,7 +2075,12 @@ class ChkLogicImpliesExpression extends ChkLogicExpression {
 
     emit(fmt: CodeFormatter): string {
         const lhsstr = this.lhs.emit(true, fmt);
-        return `${this.itguard.emitbind(lhsstr)}${this.itguard.emitchk()} ==> ${this.rhs.emit(true, fmt)}`;
+        if(this.itguard instanceof ITestSimpleGuard) {
+            return `${this.itguard.emitbind(lhsstr)} ==> ${this.rhs.emit(true, fmt)}`;
+        }
+        else {
+            return `${this.itguard.emitbind(lhsstr)} (${this.itguard.emitchk()})==> ${this.rhs.emit(true, fmt)}`;
+        }
     }
 }
 
@@ -2115,25 +2120,28 @@ class ConditionalTestValueExpression extends TestValueExpression {
     readonly sinfo: SourceInfo;
 
     readonly testexp: Expression;
+    readonly itest: ITestGuard;
 
     readonly trueexp: Expression
     readonly falseexp: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, testexp: Expression, trueexp: Expression, falseexp: Expression) {
+    constructor(sinfo: SourceInfo, testexp: Expression, itest: ITestGuard, trueexp: Expression, falseexp: Expression) {
         super(TestValueExpressionTag.ConditionalTestValueExpression);
 
         this.sinfo = sinfo;
 
         this.testexp = testexp;
+        this.itest = itest;
 
         this.trueexp = trueexp;
         this.falseexp = falseexp;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.testexp.emit(true, fmt)} ?? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        const ttest = this.testexp.emit(true, fmt);
+        return `${this.itest.emitbind(ttest)} ??${this.itest.emitchk()} ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
     }
 }
 
@@ -2199,36 +2207,39 @@ class ConditionalAssignValueExpression extends AssignValueExpression {
     readonly sinfo: SourceInfo;
 
     readonly testexp: Expression;
+    readonly itest: ITestGuard;
 
     readonly trueexp: Expression
     readonly falseexp: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, testexp: Expression, trueexp: Expression, falseexp: Expression) {
+    constructor(sinfo: SourceInfo, testexp: Expression, itest: ITestGuard, trueexp: Expression, falseexp: Expression) {
         super(AssignValueExpressionTag.ConditionalAssignValueExpression);
 
         this.sinfo = sinfo;
 
         this.testexp = testexp;
+        this.itest = itest;
 
         this.trueexp = trueexp;
         this.falseexp = falseexp;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.testexp.emit(true, fmt)} ?? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+        const ttest = this.testexp.emit(true, fmt);
+        return `${this.itest.emitbind(ttest)} ??${this.itest.emitchk()} ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
     }
 }
 
 class ShortCircuitAssignValueExpression extends AssignValueExpression {
     readonly exp: Expression; //Can be a RHS expression too
-    readonly itest: ITest;
+    readonly itest: ITestGuard;
     readonly failexp: Expression | undefined;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
+    constructor(exp: Expression, itest: ITestGuard, failexp: Expression | undefined) {
         super(AssignValueExpressionTag.ShortCircuitAssignValueExpression);
         this.exp = exp;
         this.itest = itest;
@@ -2236,11 +2247,12 @@ class ShortCircuitAssignValueExpression extends AssignValueExpression {
     }
 
     emit(fmt: CodeFormatter): string {
+        const ttest = this.exp.emit(true, fmt);
         if(this.failexp === undefined) {
-            return `${this.exp.emit(true, fmt)} ?*${this.itest.emit(fmt)}`;
+            return `${this.itest.emitbind(ttest)} ?*${this.itest.emitchk()}`;
         }
         else {
-            return `${this.exp.emit(true, fmt)} ?*${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
+            return `${this.itest.emitbind(ttest)} ?*${this.itest.emitchk()} : ${this.failexp.emit(true, fmt)}`;
         }
     }
 }
@@ -2275,22 +2287,24 @@ abstract class ReturnValueExpression {
     abstract emit(fmt: CodeFormatter): string;
 }
 
-class ConditionalValueExpression extends ReturnValueExpression {
+class ConditionalReturnValueExpression extends ReturnValueExpression {
     readonly sinfo: SourceInfo;
 
     readonly testexp: Expression;
+    readonly itest: ITestGuard;
 
     readonly trueValue: Expression
     readonly falseValue: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, testexp: Expression, trueValue: Expression, falseValue: Expression) {
+    constructor(sinfo: SourceInfo, testexp: Expression, itest: ITestGuard, trueValue: Expression, falseValue: Expression) {
         super(ReturnValueExpressionTag.ConditionalReturnValueExpression);
 
         this.sinfo = sinfo;
 
         this.testexp = testexp;
+        this.itest = itest;
 
         this.trueValue = trueValue;
         this.falseValue = falseValue;
@@ -2298,7 +2312,7 @@ class ConditionalValueExpression extends ReturnValueExpression {
 
     emit(fmt: CodeFormatter): string {
         const ttest = this.testexp.emit(true, fmt);
-        return `${ttest} ?? ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
+        return `${this.itest.emitbind(ttest)} ??${this.itest.emitchk()} ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
     }
 }
 
@@ -2333,8 +2347,10 @@ enum StatementTag {
     ReturnSingleStatement = "ReturnSingleStatement",
     ReturnMultiStatement = "ReturnMultiStatement",
 
-    IfStatement = "IfStatement",
-    IfElseStatement = "IfElseStatement",
+    IfTestStatement = "IfTestStatement",
+    IfGuardStatement = "IfGuardStatement",
+    IfElseTestStatement = "IfElseTestStatement",
+    IfElseGuardStatement = "IfElseGuardStatement",
     IfElifElseStatement = "IfElifElseStatement",
     SwitchStatement = "SwitchStatement",
     MatchStatement = "MatchStatement",
@@ -2424,9 +2440,9 @@ class VariableInitializationStatement extends Statement {
     readonly name: string;
     readonly vtype: TypeSignature; //maybe Auto
     actualtype: TypeSignature | undefined = undefined;
-    readonly exp: AssignRValueExpression;
+    readonly exp: AssignValueExpression;
 
-    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: AssignRValueExpression) {
+    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: AssignValueExpression) {
         super(StatementTag.VariableInitializationStatement, sinfo);
         this.vkind = vkind;
         this.name = name;
@@ -2437,7 +2453,7 @@ class VariableInitializationStatement extends Statement {
     emit(fmt: CodeFormatter): string {
         const tt = this.vtype instanceof AutoTypeSignature ? "" : `: ${this.vtype.emit()}`;
 
-        return `${this.vkind} ${this.name}${tt} = ${this.exp.emit(true, fmt)};`;
+        return `${this.vkind} ${this.name}${tt} = ${this.exp.emit(fmt)};`;
     }
 }
 
@@ -2465,16 +2481,16 @@ class VariableMultiInitializationStatement extends Statement {
 class VariableAssignmentStatement extends Statement {
     readonly name: string;
     vtype: TypeSignature | undefined = undefined;
-    readonly exp: AssignRValueExpression;
+    readonly exp: AssignValueExpression;
 
-    constructor(sinfo: SourceInfo, name: string, exp: AssignRValueExpression) {
+    constructor(sinfo: SourceInfo, name: string, exp: AssignValueExpression) {
         super(StatementTag.VariableAssignmentStatement, sinfo);
         this.name = name;
         this.exp = exp;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.name} = ${this.exp.emit(true, fmt)};`;
+        return `${this.name} = ${this.exp.emit(fmt)};`;
     }
 }
 
@@ -2508,18 +2524,16 @@ class ReturnVoidStatement extends Statement {
 }
 
 class ReturnSingleStatement extends Statement {
-    xxxx; //todo wtirch to ReturnRValueExpression
-    
-    readonly value: RValueExpression;
+    readonly value: ReturnValueExpression;
     rtype: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, value: RValueExpression) {
+    constructor(sinfo: SourceInfo, value: ReturnValueExpression) {
         super(StatementTag.ReturnSingleStatement, sinfo);
         this.value = value;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `return ${this.value.emit(true, fmt)};`;
+        return `return ${this.value.emit(fmt)};`;
     }
 }
 
@@ -2538,32 +2552,50 @@ class ReturnMultiStatement extends Statement {
     }
 }
 
-class IfStatement extends Statement {
-    readonly cond: ITestGuardSet;
+class IfTestStatement extends Statement {
+    readonly cond: TestValueExpression;
     readonly trueBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
-
-    constructor(sinfo: SourceInfo, cond: ITestGuardSet, trueBlock: BlockStatement) {
-        super(StatementTag.IfStatement, sinfo);
+    constructor(sinfo: SourceInfo, cond: TestValueExpression, trueBlock: BlockStatement) {
+        super(StatementTag.IfTestStatement, sinfo);
         this.cond = cond;
         this.trueBlock = trueBlock;
     }
 
     emit(fmt: CodeFormatter): string {    
-        return `if ${this.cond.emit(true, fmt)} ${this.trueBlock.emit(fmt)}`;
+        return `if(${this.cond.emit(fmt)}) ${this.trueBlock.emit(fmt)}`;
     }
 }
 
-class IfElseStatement extends Statement {
-    readonly cond: ITestGuardSet;
+class IfGuardStatement extends Statement {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+    readonly trueBlock: BlockStatement;
+
+    bbinds: TypeTestBindInfo[] = [];
+
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement) {
+        super(StatementTag.IfGuardStatement, sinfo);
+        this.testexp = testexp;
+        this.cond = cond;
+        this.trueBlock = trueBlock;
+    }
+
+    emit(fmt: CodeFormatter): string {    
+        const expstr = this.testexp.emit(true, fmt);
+        return `if${this.cond.emitbind(expstr)}${this.cond.emitchk()} ${this.trueBlock.emit(fmt)}`;
+    }
+}
+
+class IfElseTestStatement extends Statement {
+    readonly cond: TestValueExpression;
     readonly trueBlock: BlockStatement;
     readonly falseBlock: BlockStatement;
 
     bbinds: TypeTestBindInfo[] = [];
 
-    constructor(sinfo: SourceInfo, cond: ITestGuardSet, trueBlock: BlockStatement, falseBlock: BlockStatement) {
-        super(StatementTag.IfElseStatement, sinfo);
+    constructor(sinfo: SourceInfo, cond: TestValueExpression, trueBlock: BlockStatement, falseBlock: BlockStatement) {
+        super(StatementTag.IfElseTestStatement, sinfo);
         this.cond = cond;
         this.trueBlock = trueBlock;
         this.falseBlock = falseBlock;
@@ -2573,7 +2605,31 @@ class IfElseStatement extends Statement {
         const ttif = this.trueBlock.emit(fmt);
         const ttelse = this.falseBlock.emit(fmt);
 
-        return [`if ${this.cond.emit(true, fmt)} ${ttif}`, `else ${ttelse}`].join("\n");
+        return [`if ${this.cond.emit(fmt)} ${ttif}`, `else ${ttelse}`].join("\n");
+    }
+}
+
+class IfElseGuardStatement extends Statement {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+    readonly trueBlock: BlockStatement;
+    readonly falseBlock: BlockStatement;
+
+    bbinds: TypeTestBindInfo[] = [];
+
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement, falseBlock: BlockStatement) {
+        super(StatementTag.IfElseGuardStatement, sinfo);
+        this.testexp = testexp;
+        this.cond = cond;
+        this.trueBlock = trueBlock;
+        this.falseBlock = falseBlock;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        const expstr = this.testexp.emit(true, fmt);
+        const ttif = this.trueBlock.emit(fmt);
+        const ttelse = this.falseBlock.emit(fmt);
+        return [`if${this.cond.emitbind(expstr)}${this.cond.emitchk()} ${ttif}`, `else ${ttelse}`].join("\n");
     }
 }
 
@@ -2623,14 +2679,14 @@ class SwitchStatement extends Statement {
 }
 
 class MatchStatement extends Statement {
-    readonly sval: Expression;
-    readonly bindervar: string;
-    readonly matchflow: {mtype: TypeSignature | undefined, value: BlockStatement}[];
+    readonly sval: Expression[];
+    readonly bindervar: string[];
+    readonly matchflow: {mtype: TypeSignature[] | undefined, value: BlockStatement}[];
 
     mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, sval: Expression, bindername: string, flow: {mtype: TypeSignature | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], flow: {mtype: TypeSignature[] | undefined, value: BlockStatement}[]) {
         super(StatementTag.MatchStatement, sinfo);
         this.sval = sval;
         this.bindervar = bindername;
@@ -2638,9 +2694,9 @@ class MatchStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {
-        const mheader = `match(${this.sval.emit(true, fmt)})`;
+        const mheader = `match(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttmf = this.matchflow.map((mf) => `${mf.mtype ? mf.mtype.emit() : "_"} => ${mf.value.emit(fmt)}`);
+        const ttmf = this.matchflow.map((mf) => `${mf.mtype ? mf.mtype.map((t) => t.emit()).join(", ") : "_"} => ${mf.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttmf.map((cc) => fmt.indent("    " + cc));
@@ -2649,14 +2705,14 @@ class MatchStatement extends Statement {
 }
 
 class DispatchPatternStatement extends Statement {
-    readonly sval: Expression;
-    readonly bindername: string;
-    readonly dispatchflow: {kidx: Expression | undefined, value: BlockStatement}[];
-    //always must exhaustive
-
+    readonly sval: Expression[];
+    readonly bindername: string[];
+    readonly dispatchflow: {kidx: Expression[] | undefined, value: BlockStatement}[];
+    
+    mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
-
-    constructor(sinfo: SourceInfo, sval: Expression, bindername: string, dispatchflow: {kidx: Expression | undefined, value: BlockStatement}[]) {
+    
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], dispatchflow: {kidx: Expression[] | undefined, value: BlockStatement}[]) {
         super(StatementTag.DispatchPatternStatement, sinfo);
         this.sval = sval;
         this.bindername = bindername;
@@ -2664,9 +2720,9 @@ class DispatchPatternStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {
-        const dheader = `dispatch(${this.sval.emit(true, fmt)})`;
+        const dheader = `dispatch(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttdf = this.dispatchflow.map((df) => `${df.kidx ? df.kidx.emit(true, fmt) : "_"} => ${df.value.emit(fmt)}`);
+        const ttdf = this.dispatchflow.map((df) => `${df.kidx ? df.kidx.map((v) => v.emit(true, fmt)).join(", ") : "_"} => ${df.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttdf.map((cc) => fmt.indent("    " + cc));
@@ -2847,15 +2903,15 @@ class TaskCheckAndHandleTerminationStatement extends Statement {
 }
 
 class TaskYieldStatement extends Statement {
-    readonly res: RValueExpression;
+    readonly res: ReturnValueExpression;
 
-    constructor(sinfo: SourceInfo, res: RValueExpression) {
+    constructor(sinfo: SourceInfo, res: ReturnValueExpression) {
         super(StatementTag.TaskYieldStatement, sinfo);
         this.res = res;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `yield ${this.res.emit(true, fmt)};`;
+        return `yield ${this.res.emit(fmt)};`;
     }
 }
 
@@ -2996,7 +3052,7 @@ class StandardBodyImplementation extends BodyImplementation {
                 return ss;
             }
             else {
-                if(stmt.tag === StatementTag.IfElseStatement || stmt.tag === StatementTag.SwitchStatement || stmt.tag === StatementTag.MatchStatement || stmt.tag === StatementTag.BlockStatement) {
+                if(stmt.tag === StatementTag.IfTestStatement || stmt.tag === StatementTag.IfGuardStatement || stmt.tag === StatementTag.IfElseTestStatement || stmt.tag === StatementTag.IfElseGuardStatement || stmt.tag === StatementTag.IfElifElseStatement || stmt.tag === StatementTag.SwitchStatement || stmt.tag === StatementTag.MatchStatement || stmt.tag === StatementTag.DispatchPatternStatement || stmt.tag === StatementTag.BlockStatement) {
                     return ss + "\n";
                 }
                 else {
@@ -3013,7 +3069,7 @@ class StandardBodyImplementation extends BodyImplementation {
 export {
     RecursiveAnnotation,
     BinderInfo, TypeTestBindInfo, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail,
-    ITestGuard, ITestBinderGuard, ITestTypeGuard, ITestSimpleGuard, ITestGuardSet,
+    ITestGuard, ITestBinderGuard, ITestTypeGuard, ITestSimpleGuard,
     FormatStringComponent, FormatStringTextComponent, FormatStringArgComponent,
     AbstractArgumentValue, SkipArgumentValue, StdArgumentValue, PositionalArgumentValue, NamedArgumentValue, PassingArgumentValue, ArgumentList,
     ExpressionTag, Expression, ErrorExpression,
@@ -3048,15 +3104,16 @@ export {
     HoleExpression,
     MapEntryConstructorExpression,
     ChkLogicExpressionTag, ChkLogicExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
-    RValueExpressionTag, RValueExpression, ConditionalValueExpression, AndValueExpression, BaseRValueExpression,
-    AssignRValueExpressionTag, AssignRValueExpression, ShortCircuitAssignRHSExpression, BaseAssignRHSExpression,
+    TestValueExpressionTag, TestValueExpression, ConditionalTestValueExpression, AndTestValueExpression, BaseTestValueExpression,
+    AssignValueExpressionTag, AssignValueExpression, ConditionalAssignValueExpression, ShortCircuitAssignValueExpression, BaseAssignValueExpression,
+    ReturnValueExpressionTag, ReturnValueExpression, ConditionalReturnValueExpression, BaseReturnValueExpression,
     EnvironmentGenerationExpressionTag, EnvironmentGenerationExpression, ErrorEnvironmentExpression, EmptyEnvironmentExpression, InitializeEnvironmentExpression, CurrentEnvironmentExpression,
     TaskRunExpression, TaskMultiExpression, TaskDashExpression, TaskDashAnyExpression, TaskAllExpression, TaskRaceExpression, TaskRaceAnyExpression,
     APIInvokeExpression, AgentInvokeExpression,
     StatementTag, Statement, ErrorStatement, EmptyStatement,
     VariableDeclarationStatement, VariableMultiDeclarationStatement, VariableInitializationStatement, VariableMultiInitializationStatement, VariableAssignmentStatement, VariableMultiAssignmentStatement,
     ReturnVoidStatement, ReturnSingleStatement, ReturnMultiStatement,
-    IfStatement, IfElseStatement, IfElifElseStatement, 
+    IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, IfElifElseStatement, 
     SwitchStatement, MatchStatement, DispatchPatternStatement, DispatchTaskStatement,
     AbortStatement, DebugStatement,
     VoidRefCallStatement, UpdateStatement, VarUpdateStatement, ThisUpdateStatement, SelfUpdateStatement,
