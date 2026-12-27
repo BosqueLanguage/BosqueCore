@@ -2870,29 +2870,33 @@ class Parser {
         }
     }
 
-    private parseMatchTypeGuard(): [boolean, TypeSignature | undefined] {
+    private parseMatchTypeGuard(): [boolean, TypeSignature[] | undefined] {
         if (this.testAndConsumeTokenIf(KW_under)) {
             return [true, undefined];
         }
         else {
-            const tsig = this.parseStdTypeSignature();
-            return [!(tsig instanceof ErrorTypeSignature), tsig];
+            const tsigs = [this.parseStdTypeSignature()];
+            while(this.testToken(SYM_coma)) {
+                tsigs.push(this.parseStdTypeSignature());
+            }
+
+            return [!(tsigs.some((tsig) => tsig instanceof ErrorTypeSignature)), tsigs];
         }
     }
 
-    private parseSwitchLiteralGuard(): [boolean, Expression | undefined] {
+    private parseSwitchLiteralGuard(sinfo: SourceInfo): [boolean, Expression[] | undefined] {
         if (this.testAndConsumeTokenIf(KW_under)) {
             return [true, undefined];
         }
         else {
-            const exp = this.parseExpression();
+            const exps = this.parseListOf<Expression>("switch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
     
-            if(!exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression) && !(exp instanceof AccessEnumExpression)) {
-                this.recordErrorGeneral(exp.sinfo, "Expected literal expression");
-                return [false, exp];
+            if(exps.some((exp) => !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression) && !(exp instanceof AccessEnumExpression))) {
+                this.recordErrorGeneral(sinfo, "Expected literal expression");
+                return [false, exps];
             }
 
-            return [true, exp];
+            return [true, exps];
         }
     }
 
@@ -4616,14 +4620,14 @@ class Parser {
         let itguard = new ITestSimpleGuard(); 
         if(this.checkITestFirstToken()) {
             if(!isparend || standalone) {
-                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in ChkLogic expression");
+                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in Assign Guard expression");
             }
 
             itguard = this.parseITestGuard(eexp, srcname);
         }
         else {
             if(srcname !== undefined) {
-                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in ChkLogic expression");
+                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in Assign Guard expression");
             }
         }
 
@@ -4635,7 +4639,7 @@ class Parser {
 
             let failexp: Expression | undefined = undefined;
             if(this.testAndConsumeTokenIf(SYM_colon)) {
-                failexp = this.parseReturnRHSExpression();
+                failexp = this.parseTopLevelOnlyExp("retasgn");
             }
             
             return new AssignShortCircuitExpression(eexp, itguard, isdefault, failexp);
@@ -4663,7 +4667,67 @@ class Parser {
     }
 
     private parseReturnRHSExpression(): TopLevelExpression | ReturnDefaultExpression {
-        xxxx;
+        const sinfo = this.peekToken().getSourceInfo();
+
+        const isparend = this.testToken(SYM_lparen);
+        let srcname: string | undefined = undefined;
+        let eexp: Expression;
+        let standalone = false;
+
+        if(this.testFollows(SYM_lparen, TokenStrings.IdentifierName, SYM_eq)) {
+            this.consumeToken(); //consume '('
+            srcname = this.consumeTokenAndGetValue();
+            this.consumeToken(); //consume '='
+            eexp = this.parseTopLevelOnlyExp("retasgn");
+            this.ensureAndConsumeTokenAlways(SYM_rparen, "TopLevel expression"); //consume ')'
+        }
+        else {
+            [eexp, standalone] = this.parseStandaloneTopLevelOnlyExp();
+        }
+            
+        let itguard = new ITestSimpleGuard(); 
+        if(this.checkITestFirstToken()) {
+            if(!isparend || standalone) {
+                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in Return Guard expression");
+            }
+
+            itguard = this.parseITestGuard(eexp, srcname);
+        }
+        else {
+            if(srcname !== undefined) {
+                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in Return Guard expression");
+            }
+        }
+
+        if(this.testToken(SYM_questionstar)) {
+            this.consumeToken(); //consume '?*'
+            
+            const itguard = this.parseITestGuard(eexp, srcname);
+            this.ensureAndConsumeTokenAlways(SYM_bigarrow, "Return short-circuit expression");
+            const defaultexp = this.parseTopLevelOnlyExp("retasgn");
+            
+            return new ReturnDefaultExpression(eexp, itguard, defaultexp);
+        }
+        else if(standalone) {
+            return new TopLevelBaseExpression(sinfo, eexp);
+        }
+        else {
+            if(this.testToken(SYM_questionquestion)) {
+                const ccinfo = this.parseTopLevelConditionalExpressionInfoRetAsgn();
+                return new TopLevelConditionalExpression(sinfo, eexp, itguard, ccinfo[0], ccinfo[1]);
+            }
+            else if(this.testToken(SYM_questionamp)) {
+                const ccinfo = this.parseTopLevelAndExpressionInfo();
+                return new TopLevelAndExpression(sinfo, eexp, itguard, ccinfo);
+            }
+            else if(this.testToken(SYM_implies)) {
+                const rhs = this.parseTopLevelImpliesExpressionInfo();
+                return new TopLevelImpliesExpression(sinfo, eexp, itguard, rhs);
+            }
+            else {
+                return new TopLevelBaseExpression(sinfo, eexp);
+            }
+        }
     }
 
     private parseStatementExpression(): Statement {
@@ -4714,7 +4778,7 @@ class Parser {
             return new VoidRefCallStatement(sinfo, rhs);  
         }
         else {
-            const rhs = this.testToken(KW_ref) ? this.parseRefRValueExpression() : this.parseExpression(); //must be a call (with a ref/out param)
+            const rhs = this.testToken(KW_ref) ? this.parseRefPrefixExpression() : this.parseExpression(); //must be a call (with a ref/out param)
 
             if(!(rhs instanceof CallNamespaceFunctionExpression) && !(rhs instanceof CallTypeFunctionExpression) && !(rhs instanceof PostfixOp) && !(rhs instanceof CallRefInvokeExpression)) {
                 this.recordErrorGeneral(sinfo, "Expected a call expression");
@@ -4848,7 +4912,7 @@ class Parser {
         }
 
         let nvars: {name: string, tsig: TypeSignature}[] = [];
-        let ensures: ChkLogicExpression[] = [];
+        let ensures: TopLevelExpression[] = [];
         if(this.testToken(SYM_arrow)) {
             this.consumeToken();
             
@@ -4864,9 +4928,9 @@ class Parser {
             }
 
             if(this.testToken(SYM_lbrace)) {
-                ensures = this.parseListOf<ChkLogicExpression>("hole ensures expressions", SYM_lbrace, SYM_rbrace, SYM_semicolon, () => {
+                ensures = this.parseListOf<TopLevelExpression>("hole ensures expressions", SYM_lbrace, SYM_rbrace, SYM_semicolon, () => {
                     this.ensureAndConsumeTokenAlways(KW_ensures, "hole ensures expression");
-                    return this.parseChkLogicExpression();
+                    return this.parseTopLevelExpression("validation");
                 });
             }
         }
@@ -4934,7 +4998,7 @@ class Parser {
             else if(this.testToken(SYM_eq)) {
                 this.consumeToken();
 
-                const exp = this.parseRValueExpression(true);
+                const exp = this.parseAssignRHSExpression();
                 if(this.testToken(SYM_semicolon)) {
                     //could be elist type expression but we need to wait for type checking
                     assigns.forEach((vv) => {
@@ -4970,8 +5034,8 @@ class Parser {
                     }
                     else {
                         let bexp: Expression = new ErrorExpression(sinfo, undefined, undefined);
-                        if(exp instanceof BaseRValueExpression) {
-                            bexp = exp.exp;
+                        if(exp instanceof TopLevelBaseExpression) {
+                            bexp = exp.bexp;
                         }
                         else {
                             this.recordErrorGeneral(sinfo, "Cannot use complex RHS expression in multi-initialization");
@@ -4995,7 +5059,7 @@ class Parser {
             }
 
             this.ensureAndConsumeTokenIf(SYM_eq, "assignment statement");
-            const exp = this.parseRValueExpression(true);
+            const exp = this.parseAssignRHSExpression();
 
             return new VariableAssignmentStatement(sinfo, vname, exp);
         }
@@ -5003,7 +5067,7 @@ class Parser {
             const vnames = this.parseMultiAssignmentVarInfo(true);
 
             this.ensureAndConsumeTokenIf(SYM_eq, "assignment statement");
-            const exp = this.parseRValueExpression(true);
+            const exp = this.parseAssignRHSExpression();
 
             if(this.testToken(SYM_semicolon)) {
                 //could be elist type expression but we need to wait for type checking
@@ -5037,8 +5101,8 @@ class Parser {
                 }
                 else {
                     let bexp: Expression = new ErrorExpression(sinfo, undefined, undefined);
-                    if(exp instanceof BaseRValueExpression) {
-                        bexp = exp.exp;
+                    if(exp instanceof TopLevelBaseExpression) {
+                        bexp = exp.bexp;
                     }
                     else {
                         this.recordErrorGeneral(sinfo, "Cannot use complex RHS expression in multi-assignment");
@@ -5055,7 +5119,7 @@ class Parser {
                 return new ReturnVoidStatement(sinfo);
             }
             else {
-                const rexp = this.parseRValueExpression(false);
+                const rexp = this.parseReturnRHSExpression();
                 if(this.testToken(SYM_semicolon)) {
                     return new ReturnSingleStatement(sinfo, rexp);
                 }
@@ -5068,8 +5132,8 @@ class Parser {
 
 
                     let bexp: Expression = new ErrorExpression(sinfo, undefined, undefined);
-                    if(rexp instanceof BaseRValueExpression) {
-                        bexp = rexp.exp;
+                    if(rexp instanceof TopLevelBaseExpression) {
+                        bexp = rexp.bexp;
                     }
                     else {
                         this.recordErrorGeneral(sinfo, "Cannot use complex RHS expression in multi-return");
@@ -5158,7 +5222,7 @@ class Parser {
         }
         else if(this.testToken(KW_yield)) {
             this.consumeToken();
-            const exp = this.parseRValueExpression(false);
+            const exp = this.parseReturnRHSExpression();
             return new TaskYieldStatement(sinfo, exp);
         }
         else if (this.testToken(SYM_HOLE)) {
@@ -5229,18 +5293,37 @@ class Parser {
         const sinfo = this.peekToken().getSourceInfo();
 
         this.ensureAndConsumeTokenAlways(KW_if, "if statement cond");
-        this.ensureAndConsumeTokenAlways(SYM_lparen, "if statement cond"); //always need parens here
-        xxxx; //check for optional binder name here
-        const itest = this.parseITestGuardSet();
-        this.ensureAndConsumeTokenAlways(SYM_rparen, "if statement cond");
+        this.ensureAndConsumeTokenAlways(SYM_lparen, "if statement cond"); //consume '(' for if condition
 
-        xxxx; //check for binder 
+        let srcname: string | undefined = undefined;
+        if(this.testFollows(TokenStrings.IdentifierName, SYM_eq)) {
+            srcname = this.consumeTokenAndGetValue();
+            this.consumeToken(); //consume '='
+        }
+        
+        const eexp = this.parseTopLevelExpression("condition");
+        this.ensureAndConsumeTokenAlways(SYM_rparen, "if statement cond"); //consume ')' for if condition
+            
+        let itguard: ITestGuard | undefined = undefined; 
+        if(this.checkITestFirstToken()) {
+            if(!(eexp instanceof TopLevelBaseExpression)) {
+                this.recordErrorGeneral(sinfo, "ITest Guard requires a basic expression");
+            }
+            else {
+                itguard = this.parseITestGuard(eexp.bexp, srcname);
+            }
+        }
+        else {
+            if(srcname !== undefined) {
+                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in Return Guard expression");
+            }
+        }
 
         const ifbody = this.parseScopedBlockStatement();
 
-        let conds: {cond: Expression, block: BlockStatement}[] = [];
+        let conds: {cond: TopLevelExpression, block: BlockStatement}[] = [];
         while (this.testAndConsumeTokenIf(KW_elif)) {
-            const kiexp = this.parseExpression();
+            const kiexp = this.parseTopLevelExpression("condition");
             const elifbody = this.parseScopedBlockStatement();
 
             conds.push({cond: kiexp, block: elifbody});
@@ -5248,50 +5331,52 @@ class Parser {
 
         if(conds.length === 0) {
             if(!this.testAndConsumeTokenIf(KW_else)) {
-                return new IfStatement(sinfo, itest, ifbody);
+                if(itguard === undefined) {
+                    return new IfTestStatement(sinfo, eexp, ifbody);
+                }
+                else {
+                    return new IfGuardStatement(sinfo, (eexp as TopLevelBaseExpression).bexp, itguard, ifbody);
+                }
             }
             else {
                 const elsebody = this.parseScopedBlockStatement();
-                return new IfElseStatement(sinfo, itest, ifbody, elsebody);
+
+                if(itguard === undefined) {
+                    return new IfElseTestStatement(sinfo, eexp, ifbody, elsebody);
+                }
+                else {
+                    return new IfElseGuardStatement(sinfo, (eexp as TopLevelBaseExpression).bexp, itguard, ifbody, elsebody);
+                }
             }
         }
         else {
             this.ensureAndConsumeTokenIf(KW_else, "if-elif-else statement");
 
-            let itexp: Expression = new ErrorExpression(sinfo, undefined, undefined);
-            if(itest.guards.length === 1 && itest.guards[0] instanceof ITestSimpleGuard) {
-                itexp = itest.guards[0].exp;
-            }
-            else {
+            if(itguard !== undefined) {
                 this.recordErrorGeneral(sinfo, "Cannot have a binder in an if-elif-else statement");
             }
 
             const elssebody = this.parseScopedBlockStatement();
-            return new IfElifElseStatement(sinfo, [{cond: itexp, block: ifbody}, ...conds], elssebody);
+            return new IfElifElseStatement(sinfo, [{cond: eexp, block: ifbody}, ...conds], elssebody);
         }
     }
 
     private parseSwitchStatement(): Statement {
         const sinfo = this.peekToken().getSourceInfo();
         
-        xxxx; //TODO: multi-switch
-
         this.ensureAndConsumeTokenAlways(KW_switch, "switch statement dispatch value");
+        const sexps = this.parseListOf<Expression>("switch statement", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
 
-        this.ensureAndConsumeTokenAlways(SYM_lparen, "switch statement dispatch value");
-        const sexp = this.parseExpression();
-        this.ensureAndConsumeTokenAlways(SYM_rparen, "switch statement dispatch value");
-
-        let entries: { lval: Expression | undefined, value: BlockStatement }[] = [];
+        let entries: { lval: Expression[] | undefined, value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "switch statement options");
         
-        const [_, swlit] = this.parseSwitchLiteralGuard();
+        const [_, swlit] = this.parseSwitchLiteralGuard(sinfo);
         this.ensureAndConsumeTokenIf(SYM_bigarrow, "switch statement entry");
         const svalue = this.parseScopedBlockStatement();
 
         entries.push({ lval: swlit, value: svalue });
         while (!this.testToken(SYM_rbrace)) {
-            const [okv, swlitx] = this.parseSwitchLiteralGuard();
+            const [okv, swlitx] = this.parseSwitchLiteralGuard(sinfo);
             if(!okv) {
                 break;
             }
@@ -5303,42 +5388,50 @@ class Parser {
         }
         this.ensureAndConsumeTokenAlways(SYM_rbrace, "switch statement options");
 
-        return new SwitchStatement(sinfo, sexp, entries);
+        const badentry = entries.some((e) => e.lval !== undefined && e.lval.length !== sexps.length);
+        if(badentry) {
+            this.recordErrorGeneral(sinfo, "Switch statement entries do not match the number of dispatch values");
+        }
+
+        return new SwitchStatement(sinfo, sexps, entries);
     }
 
-    private parseMatchOrDispatchGuard(): [string, Expression] {
-        if(this.testFollows(SYM_lparen, TokenStrings.IdentifierName, SYM_eq)) {
-            this.consumeToken();
-            const binfo = this.parseBinderInfo();
-            this.ensureAndConsumeTokenAlways(SYM_eq, "binder in guard");
-            const bexp = this.parseRValueInTopTestExpression();
-            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
+    private parseMatchOrDispatchGuard(): [string, Expression][] {
+        let ii = 0;
+        return this.parseListOf<[string, Expression]>("guard", SYM_lparen, SYM_rparen, SYM_coma, () => {
+            if(this.testFollows(SYM_lparen, TokenStrings.IdentifierName, SYM_eq)) {
+                this.consumeToken();
+                const binfo = this.parseBinderInfo();
+                this.ensureAndConsumeTokenAlways(SYM_eq, "binder in guard");
+                const bexp = this.parseTopLevelOnlyExp("condition");
+                this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
 
-            return [binfo as string, bexp];
-        }
-        else {
-            this.ensureAndConsumeTokenAlways(SYM_lparen, "binder in guard");
-            const bexp = this.parseRValueInTopTestExpression();
-            this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
-
-            let stdbindname = "$_";
-            if(bexp instanceof AccessVariableExpression) {
-                stdbindname = "$" + bexp.srcname;
+                ii++;
+                return [binfo as string, bexp];
             }
+            else {
+                this.ensureAndConsumeTokenAlways(SYM_lparen, "binder in guard");
+                const bexp = this.parseTopLevelOnlyExp("condition");
+                this.ensureAndConsumeTokenAlways(SYM_rparen, "binder in guard");
 
-            return [stdbindname, bexp];
-        }
+                let stdbindname = `$_${ii}`;
+                if(bexp instanceof AccessVariableExpression) {
+                    stdbindname = "$" + bexp.srcname;
+                }
+
+                ii++;
+                return [stdbindname, bexp];
+            }
+        });
     }
 
     private parseMatchStatement(): Statement {
         const sinfo = this.peekToken().getSourceInfo();
         
-        xxxx; //TODO: multi-match and where
-
         this.ensureAndConsumeTokenAlways(KW_match, "match statement dispatch value");
         const sguard = this.parseMatchOrDispatchGuard();
 
-        let entries: { mtype: TypeSignature | undefined, value: BlockStatement }[] = [];
+        let entries: { mtype: TypeSignature[] | undefined, value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "match statement options");
 
         const [_, mtype] = this.parseMatchTypeGuard();
@@ -5359,7 +5452,12 @@ class Parser {
         }
         this.ensureAndConsumeTokenAlways(SYM_rbrace, "switch statment options");
 
-        return new MatchStatement(sinfo, sguard[1], sguard[0], entries);
+        const badentry = entries.some((e) => e.mtype !== undefined && e.mtype.length !== sguard.length);
+        if(badentry) {
+            this.recordErrorGeneral(sinfo, "Switch statement entries do not match the number of dispatch values");
+        }
+
+        return new MatchStatement(sinfo, sguard.map((sg) => sg[1]), sguard.map((sg) => sg[0]), entries);
     }
 
     private parseDispatchStatement(): Statement {

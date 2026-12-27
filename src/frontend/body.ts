@@ -2170,26 +2170,20 @@ class ReturnDefaultExpression {
 
     readonly exp: Expression;
     readonly itguard: ITestGuard;
-    readonly defultexp: Expression | undefined;
+    readonly defaultexp: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(guardvalue: Expression, itguard: ITestGuard, isdefault: boolean, failexp: Expression | undefined) {
+    constructor(guardvalue: Expression, itguard: ITestGuard, defaultexp: Expression) {
         this.sinfo = guardvalue.sinfo;
         this.exp = guardvalue;
         this.itguard = itguard;
-        this.isdefault = isdefault;
-        this.failexp = failexp;
+        this.defaultexp = defaultexp;
     }
 
     emit(fmt: CodeFormatter): string {
         const ttest = this.exp.emit(true, fmt);
-        if(this.failexp === undefined) {
-            return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()}`;
-        }
-        else {
-            return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()} ${this.isdefault ? "=>" : ":"} ${this.failexp.emit(true, fmt)}`;
-        }
+        return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()} => ${this.defaultexp.emit(true, fmt)}`;
     }
 }
 
@@ -2387,16 +2381,16 @@ class ReturnVoidStatement extends Statement {
 }
 
 class ReturnSingleStatement extends Statement {
-    readonly value: Expression;
+    readonly value: TopLevelExpression | ReturnDefaultExpression;
     rtype: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, value: Expression) {
+    constructor(sinfo: SourceInfo, value: TopLevelExpression | ReturnDefaultExpression) {
         super(StatementTag.ReturnSingleStatement, sinfo);
         this.value = value;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `return ${this.value.emit(true, fmt)};`;
+        return `return ${this.value.emit(fmt)};`;
     }
 }
 
@@ -2431,13 +2425,13 @@ class IfTestStatement extends Statement {
 }
 
 class IfGuardStatement extends Statement {
-    readonly testexp: TopLevelExpression;
+    readonly testexp: Expression;
     readonly cond: ITestGuard;
     readonly trueBlock: BlockStatement;
 
     bbinds: TypeTestBindInfo[] = [];
 
-    constructor(sinfo: SourceInfo, testexp: TopLevelExpression, cond: ITestGuard, trueBlock: BlockStatement) {
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement) {
         super(StatementTag.IfGuardStatement, sinfo);
         this.testexp = testexp;
         this.cond = cond;
@@ -2445,7 +2439,7 @@ class IfGuardStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {    
-        const expstr = this.testexp.emit(fmt);
+        const expstr = this.testexp.emit(true, fmt);
         return `if${this.cond.emitbind(expstr, true)}${this.cond.emitchk()} ${this.trueBlock.emit(fmt)}`;
     }
 }
@@ -2473,14 +2467,14 @@ class IfElseTestStatement extends Statement {
 }
 
 class IfElseGuardStatement extends Statement {
-    readonly testexp: TopLevelExpression;
+    readonly testexp: Expression;
     readonly cond: ITestGuard;
     readonly trueBlock: BlockStatement;
     readonly falseBlock: BlockStatement;
 
     bbinds: TypeTestBindInfo[] = [];
 
-    constructor(sinfo: SourceInfo, testexp: TopLevelExpression, cond: ITestGuard, trueBlock: BlockStatement, falseBlock: BlockStatement) {
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement, falseBlock: BlockStatement) {
         super(StatementTag.IfElseGuardStatement, sinfo);
         this.testexp = testexp;
         this.cond = cond;
@@ -2489,7 +2483,7 @@ class IfElseGuardStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {
-        const expstr = this.testexp.emit(fmt);
+        const expstr = this.testexp.emit(true, fmt);
         const ttif = this.trueBlock.emit(fmt);
         const ttelse = this.falseBlock.emit(fmt);
         return [`if${this.cond.emitbind(expstr, true)}${this.cond.emitchk()} ${ttif}`, `else ${ttelse}`].join("\n");
@@ -2766,9 +2760,9 @@ class TaskCheckAndHandleTerminationStatement extends Statement {
 }
 
 class TaskYieldStatement extends Statement {
-    readonly res: TopLevelExpression;
+    readonly res: TopLevelExpression | ReturnDefaultExpression;
 
-    constructor(sinfo: SourceInfo, res: TopLevelExpression) {
+    constructor(sinfo: SourceInfo, res: TopLevelExpression | ReturnDefaultExpression) {
         super(StatementTag.TaskYieldStatement, sinfo);
         this.res = res;
     }
