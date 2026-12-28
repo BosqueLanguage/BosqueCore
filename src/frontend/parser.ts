@@ -6,7 +6,7 @@ import { AutoTypeSignature, DashResultTypeSignature, EListTypeSignature, ErrorTy
 import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessNamespaceConstantExpression, AccessVariableExpression, ArgumentList, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BinderInfo, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, DebugStatement, EmptyStatement, ErrorExpression, ErrorStatement, Expression, ExpressionBodyImplementation, ExpressionTag, ITest, ITestFail, ITestNone, ITestOk, ITestSome, ITestType, IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, IfElifElseStatement, LiteralRegexExpression, LiteralSimpleExpression, LiteralNoneExpression, LiteralTypeDeclValueExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PositionalArgumentValue, PostfixAsConvert, PostfixIsTest, PostfixOp, PostfixOperation, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, StandardBodyImplementation, Statement, SwitchStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, SpecialConstructorExpression, ConstructorPrimaryExpression, PostfixAccessFromName, ReturnVoidStatement, ReturnSingleStatement, PostfixInvoke, KeyCompareEqExpression, KeyCompareLessExpression, ReturnMultiStatement, PostfixAccessFromIndex, AccessStaticFieldExpression, CallTypeFunctionExpression, LambdaInvokeExpression, ThisUpdateStatement, VarUpdateStatement, CallRefThisExpression, VoidRefCallStatement, CallRefSelfExpression, CallRefVariableExpression, CallRefInvokeExpression, PostfixAssignFields, ITestGuard, ITestBinderGuard, ITestSimpleGuard, ITestTypeGuard, PassingArgumentValue, LiteralStringExpression, LiteralCStringExpression, LiteralFormatStringExpression, LiteralFormatCStringExpression, LiteralFormatPathItemExpression, LiteralPathItemExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LiteralTypedCStringExpression, LiteralTypedPathExpression, FormatStringComponent, FormatStringTextComponent, FormatStringArgComponent, LiteralTypedFormatCStringExpression, LiteralTypedPathFormatExpression, AccessEnvValueExpression, TaskAccessInfoExpression, InterpolateFormatExpression, PostfixSliceOperator, HoleExpression, LogicAndExpression, LogicOrExpression, TaskRunExpression, EnvironmentGenerationExpression, EmptyEnvironmentExpression, CurrentEnvironmentExpression, InitializeEnvironmentExpression, TaskMultiExpression, TaskAllExpression, TaskDashExpression, TaskDashAnyExpression, TaskRaceExpression, TaskRaceAnyExpression, APIInvokeExpression, AgentInvokeExpression, CallTaskActionExpression, SelfUpdateStatement, TaskCheckAndHandleTerminationStatement, TaskStatusStatement, TaskYieldStatement, DispatchTaskStatement, DispatchPatternStatement, HoleStatement, HoleBodyImplementation, SkipArgumentValue, StdArgumentValue, TopLevelExpression, TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression, AssignShortCircuitExpression, ReturnDefaultExpression } from "./body.js";
 import { APIDecl, APIResultTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FunctionInvokeDecl, InternalConceptTypeDecl, InvariantDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestriction, InvokeTemplateTypeRestrictionClause, LambdaDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, NamespaceFunctionDecl, NamespaceUsing, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, SomeTypeDecl, OptionTypeDecl, TemplateTermDeclExtraTag, InvokeParameterDecl, OkTypeDecl, FailTypeDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIDeniedTypeDecl, APIDroppedTypeDecl, APISuccessTypeDecl, InternalEntityTypeDecl, AbstractCollectionTypeDecl, TestAssociation, AgentDecl } from "./assembly.js";
 import { BuildLevel, CodeFileInfo, CodeFormatter, SourceInfo } from "./build_decls.js";
-import { AllAttributes, CoreOnlyAttributes, KeywordStrings, KW__debug, KW_abort, KW_action, KW_agent, KW_api, KW_as, KW_assert, KW_chktest, KW_concept, KW_configs, KW_const, KW_datatype, KW_debug, KW_declare, KW_dispatch, KW_do, KW_elif, KW_else, KW_ensures, KW_entity, KW_enum, KW_env, KW_errtest, KW_event, KW_example, KW_fail, KW_false, KW_field, KW_fn, KW_function, KW_if, KW_inout, KW_invariant, KW_let, KW_match, KW_method, KW_namespace, KW_none, KW_of, KW_ok, KW_out, KW_out_q, KW_parallel, KW_pred, KW_provides, KW_recursive, KW_recursive_q, KW_ref, KW_release, KW_requires, KW_resource, KW_return, KW_safety, KW_self, KW_sequential, KW_slice, KW_softcheck, KW_some, KW_spec, KW_status, KW_switch, KW_task, KW_Task, KW_test, KW_this, KW_true, KW_type, KW_under, KW_using, KW_validate, KW_var, KW_when, KW_yield, LeftScanParens, ParenSymbols, RightScanParens, SpaceRequiredSymbols, SpecialNominalTypes, SpecialPathFormatTypes, SpecialStringFormatTypes, StandardSymbols, SYM_amp, SYM_arrow, SYM_at, SYM_bang, SYM_bangeq, SYM_bangeqeq, SYM_bar, SYM_bigarrow, SYM_colon, SYM_coloncolon, SYM_coma, SYM_div, SYM_dot, SYM_dotdotdot, SYM_eq, SYM_eqeq, SYM_eqeqeq, SYM_gt, SYM_gteq, SYM_hash, SYM_HOLE, SYM_implies, SYM_langle, SYM_lbrace, SYM_lbrack, SYM_lparen, SYM_lparenbar, SYM_lt, SYM_lteq, SYM_minus, SYM_negate, SYM_plus, SYM_positive, SYM_question, SYM_questionquestion, SYM_rangle, SYM_rbrace, SYM_rbrack, SYM_rparen, SYM_rparenbar, SYM_semicolon, SYM_times, TermRestrictions, KW_success, SYM_questionamp, SYM_questionstar } from "./parser_kw.js";
+import { AllAttributes, CoreOnlyAttributes, KeywordStrings, KW__debug, KW_abort, KW_action, KW_agent, KW_api, KW_as, KW_assert, KW_chktest, KW_concept, KW_const, KW_datatype, KW_debug, KW_declare, KW_dispatch, KW_do, KW_elif, KW_else, KW_ensures, KW_entity, KW_enum, KW_env, KW_errtest, KW_event, KW_example, KW_fail, KW_false, KW_field, KW_fn, KW_function, KW_if, KW_inout, KW_invariant, KW_let, KW_match, KW_method, KW_namespace, KW_none, KW_of, KW_ok, KW_out, KW_out_q, KW_parallel, KW_pred, KW_provides, KW_recursive, KW_recursive_q, KW_ref, KW_release, KW_requires, KW_resource, KW_return, KW_safety, KW_self, KW_sequential, KW_slice, KW_softcheck, KW_some, KW_spec, KW_status, KW_switch, KW_task, KW_Task, KW_test, KW_this, KW_true, KW_type, KW_under, KW_using, KW_validate, KW_var, KW_when, KW_yield, LeftScanParens, ParenSymbols, RightScanParens, SpaceRequiredSymbols, SpecialNominalTypes, SpecialPathFormatTypes, SpecialStringFormatTypes, StandardSymbols, SYM_amp, SYM_arrow, SYM_at, SYM_bang, SYM_bangeq, SYM_bangeqeq, SYM_bar, SYM_bigarrow, SYM_colon, SYM_coloncolon, SYM_coma, SYM_div, SYM_dot, SYM_dotdotdot, SYM_eq, SYM_eqeq, SYM_eqeqeq, SYM_gt, SYM_gteq, SYM_hash, SYM_HOLE, SYM_implies, SYM_langle, SYM_lbrace, SYM_lbrack, SYM_lparen, SYM_lparenbar, SYM_lt, SYM_lteq, SYM_minus, SYM_negate, SYM_plus, SYM_positive, SYM_question, SYM_questionquestion, SYM_rangle, SYM_rbrace, SYM_rbrack, SYM_rparen, SYM_rparenbar, SYM_semicolon, SYM_times, TermRestrictions, KW_success, SYM_questionamp, SYM_questionstar } from "./parser_kw.js";
 
 type ParsePhase = number;
 const ParsePhase_RegisterNames: ParsePhase = 1;
@@ -2209,7 +2209,7 @@ class Parser {
 
         let optDefaultExp: Expression | undefined = undefined;
         if(this.testAndConsumeTokenIf(SYM_eq)) {
-            optDefaultExp = this.parseConstScopedExpression(ptype, boundtemplates);
+            optDefaultExp = this.parseConstScopedInitializerExpression(ptype, boundtemplates);
         }
 
         if(isrest && optDefaultExp !== undefined) {
@@ -2900,23 +2900,23 @@ class Parser {
         }
     }
 
-    private parseDispatchGuard(): [boolean, Expression | string | undefined] {
+    private parseDispatchGuard(sinfo: SourceInfo): [boolean, Expression[] | string | undefined] {
         if (this.testAndConsumeTokenIf(KW_under)) {
-            return [false, undefined];
+            return [true, undefined];
         }
         else {
             if(this.testAndConsumeTokenIf(TokenStrings.AtDexNumber)) {
                 return [true, this.consumeTokenAndGetValue()];
             }
             else {
-                const exp = this.parseExpression();
-        
-                if(!exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression)) {
-                    this.recordErrorGeneral(exp.sinfo, "Expected literal expression or binder variable");
-                    return [false, exp];
+                const exps = this.parseListOf<Expression>("dispatch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
+    
+                if(exps.some((exp) => !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression))) {
+                    this.recordErrorGeneral(sinfo, "Expected literal expression or binder variable");
+                    return [false, exps];
                 }
 
-                return [true, exp];
+                return [true, exps];
             }
         }
     }
@@ -4164,10 +4164,20 @@ class Parser {
         }
     }
 
-    private parseConstScopedExpression(etype: TypeSignature | undefined, boundtemplates: Set<string>): Expression {
+    private parseConstScopedInitializerExpression(etype: TypeSignature | undefined, boundtemplates: Set<string>): Expression {
         this.env.pushStandardFunctionScope([], boundtemplates, etype);
         this.env.pushBlockScope();
         const exp = this.parseExpression();
+        this.env.popBlockScope();
+        this.env.popStandardFunctionScope();
+
+        return exp;
+    }
+
+    private parseConstScopedGlobalExpression(etype: TypeSignature | undefined, boundtemplates: Set<string>): TopLevelExpression {
+        this.env.pushStandardFunctionScope([], boundtemplates, etype);
+        this.env.pushBlockScope();
+        const exp = this.parseTopLevelExpression("validation");
         this.env.popBlockScope();
         this.env.popStandardFunctionScope();
 
@@ -5366,6 +5376,10 @@ class Parser {
         
         this.ensureAndConsumeTokenAlways(KW_switch, "switch statement dispatch value");
         const sexps = this.parseListOf<Expression>("switch statement", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
+        
+        if(sexps.length === 0) {
+            this.recordErrorGeneral(sinfo, "Switch statement must have at least one dispatch value");
+        }
 
         let entries: { lval: Expression[] | undefined, value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "switch statement options");
@@ -5431,6 +5445,10 @@ class Parser {
         this.ensureAndConsumeTokenAlways(KW_match, "match statement dispatch value");
         const sguard = this.parseMatchOrDispatchGuard();
 
+        if(sguard.length === 0) {
+            this.recordErrorGeneral(sinfo, "Match statement must have at least one dispatch value");
+        }
+
         let entries: { mtype: TypeSignature[] | undefined, value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "match statement options");
 
@@ -5468,7 +5486,7 @@ class Parser {
 
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "dispatch statement options");
 
-        const [_, dtype] = this.parseDispatchGuard();
+        const [_, dtype] = this.parseDispatchGuard(sinfo);
         this.ensureAndConsumeTokenIf(SYM_bigarrow, "dispatch statement entry");
         const dvalue = this.parseScopedBlockStatement();
 
@@ -5476,8 +5494,12 @@ class Parser {
             let entries: { kidx: string | undefined, value: BlockStatement }[] = [];
             entries.push({ kidx: dtype !== undefined ? dtype[0] : undefined, value: dvalue });
 
+            if(dguard.length !== 1) {
+                this.recordErrorGeneral(sinfo, "Dispatch statement on Dash results must have exactly one dispatch value");
+            }
+
             while (!this.testToken(SYM_rbrace)) {
-                const [okv, dtypex] = this.parseDispatchGuard();
+                const [okv, dtypex] = this.parseDispatchGuard(sinfo);
                 if(!okv) {
                     break;
                 }
@@ -5501,19 +5523,23 @@ class Parser {
             }
             this.ensureAndConsumeTokenAlways(SYM_rbrace, "dispatch statement options");
 
-            return new DispatchTaskStatement(sinfo, dguard[1], dguard[0], entries);
+            return new DispatchTaskStatement(sinfo, dguard[0][1], dguard[0][0], entries);
         }
         else {
-            let entries: { kidx: Expression | undefined, value: BlockStatement }[] = [];
+            let entries: { kidx: Expression[] | undefined, value: BlockStatement }[] = [];
             entries.push({ kidx: dtype, value: dvalue });
 
+            if(dguard.length === 0) {
+                this.recordErrorGeneral(sinfo, "Dispatch statement on patterns must have at least one dispatch value");
+            }
+
             while (!this.testToken(SYM_rbrace)) {
-                const [okv, dtypex] = this.parseDispatchGuard();
+                const [okv, dtypex] = this.parseDispatchGuard(sinfo);
                 if(!okv) {
                     break;
                 }
 
-                let dd: Expression | undefined;
+                let dd: Expression[] | undefined;
                 if(dtypex === undefined) {
                     dd = undefined;
                 }
@@ -5532,7 +5558,12 @@ class Parser {
             }
             this.ensureAndConsumeTokenAlways(SYM_rbrace, "dispatch statement options");
 
-            return new DispatchPatternStatement(sinfo, dguard[1], dguard[0], entries);
+            const badentry = entries.some((e) => e.kidx !== undefined && e.kidx.length !== dguard.length);
+            if(badentry) {
+                this.recordErrorGeneral(sinfo, "Switch statement entries do not match the number of dispatch values");
+            }
+
+            return new DispatchPatternStatement(sinfo, dguard.map((dg) => dg[1]), dguard.map((dg) => dg[0]), entries);
         }
     }
 
@@ -5883,7 +5914,7 @@ class Parser {
             const stype = this.parseStdTypeSignature();
 
             this.ensureAndConsumeTokenIf(SYM_eq, "const member");
-            const value = this.parseConstScopedExpression(stype, new Set<string>());
+            const value = this.parseConstScopedGlobalExpression(stype, new Set<string>());
         
             this.env.currentNamespace.consts.push(new ConstMemberDecl(this.env.currentFile, sinfo, attributes, sname, stype, value));
 
@@ -5979,7 +6010,7 @@ class Parser {
         const stype = this.parseStdTypeSignature();
 
         this.ensureAndConsumeTokenIf(SYM_eq, "const member");
-        const value = this.parseConstScopedExpression(stype, typeTerms);
+        const value = this.parseConstScopedGlobalExpression(stype, typeTerms);
 
         if(constMembers === undefined) {
             this.recordErrorGeneral(sinfo, "Cannot have a const member on this type");
@@ -6041,7 +6072,7 @@ class Parser {
 
         let ivalue: Expression | undefined = undefined;
         if (this.testAndConsumeTokenIf(SYM_eq)) {
-            ivalue = this.parseConstScopedExpression(ftype, typeTerms);
+            ivalue = this.parseConstScopedInitializerExpression(ftype, typeTerms);
         }
 
         if(memberFields === undefined) {
@@ -6132,7 +6163,7 @@ class Parser {
             }
 
             if(isvalidate) {
-                const exp = this.parseChkLogicScopedExpression(typeTerms);
+                const exp = this.parseTopLevelExpressionScoped(typeTerms);
 
                 if(vdates === undefined) {
                     this.recordErrorGeneral(sinfo, "Cannot have a validate on this type");
@@ -6143,7 +6174,7 @@ class Parser {
             }
             else {
                 const level = this.parseBuildInfo(KW_release);
-                const exp = this.parseChkLogicScopedExpression(typeTerms);
+                const exp = this.parseTopLevelExpressionScoped(typeTerms);
 
                 if(invs === undefined) {
                     this.recordErrorGeneral(sinfo, "Cannot have an invariant on this type");
@@ -6821,15 +6852,15 @@ class Parser {
 
             if(this.testToken(SYM_lbrack)) {
                 pg = this.parseListOf<Expression>("pathglob expression", SYM_lbrack, SYM_rbrack, SYM_coma, () => {
-                    return this.parseConstScopedExpression(undefined, new Set<string>());
+                    return this.parseConstScopedInitializerExpression(undefined, new Set<string>());
                 });
             }
             else {
-                pg.push(this.parseConstScopedExpression(undefined, new Set<string>()));
+                pg.push(this.parseConstScopedInitializerExpression(undefined, new Set<string>()));
             }
 
             if(this.testAndConsumeTokenIf(KW_as)) {
-                optas = this.parseConstScopedExpression(undefined, new Set<string>());
+                optas = this.parseConstScopedInitializerExpression(undefined, new Set<string>());
             }
 
             return { pg: pg, optas: optas };
@@ -6857,7 +6888,7 @@ class Parser {
                         
             let exp: Expression | undefined = undefined;
             if(this.testAndConsumeTokenIf(SYM_eq)) {
-                exp = this.parseConstScopedExpression(ttype, new Set<string>());
+                exp = this.parseConstScopedInitializerExpression(ttype, new Set<string>());
             }
 
             return new EnvironmentVariableInformation(ename, ttype, !isoptional, exp);
@@ -6884,7 +6915,7 @@ class Parser {
             this.env.currentNamespace.declaredNames.add(tname);
             this.env.currentNamespace.declaredTypeNames.push({name: tname, hasterms: false});
 
-            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_event) || this.testToken(KW_configs)) {
+            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_event)) {
                 if(this.testToken(KW_status) || this.testToken(KW_event)) {
                     this.scanOverSemiDelimitedDeclaration();
                 }
@@ -6904,7 +6935,7 @@ class Parser {
                 tdecl.terms.push(...terms);
             }
 
-            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_event) || this.testToken(KW_configs)) {
+            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_event)) {
                 if(this.testToken(KW_event)) {
                     if(tdecl.eventinfo.length !== 0) {
                         this.recordErrorGeneral(sinfo, "Cannot have multiple event sections");
@@ -6917,18 +6948,6 @@ class Parser {
                     }
 
                     this.ensureAndConsumeTokenAlways(SYM_semicolon, "task event section");
-                }
-                else if(this.testToken(KW_configs)) {
-                    if(tdecl.configs.priority !== undefined || tdecl.configs.retry !== undefined || tdecl.configs.timeout !== undefined) {
-                        this.recordErrorGeneral(sinfo, "Cannot have multiple config sections");
-                    }
-
-                    this.consumeToken();
-                    this.ensureAndConsumeTokenAlways(SYM_lbrace, "task configs section");
-
-                    this.parseTaskConfigs(tdecl.configs);
-
-                    this.ensureAndConsumeTokenAlways(SYM_rbrace, "task configs section");
                 }
                 else if(this.testToken(KW_status)) {
                     if(tdecl.statusinfo.length !== 0) {
@@ -6999,24 +7018,11 @@ class Parser {
 
             const [preconds, postconds] = this.parsePreAndPostConditions(sinfo, argNames, new Set<string>(), new Set<string>(), false, true);
     
-            let configs: TaskConfiguration = new TaskConfiguration(undefined, undefined, undefined);
             let statusinfo: TypeSignature[] = [];
             let resourcereqs: ResourceInformation = new ResourceInformation([]);
             let envreqs: EnvironmentVariableInformation[] = [];
-            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_configs)) {
-                if(this.testToken(KW_configs)) {
-                    if(configs.priority !== undefined || configs.retry !== undefined || configs.timeout !== undefined) {
-                        this.recordErrorGeneral(sinfo, "Cannot have multiple config sections");
-                    }
-
-                    this.consumeToken();
-                    this.ensureAndConsumeTokenAlways(SYM_lbrace, "task configs section");
-
-                    this.parseTaskConfigs(configs);
-
-                    this.ensureAndConsumeTokenAlways(SYM_rbrace, "task configs section");
-                }
-                else if(this.testToken(KW_status)) {
+            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env)) {
+                if(this.testToken(KW_status)) {
                     if(statusinfo.length !== 0) {
                         this.recordErrorGeneral(sinfo, "Cannot have multiple status sections");
                     }
@@ -7043,7 +7049,7 @@ class Parser {
             const body = this.parseBody(attributes, false, sinfo.line);
             this.env.popStandardFunctionScope();
             
-            const api = new APIDecl(this.env.currentFile, sinfo, attributes, apiname, terms, params, resultInfo, eventType, preconds, postconds, configs, statusinfo, envreqs, resourcereqs, body);
+            const api = new APIDecl(this.env.currentFile, sinfo, attributes, apiname, terms, params, resultInfo, eventType, preconds, postconds, statusinfo, envreqs, resourcereqs, body);
             this.env.currentNamespace.apis.push(api);
         }
     }
@@ -7092,24 +7098,11 @@ class Parser {
 
             const [preconds, postconds] = this.parsePreAndPostConditions(sinfo, argNames, new Set<string>(), new Set<string>(), false, true);
     
-            let configs: TaskConfiguration = new TaskConfiguration(undefined, undefined, undefined);
             let statusinfo: TypeSignature[] = [];
             let resourcereqs: ResourceInformation = new ResourceInformation([]);
             let envreqs: EnvironmentVariableInformation[] = [];
-            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env) || this.testToken(KW_configs)) {
-                if(this.testToken(KW_configs)) {
-                    if(configs.priority !== undefined || configs.retry !== undefined || configs.timeout !== undefined) {
-                        this.recordErrorGeneral(sinfo, "Cannot have multiple config sections");
-                    }
-
-                    this.consumeToken();
-                    this.ensureAndConsumeTokenAlways(SYM_lbrace, "task configs section");
-
-                    this.parseTaskConfigs(configs);
-
-                    this.ensureAndConsumeTokenAlways(SYM_rbrace, "task configs section");
-                }
-                else if(this.testToken(KW_status)) {
+            while(this.testToken(KW_status) || this.testToken(KW_resource) || this.testToken(KW_env)) {
+                if(this.testToken(KW_status)) {
                     if(statusinfo.length !== 0) {
                         this.recordErrorGeneral(sinfo, "Cannot have multiple status sections");
                     }
@@ -7136,7 +7129,7 @@ class Parser {
             const body = this.parseBody(attributes, false, sinfo.line);
             this.env.popStandardFunctionScope();
             
-            const agent = new AgentDecl(this.env.currentFile, sinfo, attributes, agentname, terms, params, resultInfo, eventType, preconds, postconds, configs, statusinfo, envreqs, resourcereqs, body);
+            const agent = new AgentDecl(this.env.currentFile, sinfo, attributes, agentname, terms, params, resultInfo, eventType, preconds, postconds, statusinfo, envreqs, resourcereqs, body);
             this.env.currentNamespace.agents.push(agent);
         }
     }

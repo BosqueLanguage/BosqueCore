@@ -1,6 +1,6 @@
 
 import { FullyQualifiedNamespace, TypeSignature, LambdaTypeSignature, RecursiveAnnotation, TemplateTypeSignature, VoidTypeSignature, LambdaParameterSignature, AutoTypeSignature, NominalTypeSignature, TemplateNameMapper } from "./type.js";
-import { Expression, BodyImplementation, ExpressionTag, AccessNamespaceConstantExpression, LiteralRegexExpression, ChkLogicExpression, AccessStaticFieldExpression } from "./body.js";
+import { Expression, BodyImplementation, ExpressionTag, AccessNamespaceConstantExpression, LiteralRegexExpression, AccessStaticFieldExpression, TopLevelExpression, TopLevelBaseExpression } from "./body.js";
 
 import { BuildLevel, CodeFileInfo, CodeFormatter, SourceInfo } from "./build_decls.js";
 
@@ -149,9 +149,9 @@ class PreConditionDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
     readonly issoft: boolean;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -169,9 +169,9 @@ class PostConditionDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
     readonly issoft: boolean;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -188,9 +188,9 @@ class PostConditionDecl extends ConditionDecl {
 class InvariantDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, level: BuildLevel, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, level: BuildLevel, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -205,9 +205,9 @@ class InvariantDecl extends ConditionDecl {
 
 class ValidateDecl extends ConditionDecl {
     readonly ii: number;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -499,9 +499,9 @@ class TaskActionDecl extends ExplicitInvokeDecl {
 
 class ConstMemberDecl extends AbstractCoreDecl {
     readonly declaredType: TypeSignature;
-    readonly value: Expression;
+    readonly value: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: Expression) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: TopLevelExpression) {
         super(file, sinfo, attributes, name);
 
         this.declaredType = dtype;
@@ -509,7 +509,7 @@ class ConstMemberDecl extends AbstractCoreDecl {
     }
 
     emit(fmt: CodeFormatter): string {
-        return fmt.indent(`${this.emitAttributes()}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(true, fmt)};`);
+        return fmt.indent(`${this.emitAttributes()}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(fmt)};`);
     }
 }
 
@@ -1437,9 +1437,9 @@ class TaskDecl extends AbstractNominalTypeDecl {
 
 class NamespaceConstDecl extends AbstractCoreDecl {
     readonly declaredType: TypeSignature;
-    readonly value: Expression;
+    readonly value: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: Expression) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: TopLevelExpression) {
         super(file, sinfo, attributes, name);
 
         this.declaredType = dtype;
@@ -1448,7 +1448,7 @@ class NamespaceConstDecl extends AbstractCoreDecl {
 
     emit(fmt: CodeFormatter): string {
         const attr = this.attributes.length !== 0 ? this.attributes.map((a) => a.emit()).join(" ") + " " : "";
-        return `${attr}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(true, fmt)};`;
+        return `${attr}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(fmt)};`;
     }
 }
 
@@ -1700,16 +1700,17 @@ class Assembly {
         }
         else {
             const nsconst = this.resolveNamespaceConstant(exp.ns, exp.name);
-            if(nsconst === undefined) {
+            if(nsconst === undefined || !(nsconst.value instanceof TopLevelBaseExpression)) {
                 return [undefined, inns];
             }
 
+            const cvexp = (nsconst.value as TopLevelBaseExpression).bexp;
             const nnins = exp.ns.emit();
-            if(nsconst.value instanceof LiteralRegexExpression) {
-                return [nsconst.value.value, nnins];
+            if(cvexp instanceof LiteralRegexExpression) {
+                return [cvexp.value, nnins];
             }
-            else if(nsconst.value instanceof AccessNamespaceConstantExpression) {
-                return this.resolveConstantRegexExpressionValue(nsconst.value, nnins);
+            else if(cvexp instanceof AccessNamespaceConstantExpression) {
+                return this.resolveConstantRegexExpressionValue(cvexp, nnins);
             }
             else {
                 return [undefined, inns];
@@ -1721,11 +1722,12 @@ class Assembly {
         if(exp.tag === ExpressionTag.AccessNamespaceConstantExpression) {
             const cexp = exp as AccessNamespaceConstantExpression;
             const nsconst = this.resolveNamespaceConstant(cexp.ns, cexp.name);
-            if(nsconst === undefined) {
+            if(nsconst === undefined || !(nsconst.value instanceof TopLevelBaseExpression)) {
                 return undefined;
             }
 
-            return this.resolveValidatorLiteral(nsconst.value);
+            const cvexp = (nsconst.value as TopLevelBaseExpression).bexp;
+            return this.resolveValidatorLiteral(cvexp);
         }
         else {
             if(exp.tag === ExpressionTag.LiteralUnicodeRegexExpression || exp.tag === ExpressionTag.LiteralCRegexExpression || exp.tag === ExpressionTag.LiteralGlobExpression) {
@@ -1856,20 +1858,27 @@ class Assembly {
         return nsdecl.agents.find((c) => c.name === name);
     }
 
-    tryReduceConstantExpressionToRE(exp: Expression): LiteralRegexExpression | undefined {
-        if(exp instanceof LiteralRegexExpression) {
-            return exp;
-        }
-        else if (exp instanceof AccessNamespaceConstantExpression) {
-            const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
-            if(nsresl === undefined) {
-                return undefined;
-            }
-
-            return this.tryReduceConstantExpressionToRE(nsresl.value);
+    tryReduceConstantExpressionToRE(texp: TopLevelExpression): LiteralRegexExpression | undefined {
+        if(!(texp instanceof TopLevelBaseExpression)) {
+            return undefined;
         }
         else {
-            return undefined;
+            const exp = texp.bexp;
+
+            if(exp instanceof LiteralRegexExpression) {
+                return exp;
+            }
+            else if (exp instanceof AccessNamespaceConstantExpression) {
+                const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
+                if(nsresl === undefined) {
+                    return undefined;
+                }
+
+                return this.tryReduceConstantExpressionToRE(nsresl.value);
+            }
+            else {
+                return undefined;
+            }
         }
     }
 
@@ -1891,30 +1900,37 @@ class Assembly {
         return [{nsinfo: nsinfo, reinfos: reinfos}, ...subnsinfo].filter((nsi) => nsi.reinfos.length !== 0);
     }
 
-    tryReduceConstantExpression(exp: Expression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
-        if(exp.isLiteralExpression()) {
-            return exp;
-        }
-        else if (exp instanceof AccessNamespaceConstantExpression) {
-            const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
-            if(nsresl === undefined) {
-                return undefined;
-            }
-
-            return this.tryReduceConstantExpression(nsresl.value, undefined);
-        }
-        else if(exp instanceof AccessStaticFieldExpression) {
-            const tsdecltype = ((currentBinds !== undefined) ? (exp.resolvedDeclType as TypeSignature).remapTemplateBindings(currentBinds) : exp.resolvedDeclType) as NominalTypeSignature;
-            const tsdecl = tsdecltype.decl.consts.find((c) => c.name === exp.name);
-            if(tsdecl === undefined) {
-                return undefined;
-            }
-
-            const nbinds = TemplateNameMapper.generateTemplateMappingForTypeDecl(tsdecltype);
-            return this.tryReduceConstantExpression(tsdecl.value, nbinds);
+    tryReduceConstantExpression(texp: TopLevelExpression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
+        if(!(texp instanceof TopLevelBaseExpression)) {
+            return undefined;
         }
         else {
-            return undefined;
+            const exp = texp.bexp;
+
+            if(exp.isLiteralExpression()) {
+                return exp;
+            }
+            else if (exp instanceof AccessNamespaceConstantExpression) {
+                const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
+                if(nsresl === undefined) {
+                    return undefined;
+                }
+
+                return this.tryReduceConstantExpression(nsresl.value, undefined);
+            }
+            else if(exp instanceof AccessStaticFieldExpression) {
+                const tsdecltype = ((currentBinds !== undefined) ? (exp.resolvedDeclType as TypeSignature).remapTemplateBindings(currentBinds) : exp.resolvedDeclType) as NominalTypeSignature;
+                const tsdecl = tsdecltype.decl.consts.find((c) => c.name === exp.name);
+                if(tsdecl === undefined) {
+                    return undefined;
+                }
+
+                const nbinds = TemplateNameMapper.generateTemplateMappingForTypeDecl(tsdecltype);
+                return this.tryReduceConstantExpression(tsdecl.value, nbinds);
+            }
+            else {
+                return undefined;
+            }
         }
     }
 }

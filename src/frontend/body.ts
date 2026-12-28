@@ -2591,8 +2591,8 @@ class DispatchTaskStatement extends Statement {
     readonly sval: Expression;
     readonly bindername: string;
     readonly dispatchflow: {kidx: string | undefined, value: BlockStatement}[];
-    //always must exhaustive
-
+    
+    mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
 
     constructor(sinfo: SourceInfo, sval: Expression, bindername: string, dispatchflow: {kidx: string | undefined, value: BlockStatement}[]) {

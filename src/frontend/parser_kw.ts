@@ -11,7 +11,6 @@ const KW_action = "action";
 const KW__debug = "_debug";
 const KW_abort = "abort";
 const KW_assert = "assert";
-const KW_configs = "configs";
 const KW_dispatch = "dispatch";
 const KW_do = "do";
 const KW_elif = "elif";
@@ -102,7 +101,6 @@ const KeywordStrings = [
     KW_agent,
     KW_as,
     KW_action,
-    KW_configs,
     KW__debug,
     KW_do,
     KW_abort,
@@ -233,12 +231,6 @@ const TermRestrictions = [
     "refable",
     "meldable"
 ].sort((a, b) => { return (a.length !== b.length) ? (b.length - a.length) : ((a !== b) ? (a < b ? -1 : 1) : 0); });
-
-const TaskConfigs: string[] = [
-    "timeout",
-    "retry",
-    "priority"
-];
 
 ////////////////////////////////////////////////////////////////////////////////
 //Symbols
@@ -380,7 +372,6 @@ export {
     SpecialStringFormatTypes, SpecialPathFormatTypes, SpecialDashResultType, SpecialNominalTypes,
 
     SpecialTaskActionNames,
-    TaskConfigs,
 
     KW_recursive_q,
     KW_recursive,
@@ -389,7 +380,6 @@ export {
     KW_agent,
     KW_as,
     KW_action,
-    KW_configs,
     KW__debug,
     KW_do,
     KW_abort,
