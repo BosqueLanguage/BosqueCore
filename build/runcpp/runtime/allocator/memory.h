@@ -37,9 +37,7 @@ namespace ᐸRuntimeᐳ
 	// we repurpose the RC bits as indexes representing the freelist
 	constexpr GCMetaBits META_BIT_FREELIST_INDEX_BITS_MASK = META_BIT_RC_BITS_MASK;
 	constexpr GCMetaBits META_BIT_FREELIST_INDEX_MASK = META_BIT_RC_MASK;
-	constexpr int32_t META_BIT_FREELIST_INDEX_SHIFT = META_BIT_RC_ADDR_SHIFT;
-	constexpr uint64_t META_BIT_FREELIST_INDEX_BITS_COUNT = 
-		(sizeof(GCMetaBits) * 8) - META_BIT_FREELIST_INDEX_SHIFT;
+	constexpr uint32_t META_BIT_FREELIST_INDEX_SHIFT = META_BIT_RC_ADDR_SHIFT;
 
     static_assert(GC_MEM_ALIGNMENT == (1 << META_BIT_DELETE_PTR_ALIGN_SHIFT));
 
