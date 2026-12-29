@@ -4,15 +4,15 @@
 
 namespace ᐸRuntimeᐳ
 {
-/*
     std::pair<size_t, size_t> processInfoForSinglePage(PageInfo* pp, UtilizationStat& stat, const std::unordered_set<void*>& pendingdeletes)
     {
         pp->rebuild(); //rebuild the page so everything is in a consistent state
 
         std::unordered_set<void*> freelistset;
-        void* freecur = pp->freelist;
-        while(freecur != nullptr) {
-            void* next = *((void**)freecur);
+		int64_t freecur_index = pp->freelist_index;
+        while(freecur_index < pp->maxcount) {
+        	void* const freecur = pp->getObjectFromIndexInPage(freecur_index);
+            AtomicGCMetadata* const freemeta = pp->getMetadataForObj(freecur);
             
             //This is a free list entry that is also in the pending delete list -- this is an error
             assert(!pendingdeletes.contains(freecur));
@@ -21,11 +21,10 @@ namespace ᐸRuntimeᐳ
             assert(!freelistset.contains(freecur));
             
             //This is a free list entry that has some other types of bits set -- this is an error
-            AtomicGCMetadata* freemeta = pp->getMetadataForObj(freecur);
-            assert((freemeta->load(std::memory_order::relaxed) & META_BIT_RC_BITS_MASK) == 0);
+            assert((freemeta->load(std::memory_order::relaxed) & META_BIT_FREELIST_INDEX_BITS_MASK) == 0);
 
             freelistset.insert(freecur);
-            freecur = next;
+			freecur_index = gcGetFreelistIndex(freemeta);
         }
         assert(freelistset.size() == (size_t)pp->freecount);
 
@@ -82,9 +81,10 @@ namespace ᐸRuntimeᐳ
         //Evac page is not rebuilt so we don't check everything here
 
         std::unordered_set<void*> freelistset;
-        void* freecur = pp->freelist;
-        while(freecur != nullptr) {
-            void* next = *((void**)freecur);
+		int64_t freecur_index = pp->freelist_index;
+        while(freecur_index < pp->maxcount) {
+        	void* const freecur = pp->getObjectFromIndexInPage(freecur_index);
+            AtomicGCMetadata* const freemeta = pp->getMetadataForObj(freecur);
             
             //This is a free list entry that is also in the pending delete list -- this is an error
             assert(!pendingdeletes.contains(freecur));
@@ -93,11 +93,10 @@ namespace ᐸRuntimeᐳ
             assert(!freelistset.contains(freecur));
             
             //This is a free list entry that has some other types of bits set -- this is an error
-            AtomicGCMetadata* freemeta = pp->getMetadataForObj(freecur);
-            assert((freemeta->load(std::memory_order::relaxed) & META_BIT_RC_BITS_MASK) == 0);
+            assert((freemeta->load(std::memory_order::relaxed) & META_BIT_FREELIST_INDEX_BITS_MASK) == 0);
 
             freelistset.insert(freecur);
-            freecur = next;
+			freecur_index = gcGetFreelistIndex(freemeta);
         }
 
         //now walk the page to check that the free list and the pending deletes are consistent with the metadata
@@ -251,13 +250,10 @@ namespace ᐸRuntimeᐳ
         stat.overallutilizations.count_30_70 += stat.pagesetutilizations.count_30_70;
         stat.overallutilizations.count_70_100 += stat.pagesetutilizations.count_70_100;
     }
-*/
 
     void gcValidate()
     {
-/*
         g_memstats.heapstats = {};
         processAllAllocatorsInfo(tl_alloc_info.gcallocs, g_memstats.heapstats);
-*/
     }
 }
