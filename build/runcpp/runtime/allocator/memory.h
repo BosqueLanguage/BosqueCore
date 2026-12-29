@@ -33,6 +33,12 @@ namespace ᐸRuntimeᐳ
     constexpr uint32_t META_BIT_RC_ADDR_SHIFT = 7; //shifted to make sure we don't the flag bits
     constexpr uint32_t META_BIT_DELETE_PTR_ALIGN_SHIFT = 3;
     constexpr uint32_t META_BIT_DELETE_PTR_SHIFT = META_BIT_RC_ADDR_SHIFT - META_BIT_DELETE_PTR_ALIGN_SHIFT;
+	
+	// we repurpose the RC bits as indexes representing the freelist
+	constexpr GCMetaBits META_BIT_FREELIST_INDEX_BITS_MASK = META_BIT_RC_BITS_MASK;
+	constexpr GCMetaBits META_BIT_FREELIST_INDEX_MASK = META_BIT_RC_MASK;
+	constexpr uint32_t META_BIT_FREELIST_INDEX_SHIFT = META_BIT_RC_ADDR_SHIFT;
+
     static_assert(GC_MEM_ALIGNMENT == (1 << META_BIT_DELETE_PTR_ALIGN_SHIFT));
 
     constexpr void* META_FREE_LIST_OOM_SENTINAL = nullptr;
@@ -96,11 +102,11 @@ namespace ᐸRuntimeᐳ
         //on root increment this could be a "forged" reference 
         //so we CAS to make sure we aren't incrementing something that isn't already a valid RC object
         //we hold page mutex so we know the memory location is otherwise valid
-        //return true if we successfully incremented, false if this is a TOCTOU or forged reference
+        //return true if we successfully incremented, false if this is a TOCTOU, forged reference, or in freelist
 
         GCMetaBits ll = rc->load(std::memory_order_relaxed);
         while(true) {
-            if(((ll & META_BIT_RC_MASK) == 0) | ((ll & META_BIT_IS_DELETE_PENDING) != 0)) {
+            if(((ll & META_BIT_RC_MASK) == 0) | ((ll & META_BIT_IS_DELETE_PENDING) != 0) | ((ll & META_BIT_IS_ALLOC) == 0)) {
                 return false;
             }
 
@@ -119,6 +125,22 @@ namespace ᐸRuntimeᐳ
             }
         }
     }
+
+	inline void gcSetFreelistIndex(AtomicGCMetadata* rc, int64_t index)
+	{
+		assert(index >= 0);
+
+		// we utilize the bits for RC as an index to the next object on the
+		// freelist (since this object isnt alloc RC is meaningless)
+		const GCMetaBits prevbits = rc->load(std::memory_order_relaxed);
+		const GCMetaBits newbits = (index << META_BIT_FREELIST_INDEX_SHIFT) | (prevbits & META_BIT_FREELIST_INDEX_BITS_MASK);
+		rc->store(newbits, std::memory_order_relaxed);
+	}
+
+	inline int64_t gcGetFreelistIndex(AtomicGCMetadata* rc)
+	{
+		return (rc->load(std::memory_order_relaxed) & META_BIT_FREELIST_INDEX_MASK) >> META_BIT_FREELIST_INDEX_SHIFT;
+	}
 
     //The object is now a forward object -- so allocated and keep young so we know to collect it when sweeping (moved to the forwarding state)
     inline void gcProcessUpdateYoungForward(AtomicGCMetadata* rc)
