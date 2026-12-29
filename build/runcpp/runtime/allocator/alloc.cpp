@@ -33,7 +33,7 @@ namespace ᐸRuntimeᐳ
         this->gcalloc = nullptr;
         this->threadid = std::thread::id{};
 
-        this->freelist_index = 0;
+        this->freelist_index = -1;
         this->freecount = -1;
         
         this->maxcount = 0;
@@ -50,7 +50,7 @@ namespace ᐸRuntimeᐳ
         this->gcFreeListReset();
  
         for(int64_t i = this->maxcount - 1; i >= 0; i--) {
-            AtomicGCMetadata* meta = this->getMetadataFromIndexInPage(i);
+			AtomicGCMetadata* meta = this->getMetadataFromIndexInPage(i);
 
             //
             //TODO: Here is where we want to forward singleton ref counts too!!

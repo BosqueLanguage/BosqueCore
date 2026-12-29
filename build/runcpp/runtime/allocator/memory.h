@@ -130,6 +130,8 @@ namespace ᐸRuntimeᐳ
 
 	inline void gcSetFreelistIndex(AtomicGCMetadata* rc, int64_t index)
 	{
+		assert(index >= 0);
+
 		// we utilize the bits for RC as an index to the next object on the
 		// freelist (since this object isnt alloc RC is meaningless)
 		const GCMetaBits prevbits = rc->load(std::memory_order_relaxed);
