@@ -17,8 +17,8 @@ namespace ᐸRuntimeᐳ
         const TypeInfo* typeinfo; //all entries are of same type
         GCAllocatorImpl* gcalloc; //alloc for this->typeinfo
         std::thread::id threadid;
-
-        void* freelist; // Free list for this page
+		
+		int64_t freelist_index;
         int64_t freecount;
         int64_t maxcount; //max number of entries in this page
         int64_t eslots; //size of each entry in slots
@@ -59,29 +59,28 @@ namespace ᐸRuntimeᐳ
 
         inline void gcFreeListReset() 
         {
-            this->freelist = nullptr;
+            this->freelist_index = this->maxcount;
             this->freecount = 0;
         }
 
         inline void gcFreeListPush(uint16_t index) 
         {
-            void* ptr = this->getObjectFromIndexInPage(index);
-            *((void**)ptr) = this->freelist;
-
-            this->freelist = ptr;
+			gcSetFreelistIndex(PageInfo::getMetadataFromIndexInPage(index), this->freelist_index);
+            this->freelist_index = index;
             this->freecount++;
         }
 
         inline std::pair<AtomicGCMetadata*, void*> gcLoadFreeNext() 
         {
-            if(this->freelist == nullptr) {
+            if(this->freelist_index == this->maxcount) {
                 return {nullptr, META_FREE_LIST_OOM_SENTINAL};
             }
             else {
-                void* next = this->freelist;
-                this->freelist = *((void**)next);
+				const int64_t index = this->freelist_index;
+				AtomicGCMetadata* rc = PageInfo::getMetadataFromIndexInPage(index);
+                this->freelist_index = gcGetFreelistIndex(rc);
 
-                return {getMetadataForObj(next), next};
+                return {rc, getObjectFromIndexInPage(index)};
             }
         }
 

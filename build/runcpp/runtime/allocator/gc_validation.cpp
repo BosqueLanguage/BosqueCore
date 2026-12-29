@@ -4,6 +4,7 @@
 
 namespace ᐸRuntimeᐳ
 {
+/*
     std::pair<size_t, size_t> processInfoForSinglePage(PageInfo* pp, UtilizationStat& stat, const std::unordered_set<void*>& pendingdeletes)
     {
         pp->rebuild(); //rebuild the page so everything is in a consistent state
@@ -250,10 +251,13 @@ namespace ᐸRuntimeᐳ
         stat.overallutilizations.count_30_70 += stat.pagesetutilizations.count_30_70;
         stat.overallutilizations.count_70_100 += stat.pagesetutilizations.count_70_100;
     }
+*/
 
     void gcValidate()
     {
+/*
         g_memstats.heapstats = {};
         processAllAllocatorsInfo(tl_alloc_info.gcallocs, g_memstats.heapstats);
+*/
     }
 }

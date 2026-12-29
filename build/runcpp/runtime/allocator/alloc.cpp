@@ -13,7 +13,7 @@ namespace ᐸRuntimeᐳ
         pp->gcalloc = gcalloc;
         pp->threadid = threadid;
 
-        pp->freelist = nullptr;
+        pp->freelist_index = objcount;
         pp->freecount = -1;
 
         pp->maxcount = objcount;
@@ -33,7 +33,7 @@ namespace ᐸRuntimeᐳ
         this->gcalloc = nullptr;
         this->threadid = std::thread::id{};
 
-        this->freelist = nullptr;
+        this->freelist_index = 0;
         this->freecount = -1;
         
         this->maxcount = 0;
