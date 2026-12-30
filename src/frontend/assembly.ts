@@ -1900,37 +1900,39 @@ class Assembly {
         return [{nsinfo: nsinfo, reinfos: reinfos}, ...subnsinfo].filter((nsi) => nsi.reinfos.length !== 0);
     }
 
+    tryReduceSimpleConstantExpression(exp: Expression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
+        if(exp.isLiteralExpression()) {
+            return exp;
+        }
+        else if (exp instanceof AccessNamespaceConstantExpression) {
+            const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
+            if(nsresl === undefined) {
+                return undefined;
+            }
+
+            return this.tryReduceConstantExpression(nsresl.value, undefined);
+        }
+        else if(exp instanceof AccessStaticFieldExpression) {
+            const tsdecltype = ((currentBinds !== undefined) ? (exp.resolvedDeclType as TypeSignature).remapTemplateBindings(currentBinds) : exp.resolvedDeclType) as NominalTypeSignature;
+            const tsdecl = tsdecltype.decl.consts.find((c) => c.name === exp.name);
+            if(tsdecl === undefined) {
+                return undefined;
+            }
+
+            const nbinds = TemplateNameMapper.generateTemplateMappingForTypeDecl(tsdecltype);
+            return this.tryReduceConstantExpression(tsdecl.value, nbinds);
+        }
+        else {
+            return undefined;
+        }
+    }
+
     tryReduceConstantExpression(texp: TopLevelExpression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
         if(!(texp instanceof TopLevelBaseExpression)) {
             return undefined;
         }
         else {
-            const exp = texp.bexp;
-
-            if(exp.isLiteralExpression()) {
-                return exp;
-            }
-            else if (exp instanceof AccessNamespaceConstantExpression) {
-                const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
-                if(nsresl === undefined) {
-                    return undefined;
-                }
-
-                return this.tryReduceConstantExpression(nsresl.value, undefined);
-            }
-            else if(exp instanceof AccessStaticFieldExpression) {
-                const tsdecltype = ((currentBinds !== undefined) ? (exp.resolvedDeclType as TypeSignature).remapTemplateBindings(currentBinds) : exp.resolvedDeclType) as NominalTypeSignature;
-                const tsdecl = tsdecltype.decl.consts.find((c) => c.name === exp.name);
-                if(tsdecl === undefined) {
-                    return undefined;
-                }
-
-                const nbinds = TemplateNameMapper.generateTemplateMappingForTypeDecl(tsdecltype);
-                return this.tryReduceConstantExpression(tsdecl.value, nbinds);
-            }
-            else {
-                return undefined;
-            }
+            return this.tryReduceSimpleConstantExpression(texp.bexp, currentBinds);
         }
     }
 }

@@ -20,21 +20,19 @@ class BinderInfo {
 }
 
 class TypeTestBindInfo {
-    readonly guardidx: number;
     readonly bname: string;
 
     readonly ttrue: TypeSignature | undefined;
     readonly tfalse: TypeSignature | undefined;
 
-    constructor(guardidx: number, bname: string, ttrue: TypeSignature | undefined, tfalse: TypeSignature | undefined) {
-        this.guardidx = guardidx;
+    constructor(bname: string, ttrue: TypeSignature | undefined, tfalse: TypeSignature | undefined) {
         this.bname = bname;
         this.ttrue = ttrue;
         this.tfalse = tfalse;
     }
 
     notop(): TypeTestBindInfo {
-        return new TypeTestBindInfo(this.guardidx, this.bname, this.tfalse, this.ttrue);
+        return new TypeTestBindInfo(this.bname, this.tfalse, this.ttrue);
     }
 }
 
