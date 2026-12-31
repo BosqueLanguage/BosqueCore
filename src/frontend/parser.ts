@@ -4561,14 +4561,14 @@ class Parser {
         let itguard = new ITestSimpleGuard(); 
         if(this.checkITestFirstToken()) {
             if(!isparend) {
-                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in ChkLogic expression");
+                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in top-level expressions");
             }
 
             itguard = this.parseITestGuard(eexp, srcname);
         }
         else {
             if(srcname !== undefined) {
-                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in ChkLogic expression");
+                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in top-level expressions");
             }
         }
 
@@ -4626,38 +4626,47 @@ class Parser {
         else {
             [eexp, standalone] = this.parseStandaloneTopLevelOnlyExp();
         }
-            
-        let itguard = new ITestSimpleGuard(); 
-        if(this.checkITestFirstToken()) {
-            if(!isparend || standalone) {
-                this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in Assign Guard expression");
-            }
 
-            itguard = this.parseITestGuard(eexp, srcname);
+        if(standalone) {
+            return new TopLevelBaseExpression(sinfo, eexp);
         }
-        else {
-            if(srcname !== undefined) {
-                this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in Assign Guard expression");
-            }
-        }
-
-        if(this.testToken(SYM_questionstar)) {
+        else if(this.testToken(SYM_questionstar)) {
             this.consumeToken(); //consume '?*'
-            
-            const itguard = this.parseITestGuard(eexp, srcname);
+
+            let itguard = new ITestSimpleGuard(); 
+            if(this.checkITestFirstToken()) {
+                itguard = this.parseITestGuard(eexp, srcname);
+            }
+            else {
+                if(srcname !== undefined) {
+                    this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in top-level expressions");
+                }
+            }
+
             const isdefault = this.testToken(SYM_bigarrow);
 
             let failexp: Expression | undefined = undefined;
             if(this.testAndConsumeTokenIf(SYM_colon)) {
-                failexp = this.parseTopLevelOnlyExp("retasgn");
+                failexp = this.parseExpression();
             }
             
             return new AssignShortCircuitExpression(eexp, itguard, isdefault, failexp);
         }
-        else if(standalone) {
-            return new TopLevelBaseExpression(sinfo, eexp);
-        }
         else {
+            let itguard = new ITestSimpleGuard(); 
+            if(this.checkITestFirstToken()) {
+                if(!isparend) {
+                    this.recordErrorGeneral(sinfo, "Parens are required for ITest expression in top-level expressions");
+                }
+
+                itguard = this.parseITestGuard(eexp, srcname);
+            }
+            else {
+                if(srcname !== undefined) {
+                    this.recordErrorGeneral(sinfo, "Binder should not be specified without ITest in top-level expressions");
+                }
+            }
+
             if(this.testToken(SYM_questionquestion)) {
                 const ccinfo = this.parseTopLevelConditionalExpressionInfoRetAsgn();
                 return new TopLevelConditionalExpression(sinfo, eexp, itguard, ccinfo[0], ccinfo[1]);

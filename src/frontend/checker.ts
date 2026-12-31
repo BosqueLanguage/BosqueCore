@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { APIDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, AbstractNominalTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, FailTypeDecl, EventListTypeDecl, ExplicitInvokeDecl, InternalEntityTypeDecl, InvariantDecl, InvokeTemplateTermDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, TemplateTermDeclExtraTag, SomeTypeDecl, MAX_SAFE_NAT, MIN_SAFE_INT, MAX_SAFE_INT, InvokeTemplateTypeRestrictionClause, MAX_SAFE_CHK_NAT, MIN_SAFE_CHK_INT, MAX_SAFE_CHK_INT, APIDeniedTypeDecl, APIDroppedTypeDecl, AgentDecl, AbstractCollectionTypeDecl, ConstructableTypeDecl, InvokeParameterDecl, AbstractEntityTypeDecl, WELL_KNOWN_RESULT_EVENT_NAME } from "./assembly.js";
 import { CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AutoTypeSignature, DashResultTypeSignature, EListTypeSignature, ErrorTypeSignature, FormatPathTypeSignature, FormatStringTypeSignature, LambdaParameterSignature, LambdaTypeSignature, NominalTypeSignature, TemplateConstraintScope, TemplateNameMapper, TemplateTypeSignature, TypeSignature, VoidTypeSignature } from "./type.js";
-import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestSimpleGuard, IfElifElseStatement, IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression, TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression, TopLevelExpression, TopLevelExpressionTag } from "./body.js";
+import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestSimpleGuard, IfElifElseStatement, IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression, TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression, TopLevelExpression, TopLevelExpressionTag, AssignShortCircuitExpression, ReturnDefaultExpression } from "./body.js";
 import { SimpleTypeInferContext, TypeEnvironment, TypeResultWRefVarInfoResult, TypeInferContext, VarInfo, EListStyleTypeInferContext } from "./checker_environment.js";
 import { MemberLookupInfo, TypeCheckerRelations } from "./checker_relations.js";
 
@@ -558,24 +558,7 @@ class TypeChecker {
         }
     }
 
-    private processITestBinderGuardForConditionalAssign(sinfo: SourceInfo, exp: Expression, typeinfer: TypeInferContext | undefined,env: TypeEnvironment, itest: ITest): TypeResultWRefVarInfoResult {
-        //TODO: we could be clever with the infer context and itest to get a good context for this expression -- e.g. if typeinfer is Int and test is some/none then context is Option<Int>, ...
-        const evinfo = this.processITestGuardExpression(env, exp, true);
-
-        if(evinfo.tsig instanceof ErrorTypeSignature) {
-            return evinfo;
-        }
-        else {
-            const splits = this.processITestAsConvert(sinfo, env, evinfo.tsig, itest);
-            this.checkError(exp.sinfo, splits.ttrue === undefined, "Test is never true");
-            this.checkError(exp.sinfo, splits.tfalse === undefined, "Test is never false");
-
-            const nbind: TypeTestBindInfo = new TypeTestBindInfo("$_", splits.ttrue || evinfo.tsig, splits.tfalse || evinfo.tsig);
-            return new TypeResultWRefVarInfoResult(this.getWellKnownType("Bool"), false, false, evinfo.setcondout, evinfo.setuncond, evinfo.usemod, [nbind, ...evinfo.bbinds]);
-        }
-    }
-
-    private processITestGuard(sinfo: SourceInfo, env: TypeEnvironment, exp: Expression, tt: ITestGuard, andrefsok: boolean): TypeResultWRefVarInfoResult {
+    private processITestGuard(env: TypeEnvironment, exp: Expression, tt: ITestGuard, andrefsok: boolean): TypeResultWRefVarInfoResult {
         if(tt instanceof ITestSimpleGuard) {
             return this.processITestGuardExpression(env, exp, andrefsok);
         }
@@ -4099,11 +4082,61 @@ class TypeChecker {
     }
 
     private checkTopLevelConditionalExpression(env: TypeEnvironment, exp: TopLevelConditionalExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        xxxx;
+        const renv = this.processITestGuard(env, exp.bexp, exp.itguard, true);
+
+        this.checkError(exp.sinfo, renv.alwaysfalse, "Condition is never true");
+        this.checkError(exp.sinfo, renv.alwaystrue, "Condition is never false");
+
+        let [tenv, fenv] = env.generateBranchFlows(renv);
+
+        const ttype = this.checkTopLevelOnlyExp(tenv, exp.trueexp, typeinfer);
+        const ftype = this.checkTopLevelOnlyExp(fenv, exp.falseexp, typeinfer);
+
+        env.updateUsedBindersFromOtherEnv(tenv);
+        env.updateUsedBindersFromOtherEnv(fenv);
+
+        exp.bbind = renv.bbinds[0];
+
+        if(ttype instanceof ErrorTypeSignature || ftype instanceof ErrorTypeSignature) {
+            exp.rtype = new ErrorTypeSignature(exp.sinfo, undefined);
+        }
+        else {
+            const jtype = this.relations.flowTypeLUB(exp.sinfo, TypeInferContext.asSimpleType(typeinfer), [ttype.tsig, ftype.tsig], this.constraints);
+            this.checkError(exp.sinfo, jtype instanceof ErrorTypeSignature, "Could not unify types of true and false branches of if expression");
+
+            exp.rtype = jtype;
+        }
+
+        const setcondout_action = { 
+            ttrue: ttype.setcondout.ttrue.filter((vv) => ftype.setcondout.ttrue.includes(vv)),
+            tfalse: ttype.setcondout.tfalse.filter((vv) => ftype.setcondout.tfalse.includes(vv))
+        };
+        const setuncond_action = ttype.setuncond.filter((vv) => ftype.setuncond.includes(vv));
+        const usemod_action = [...ttype.usemod, ...ftype.usemod.filter((vv) => !ttype.usemod.includes(vv))];
+
+        const setcondout = {
+            ttrue: [...renv.setcondout.ttrue.filter((vv) => setcondout_action.ttrue.includes(vv)), ...setcondout_action.ttrue],
+            tfalse: [...renv.setcondout.tfalse.filter((vv) => setcondout_action.tfalse.includes(vv)), ...setcondout_action.tfalse]
+        };
+        const setuncond = [...renv.setuncond.filter((vv) => setuncond_action.includes(vv)), ...setuncond_action];
+        const usemod = [...renv.usemod.filter((vv) => usemod_action.includes(vv)), ...usemod_action];
+
+        const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
+            exp.rtype,
+            ttype.alwaystrue && ftype.alwaystrue,
+            ttype.alwaysfalse && ftype.alwaysfalse,
+            setcondout,
+            setuncond,
+            usemod,
+            []
+        );
+        
+        this.checkError(exp.sinfo, rr === undefined, "Failed to create type result for conditional value expression");
+        return rr as TypeResultWRefVarInfoResult;
     }
 
     private checkTopLevelAndExpression(env: TypeEnvironment, exp: TopLevelAndExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        const renv = this.processITestGuard(exp.sinfo, env, exp.bexp, exp.itguard, true);
+        const renv = this.processITestGuard(env, exp.bexp, exp.itguard, true);
 
         this.checkError(exp.sinfo, renv.alwaysfalse, "Condition is never true");
         this.checkError(exp.sinfo, renv.alwaystrue, "Condition is never false");
@@ -4121,19 +4154,26 @@ class TypeChecker {
         assert(renv.bbinds.length <= 1, "Should (structurally) only be able to have at most one binder in this expression");
         exp.bbind = renv.bbinds[0];
 
-        return TypeResultWRefVarInfoResult.makeGeneralResult(
+        const settrue = [...renv.setcondout.ttrue, ...tresult.setcondout.ttrue.filter((vv) => !renv.setcondout.ttrue.includes(vv))];
+        const setfalse = renv.setcondout.tfalse;
+        const usemod = [...renv.usemod, ...tresult.usemod.filter((vv) => !renv.usemod.includes(vv))];
+        const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
             tresult.tsig,
             false,
             false,
-            {ttrue: [], tfalse: []},
-            ,
-            [],
+            {ttrue: settrue, tfalse: setfalse},
+            renv.setuncond,
+            usemod,
             []
-        ) as TypeResultWRefVarInfoResult;
+        );
+
+        //This fails in cases like if(foo(ref x) ?& bar(out x)) {...} even though not strictly needed, this just seems risky without a good use case
+        this.checkError(exp.sinfo, rr === undefined, "Multiple assignment to special passing vars is not allowed in 'short circuit and' expression");
+        return rr as TypeResultWRefVarInfoResult;
     }
 
     private checkTopLevelImpliesExpression(env: TypeEnvironment, exp: TopLevelImpliesExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        const renv = this.processITestGuard(exp.sinfo, env, exp.bexp, exp.itguard, true);
+        const renv = this.processITestGuard(env, exp.bexp, exp.itguard, true);
 
         this.checkError(exp.sinfo, renv.alwaysfalse, "Condition is never true");
         this.checkError(exp.sinfo, renv.alwaystrue, "Condition is never false");
@@ -4151,19 +4191,24 @@ class TypeChecker {
         assert(renv.bbinds.length <= 1, "Should (structurally) only be able to have at most one binder in this expression");
         exp.bbind = renv.bbinds[0];
 
-        return TypeResultWRefVarInfoResult.makeGeneralResult(
+        const usemod = [...renv.usemod, ...tresult.usemod.filter((vv) => !renv.usemod.includes(vv))];
+        const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
             tresult.tsig,
             false,
             false,
             {ttrue: [], tfalse: []},
             renv.setuncond,
-            [],
+            usemod,
             []
-        ) as TypeResultWRefVarInfoResult;
+        );
+
+        //This fails in cases like if(foo(ref x) ==> bar(out x)) {...} even though not strictly needed, this just seems risky without a good use case
+        this.checkError(exp.sinfo, rr === undefined, "Multiple assignment to special passing vars is not allowed in 'short circuit and' expression");
+        return rr as TypeResultWRefVarInfoResult;
     }
 
     private checkTopLevelBaseExpression(env: TypeEnvironment, exp: TopLevelBaseExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        return this.checkTopLevelOnlyExp(env, exp, typeinfer);
+        return this.checkTopLevelOnlyExp(env, exp.bexp, typeinfer);
     }
 
     private checkTopLevelExpression(env: TypeEnvironment, exp: TopLevelExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
@@ -4186,23 +4231,23 @@ class TypeChecker {
         }
     }
 
-    private checkShortCircuitAssignRHSExpression(env: TypeEnvironment, exp: ShortCircuitAssignRHSExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        const renv = this.processITestBinderGuardForConditionalAssign(exp.exp.sinfo, exp.exp, typeinfer, env, exp.itest);
+    private checkAssignShortCircuitExpression(env: TypeEnvironment, exp: AssignShortCircuitExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
+        const renv = this.processITestGuard(env, exp.exp, exp.itguard, true);
 
-        this.checkError(exp.exp.sinfo, renv.alwaysfalse, "Condition is never true -- true branch of if is unreachable");
-        this.checkError(exp.exp.sinfo, renv.alwaystrue, "Condition is never false -- false branch of if is unreachable");
+        this.checkError(exp.exp.sinfo, renv.alwaysfalse, "Condition is never true");
+        this.checkError(exp.exp.sinfo, renv.alwaystrue, "Condition is never false");
 
         let [tenv, fenv] = env.generateBranchFlows(renv);
 
         const ebind = (renv.bbinds.find((binfo) => binfo.bname === "$_") as TypeTestBindInfo);
 
         const ttype = ebind.ttrue ?? renv.tsig;
-        const ftype = (exp.failexp !== undefined) ? this.checkBaseRValueExpression(fenv, exp.failexp, env.inferReturn).tsig : (ebind.tfalse ?? renv.tsig);
+        const ftype = (exp.failexp !== undefined) ? this.checkExpression(fenv, exp.failexp, env.inferReturn) : (ebind.tfalse ?? renv.tsig);
 
         env.updateUsedBindersFromOtherEnv(tenv);
         env.updateUsedBindersFromOtherEnv(fenv);
 
-        exp.bbinds = renv.bbinds;
+        exp.bbind = renv.bbinds[0];
 
         if(ttype instanceof ErrorTypeSignature || ftype instanceof ErrorTypeSignature) {
             exp.rtype = new ErrorTypeSignature(exp.exp.sinfo, undefined);
@@ -4222,53 +4267,47 @@ class TypeChecker {
             []
         );
 
-        this.checkError(exp.exp.sinfo, rr === undefined, "Failed to create type result for conditional value expression");
+        this.checkError(exp.exp.sinfo, rr === undefined, "Failed to create type result for short-circuit assignment expression");
         return rr as TypeResultWRefVarInfoResult;
     }
 
-    private checkConditionalValueExpression(env: TypeEnvironment, exp: ConditionalValueExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        const renv = this.processITestGuardSet(exp.sinfo, env, exp.guardset);
+    private checkReturnDefaultExpression(env: TypeEnvironment, exp: ReturnDefaultExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
+        const renv = this.processITestGuard(env, exp.exp, exp.itguard, true);
 
-        this.checkError(exp.sinfo, renv.alwaysfalse, "Condition is never true -- true branch of if is unreachable");
-        this.checkError(exp.sinfo, renv.alwaystrue, "Condition is never false -- false branch of if is unreachable");
+        this.checkError(exp.exp.sinfo, renv.alwaysfalse, "Condition is never true");
+        this.checkError(exp.exp.sinfo, renv.alwaystrue, "Condition is never false");
 
         let [tenv, fenv] = env.generateBranchFlows(renv);
 
-        const ttype = this.checkBaseRValueExpression(tenv, exp.trueValue, typeinfer);
-        const ftype = this.checkBaseRValueExpression(fenv, exp.falseValue, typeinfer);
+        const ebind = (renv.bbinds.find((binfo) => binfo.bname === "$_") as TypeTestBindInfo);
+
+        const ttype = ebind.ttrue ?? renv.tsig;
+        const ftype = this.checkExpression(fenv, exp.defaultexp, env.inferReturn);
 
         env.updateUsedBindersFromOtherEnv(tenv);
         env.updateUsedBindersFromOtherEnv(fenv);
 
-        exp.bbinds = renv.bbinds;
+        exp.bbind = renv.bbinds[0];
 
         if(ttype instanceof ErrorTypeSignature || ftype instanceof ErrorTypeSignature) {
-            exp.rtype = new ErrorTypeSignature(exp.sinfo, undefined);
+            exp.rtype = new ErrorTypeSignature(exp.exp.sinfo, undefined);
         }
         else {
-            const jtype = this.relations.flowTypeLUB(exp.sinfo, TypeInferContext.asSimpleType(typeinfer), [ttype.tsig, ftype.tsig], this.constraints);
-            this.checkError(exp.sinfo, jtype instanceof ErrorTypeSignature, "Could not unify types of true and false branches of if expression");
-
-            exp.rtype = jtype;
+            this.checkError(exp.exp.sinfo, !this.relations.isSubtypeOf(ftype, env.declReturnType, this.constraints), "Type of short-circuit assignment branch does not match declared return type");
+            exp.rtype = ttype;
         }
 
-        const setcondout = { 
-            ttrue: ttype.setcondout.ttrue.filter((vv) => ftype.setcondout.ttrue.includes(vv)),
-            tfalse: ttype.setcondout.tfalse.filter((vv) => ftype.setcondout.tfalse.includes(vv))
-        };
-        const setuncond = ttype.setuncond.filter((vv) => ftype.setuncond.includes(vv));
-        const usemod = [...ttype.usemod, ...ftype.usemod.filter((vv) => !ttype.usemod.includes(vv))];
         const rr = TypeResultWRefVarInfoResult.makeGeneralResult(
             exp.rtype,
-            ttype.alwaystrue && ftype.alwaystrue,
-            ttype.alwaysfalse && ftype.alwaysfalse,
-            setcondout,
-            setuncond,
-            usemod,
+            renv.alwaystrue,
+            renv.alwaysfalse,
+            renv.setcondout,
+            renv.setuncond,
+            renv.usemod,
             []
         );
-        
-        this.checkError(exp.sinfo, rr === undefined, "Failed to create type result for conditional value expression");
+
+        this.checkError(exp.exp.sinfo, rr === undefined, "Failed to create type result for return default expression");
         return rr as TypeResultWRefVarInfoResult;
     }
 
@@ -4356,27 +4395,6 @@ class TypeChecker {
         }
     }
 
-    private checkExpressionRHS(env: TypeEnvironment, exp: RValueExpression, typeinfer: TypeInferContext | undefined): TypeResultWRefVarInfoResult {
-        const ttag = exp.tag;
-        
-        let cbb: TypeResultWRefVarInfoResult;
-        if(ttag === RValueExpressionTag.BaseExpression) {
-            cbb = this.checkBaseRValueExpression(env, (exp as BaseRValueExpression).exp, typeinfer);
-        }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpression) {
-            cbb = this.checkShortCircuitAssignRHSExpression(env, exp as ShortCircuitAssignRHSExpression, typeinfer);
-        }
-        else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
-            cbb = this.checkConditionalValueExpression(env, exp as ConditionalValueExpression, typeinfer);
-        }
-        else {
-            assert(false, "Unknown RValueExpression kind");
-        }
-        
-        exp.rtype = cbb.tsig;
-        return cbb;
-    }
-
     private checkEmptyStatement(env: TypeEnvironment, stmt: EmptyStatement): TypeEnvironment {
         return env;
     }
@@ -4399,7 +4417,15 @@ class TypeChecker {
         this.checkTypeSignature(stmt.vtype);
 
         const itype = !(stmt.vtype instanceof AutoTypeSignature) ? stmt.vtype : undefined;
-        const rhs = this.checkExpressionRHS(env, stmt.exp, itype !== undefined ? new SimpleTypeInferContext(itype) : undefined);
+        const infertype = itype !== undefined ? new SimpleTypeInferContext(itype) : undefined;
+
+        let rhs: TypeResultWRefVarInfoResult;
+        if(stmt.exp instanceof TopLevelExpression) {
+            rhs = this.checkTopLevelExpression(env, stmt.exp, infertype);
+        }
+        else {
+            rhs = this.checkAssignShortCircuitExpression(env, stmt.exp, infertype);
+        }
 
         for(let i = 0; i < rhs.setuncond.length; ++i) {
             env = env.assignLocalVariable(rhs.setuncond[i]);
@@ -4500,8 +4526,16 @@ class TypeChecker {
 
             decltype = vinfo.decltype;
         }
+        let declinfer = decltype !== undefined ? new SimpleTypeInferContext(decltype) : undefined;
+        
+        let rhs: TypeResultWRefVarInfoResult;
+        if(stmt.exp instanceof TopLevelExpression) {
+            rhs = this.checkTopLevelExpression(env, stmt.exp, declinfer);
+        }
+        else {
+            rhs = this.checkAssignShortCircuitExpression(env, stmt.exp, declinfer);
+        }
 
-        const rhs = this.checkExpressionRHS(env, stmt.exp, decltype !== undefined ? new SimpleTypeInferContext(decltype) : undefined);
         this.checkError(stmt.sinfo, decltype !== undefined && !(rhs instanceof ErrorTypeSignature) && !this.relations.isSubtypeOf(rhs.tsig, decltype, this.constraints), `Expression of type ${TypeChecker.safeTypePrint(rhs.tsig)} cannot be assigned to variable of type ${TypeChecker.safeTypePrint(decltype)}`);
         
         for(let i = 0; i < rhs.setuncond.length; ++i) {
@@ -4601,7 +4635,13 @@ class TypeChecker {
     }
 
     private checkReturnSingleStatement(env: TypeEnvironment, stmt: ReturnSingleStatement): TypeEnvironment {
-        const rtype = this.checkExpressionRHS(env, stmt.value, env.inferReturn);
+        let rtype: TypeResultWRefVarInfoResult;
+        if(stmt.value instanceof TopLevelExpression) {
+            rtype = this.checkTopLevelExpression(env, stmt.value, env.inferReturn);
+        }
+        else {
+            rtype = this.checkReturnDefaultExpression(env, stmt.value, env.inferReturn);
+        }
 
         for(let i = 0; i < rtype.setuncond.length; ++i) {
             env = env.assignLocalVariable(rtype.setuncond[i]);

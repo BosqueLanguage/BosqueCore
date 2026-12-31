@@ -2083,6 +2083,8 @@ class TopLevelConditionalExpression extends TopLevelComboExpression {
     readonly trueexp: Expression;
     readonly falseexp: Expression;
 
+    rtype: TypeSignature | undefined = undefined;
+
     constructor(sinfo: SourceInfo, testexp: Expression, itguard: ITestGuard, trueexp: Expression, falseexp: Expression) {
         super(TopLevelExpressionTag.TopLevelConditionalExpression, sinfo, testexp, itguard);
 
@@ -2143,6 +2145,7 @@ class AssignShortCircuitExpression {
     readonly failexp: Expression | undefined;
 
     bbind: TypeTestBindInfo | undefined = undefined;
+    rtype: TypeSignature | undefined = undefined;
 
     constructor(guardvalue: Expression, itguard: ITestGuard, isdefault: boolean, failexp: Expression | undefined) {
         this.sinfo = guardvalue.sinfo;
@@ -2171,6 +2174,7 @@ class ReturnDefaultExpression {
     readonly defaultexp: Expression;
 
     bbind: TypeTestBindInfo | undefined = undefined;
+    rtype: TypeSignature | undefined = undefined;
 
     constructor(guardvalue: Expression, itguard: ITestGuard, defaultexp: Expression) {
         this.sinfo = guardvalue.sinfo;
