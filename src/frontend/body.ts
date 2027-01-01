@@ -2431,7 +2431,7 @@ class IfGuardStatement extends Statement {
     readonly cond: ITestGuard;
     readonly trueBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
     constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement) {
         super(StatementTag.IfGuardStatement, sinfo);
@@ -2451,7 +2451,7 @@ class IfElseTestStatement extends Statement {
     readonly trueBlock: BlockStatement;
     readonly falseBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
     constructor(sinfo: SourceInfo, cond: TopLevelExpression, trueBlock: BlockStatement, falseBlock: BlockStatement) {
         super(StatementTag.IfElseTestStatement, sinfo);
@@ -2474,7 +2474,7 @@ class IfElseGuardStatement extends Statement {
     readonly trueBlock: BlockStatement;
     readonly falseBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
     constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement, falseBlock: BlockStatement) {
         super(StatementTag.IfElseGuardStatement, sinfo);
@@ -2492,18 +2492,62 @@ class IfElseGuardStatement extends Statement {
     }
 }
 
+enum IfElifConditionTag {
+    Test = "Test",
+    Guard = "Guard"
+}
+
+abstract class IfElifCondition {
+    readonly tag: IfElifConditionTag;
+
+    constructor(tag: IfElifConditionTag) {
+        this.tag = tag;
+    }
+
+    abstract emit(fmt: CodeFormatter): string;
+}
+
+class IfElifTestCondition extends IfElifCondition {
+    readonly testexp: TopLevelExpression;
+
+    constructor(testexp: TopLevelExpression) {
+        super(IfElifConditionTag.Test);
+        this.testexp = testexp;
+    }
+    emit(fmt: CodeFormatter): string {
+        return this.testexp.emit(fmt);
+    }
+}
+
+class IfElifGuardCondition extends IfElifCondition {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(testexp: Expression, cond: ITestGuard) {
+        super(IfElifConditionTag.Guard);
+        this.testexp = testexp;
+        this.cond = cond;
+    }
+    emit(fmt: CodeFormatter): string {
+        const expstr = this.testexp.emit(true, fmt);
+        return `${this.cond.emitbind(expstr, true)}${this.cond.emitchk()}`;
+    }
+}
+
 class IfElifElseStatement extends Statement {
-    readonly condflow: {cond: TopLevelExpression, block: BlockStatement}[];
+    readonly condflow: {test: IfElifCondition, block: BlockStatement}[];
     readonly elseflow: BlockStatement;
 
-    constructor(sinfo: SourceInfo, condflow: {cond: TopLevelExpression, block: BlockStatement}[], elseflow: BlockStatement) {
+    constructor(sinfo: SourceInfo, condflow: {test: IfElifCondition, block: BlockStatement}[], elseflow: BlockStatement) {
         super(StatementTag.IfElifElseStatement, sinfo);
         this.condflow = condflow;
         this.elseflow = elseflow;
     }
 
     emit(fmt: CodeFormatter): string {
-        const ttcond = this.condflow.map((cf) => `(${cf.cond.emit(fmt)}) ${cf.block.emit(fmt)}`);
+        const ttcond = this.condflow.map((cf) => `(${cf.test.emit(fmt)}) ${cf.block.emit(fmt)}`);
         const ttelse = this.elseflow.emit(fmt);
 
         const iif = `if${ttcond[0]}`;
@@ -2971,7 +3015,8 @@ export {
     StatementTag, Statement, ErrorStatement, EmptyStatement,
     VariableDeclarationStatement, VariableMultiDeclarationStatement, VariableInitializationStatement, VariableMultiInitializationStatement, VariableAssignmentStatement, VariableMultiAssignmentStatement,
     ReturnVoidStatement, ReturnSingleStatement, ReturnMultiStatement,
-    IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, IfElifElseStatement, 
+    IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, 
+    IfElifConditionTag, IfElifCondition, IfElifTestCondition, IfElifGuardCondition, IfElifElseStatement, 
     SwitchStatement, MatchStatement, DispatchPatternStatement, DispatchTaskStatement,
     AbortStatement, DebugStatement,
     VoidRefCallStatement, UpdateStatement, VarUpdateStatement, ThisUpdateStatement, SelfUpdateStatement,

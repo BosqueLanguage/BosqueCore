@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { APIDecl, APIErrorTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, AbstractNominalTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, FailTypeDecl, EventListTypeDecl, ExplicitInvokeDecl, InternalEntityTypeDecl, InvariantDecl, InvokeTemplateTermDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, StackTypeDecl, TaskActionDecl, TaskDecl, TypeFunctionDecl, TypeTemplateTermDecl, TypedeclTypeDecl, ValidateDecl, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RETURN_VAR_NAME, TemplateTermDeclExtraTag, SomeTypeDecl, MAX_SAFE_NAT, MIN_SAFE_INT, MAX_SAFE_INT, InvokeTemplateTypeRestrictionClause, MAX_SAFE_CHK_NAT, MIN_SAFE_CHK_INT, MAX_SAFE_CHK_INT, APIDeniedTypeDecl, APIDroppedTypeDecl, AgentDecl, AbstractCollectionTypeDecl, ConstructableTypeDecl, InvokeParameterDecl, AbstractEntityTypeDecl, WELL_KNOWN_RESULT_EVENT_NAME } from "./assembly.js";
 import { CodeFormatter, SourceInfo } from "./build_decls.js";
 import { AutoTypeSignature, DashResultTypeSignature, EListTypeSignature, ErrorTypeSignature, FormatPathTypeSignature, FormatStringTypeSignature, LambdaParameterSignature, LambdaTypeSignature, NominalTypeSignature, TemplateConstraintScope, TemplateNameMapper, TemplateTypeSignature, TypeSignature, VoidTypeSignature } from "./type.js";
-import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestSimpleGuard, IfElifElseStatement, IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression, TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression, TopLevelExpression, TopLevelExpressionTag, AssignShortCircuitExpression, ReturnDefaultExpression } from "./body.js";
+import { APIInvokeExpression, AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, AbstractArgumentValue, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringComponent, FormatStringTextComponent, HoleBodyImplementation, HoleExpression, HoleStatement, ITestGuard, ITestSimpleGuard, IfElifElseStatement, IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralNoneExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypeDeclValueExpression, LiteralTypedCStringExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NamedArgumentValue, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, ParseAsTypeExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VarUpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VoidRefCallStatement, StdArgumentValue, SkipArgumentValue, InterpolateFormatExpression, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail, ITestTypeGuard, ITestBinderGuard, TypeTestBindInfo, EnvironmentGenerationExpression, EmptyEnvironmentExpression, TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression, TopLevelExpression, TopLevelExpressionTag, AssignShortCircuitExpression, ReturnDefaultExpression, IfElifTestCondition, IfElifGuardCondition } from "./body.js";
 import { SimpleTypeInferContext, TypeEnvironment, TypeResultWRefVarInfoResult, TypeInferContext, VarInfo, EListStyleTypeInferContext } from "./checker_environment.js";
 import { MemberLookupInfo, TypeCheckerRelations } from "./checker_relations.js";
 
@@ -4679,73 +4679,88 @@ class TypeChecker {
         assert(false, "Not Implemented -- checkReturnMultiStatement");
     }
 
-    private checkIfStatement(env: TypeEnvironment, stmt: IfStatement): TypeEnvironment {
-        let eetgr = this.processITestGuardSet(stmt.sinfo, env, stmt.cond);
+    private checkIfTestStatement(env: TypeEnvironment, stmt: IfTestStatement): TypeEnvironment {
+        let eetgr = this.checkTopLevelExpression(env, stmt.cond, undefined);
         const eetype = (eetgr.tsig instanceof ErrorTypeSignature) ? this.getWellKnownType("Bool") : eetgr.tsig;
         
-        stmt.bbinds = eetgr.bbinds;
-        if(eetgr.bbinds.length === 0) {
-            this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
-            let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
+        this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
+        let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
 
-            const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-            return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
-        }
-        else {
-            this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
-            let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
-
-            //update the true branch with any binders from the itest
-            tenv = tenv.pushNewLocalBinderScope(stmt.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
-
-            const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-            return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
-        }
+        const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
     }
 
-    private checkIfElseStatement(env: TypeEnvironment, stmt: IfElseStatement): TypeEnvironment {
-        let eetgr = this.processITestGuardSet(stmt.sinfo, env, stmt.cond);
+    private checkIfGuardStatement(env: TypeEnvironment, stmt: IfGuardStatement): TypeEnvironment {
+        let eetgr = this.processITestGuard(env, stmt.testexp, stmt.cond, true);
+    
+        stmt.bbind = eetgr.bbinds[0]; //might be undefined but that is fine
+        let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
+
+        //update the true branch with any binders from the itest
+        tenv = tenv.pushNewLocalBinderScope(eetgr.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
+
+        const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
+    }
+
+    private checkIfElseTestStatement(env: TypeEnvironment, stmt: IfElseTestStatement): TypeEnvironment {
+        let eetgr = this.checkTopLevelExpression(env, stmt.cond, undefined);
         const eetype = (eetgr.tsig instanceof ErrorTypeSignature) ? this.getWellKnownType("Bool") : eetgr.tsig;
 
-        stmt.bbinds = eetgr.bbinds;
-        if(eetgr.bbinds.length === 0) {
-            this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
+        this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
             
-            let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
+        let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
 
-            const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-            const tfalse = this.checkBlockStatement(fenv, stmt.falseBlock);
-            return TypeEnvironment.mergeEnvironmentsSimple(aenv, ttrue, tfalse);
-        }
-        else {
-            this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
+        const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
+        const tfalse = this.checkBlockStatement(fenv, stmt.falseBlock);
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, ttrue, tfalse);
+    }
+
+    private checkIfElseGuardStatement(env: TypeEnvironment, stmt: IfElseGuardStatement): TypeEnvironment {
+        let eetgr = this.processITestGuard(env, stmt.testexp, stmt.cond, true);
+        
+        stmt.bbind = eetgr.bbinds[0]; //might be undefined but that is ok
+        let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
+
+        //update the true branch with any binders from the itest
+        tenv = tenv.pushNewLocalBinderScope(eetgr.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
+        const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
+
+        //update the false branch with any binders from the itest
+        fenv = fenv.pushNewLocalBinderScope(eetgr.bbinds.map((bb) => new VarInfo(bb.bname, bb.tfalse as TypeSignature, "let", true)));
+        const tfalse = this.checkBlockStatement(fenv, stmt.falseBlock);
             
-            let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
-
-            //update the true branch with any binders from the itest
-            tenv = tenv.pushNewLocalBinderScope(stmt.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
-            const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-
-            //update the false branch with any binders from the itest
-            fenv = fenv.pushNewLocalBinderScope(stmt.bbinds.map((bb) => new VarInfo(bb.bname, bb.tfalse as TypeSignature, "let", true)));
-            const tfalse = this.checkBlockStatement(fenv, stmt.falseBlock);
-            
-            return TypeEnvironment.mergeEnvironmentsSimple(aenv, ttrue, tfalse);
-        }
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, ttrue, tfalse);
     }
 
     private checkIfElifElseStatement(env: TypeEnvironment, stmt: IfElifElseStatement): TypeEnvironment {
         let branchflows: TypeEnvironment[] = [];
 
         for(let i = 0; i < stmt.condflow.length; ++i) {
-            let etype = this.checkExpression(env, stmt.condflow[i].cond, undefined);
-            if(etype instanceof ErrorTypeSignature) {
-                etype = this.getWellKnownType("Bool");
-            }
+            const cond = stmt.condflow[i].test;
 
-            this.checkError(stmt.condflow[i].cond.sinfo, !this.relations.isBooleanType(etype), `Expected a boolean expression but got ${etype.emit()}`);
+            let tenv: TypeEnvironment;
+            if(cond instanceof IfElifTestCondition) {
+                let etype = this.checkTopLevelExpression(env, cond.testexp, undefined).tsig;
+                if(etype instanceof ErrorTypeSignature) {
+                    etype = this.getWellKnownType("Bool");
+                }
+
+                this.checkError(cond.testexp.sinfo, !this.relations.isBooleanType(etype), `Expected a boolean expression but got ${etype.emit()}`);
+                tenv = env.pushNewLocalScope();
+            }
+            else {
+                const bcond = cond as IfElifGuardCondition;
+                let eetgr = this.processITestGuard(env, bcond.testexp, bcond.cond, true);
+        
+                bcond.bbind = eetgr.bbinds[0]; //might be undefined but that is ok
+                let [_, ptenv] = eetgr.extendEnvironmentWithVarAssignments(env);
+
+                //update the true branch with any binders from the itest
+                tenv = ptenv.pushNewLocalBinderScope(eetgr.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
+            }
             
-            const resenv = this.checkBlockStatement(env, stmt.condflow[i].block);
+            const resenv = this.checkBlockStatement(tenv, stmt.condflow[i].block);
             branchflows.push(resenv);
         }
 
