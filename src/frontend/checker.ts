@@ -4684,23 +4684,23 @@ class TypeChecker {
         const eetype = (eetgr.tsig instanceof ErrorTypeSignature) ? this.getWellKnownType("Bool") : eetgr.tsig;
         
         this.checkError(stmt.sinfo, !this.relations.isBooleanType(eetype), "If test requires a Bool type");
-        let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
+        let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
 
         const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-        return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, fenv, ttrue);
     }
 
     private checkIfGuardStatement(env: TypeEnvironment, stmt: IfGuardStatement): TypeEnvironment {
         let eetgr = this.processITestGuard(env, stmt.testexp, stmt.cond, true);
     
         stmt.bbind = eetgr.bbinds[0]; //might be undefined but that is fine
-        let [aenv, tenv, _] = eetgr.extendEnvironmentWithVarAssignments(env);
+        let [aenv, tenv, fenv] = eetgr.extendEnvironmentWithVarAssignments(env);
 
         //update the true branch with any binders from the itest
         tenv = tenv.pushNewLocalBinderScope(eetgr.bbinds.map((bb) => new VarInfo(bb.bname, bb.ttrue as TypeSignature, "let", true)));
 
         const ttrue = this.checkBlockStatement(tenv, stmt.trueBlock);
-        return TypeEnvironment.mergeEnvironmentsSimple(aenv, tenv, ttrue);
+        return TypeEnvironment.mergeEnvironmentsSimple(aenv, fenv, ttrue);
     }
 
     private checkIfElseTestStatement(env: TypeEnvironment, stmt: IfElseTestStatement): TypeEnvironment {
