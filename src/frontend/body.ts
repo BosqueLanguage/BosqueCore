@@ -2559,12 +2559,12 @@ class IfElifElseStatement extends Statement {
 
 class SwitchStatement extends Statement {
     readonly sval: Expression[];
-    readonly switchflow: {lval: Expression[] | undefined, value: BlockStatement}[];
+    readonly switchflow: {lval: (Expression | undefined)[], value: BlockStatement}[];
 
     mustExhaustive: boolean = false;
     optypes: TypeSignature[] = [];
 
-    constructor(sinfo: SourceInfo, sval: Expression[], flow: {lval: Expression[] | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], flow: {lval: (Expression | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.SwitchStatement, sinfo);
         this.sval = sval;
         this.switchflow = flow;
@@ -2573,7 +2573,7 @@ class SwitchStatement extends Statement {
     emit(fmt: CodeFormatter): string {
         const mheader = `switch(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttmf = this.switchflow.map((sf) => `${sf.lval ? sf.lval.map((v) => v.emit(true, fmt)).join(", ") : "_"} => ${sf.value.emit(fmt)}`);
+        const ttmf = this.switchflow.map((sf) => `${sf.lval.length > 0 ? sf.lval.map((v) => v ? v.emit(true, fmt) : "_").join(", ") : "_"} => ${sf.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttmf.map((cc) => fmt.indent("    " + cc));
@@ -2584,12 +2584,12 @@ class SwitchStatement extends Statement {
 class MatchStatement extends Statement {
     readonly sval: Expression[];
     readonly bindervar: string[];
-    readonly matchflow: {mtype: TypeSignature[] | undefined, value: BlockStatement}[];
+    readonly matchflow: {mtype: (TypeSignature | undefined)[], value: BlockStatement}[];
 
     mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], flow: {mtype: TypeSignature[] | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], flow: {mtype: (TypeSignature | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.MatchStatement, sinfo);
         this.sval = sval;
         this.bindervar = bindername;
@@ -2599,7 +2599,7 @@ class MatchStatement extends Statement {
     emit(fmt: CodeFormatter): string {
         const mheader = `match(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttmf = this.matchflow.map((mf) => `${mf.mtype ? mf.mtype.map((t) => t.emit()).join(", ") : "_"} => ${mf.value.emit(fmt)}`);
+        const ttmf = this.matchflow.map((mf) => `${mf.mtype.length > 0 ? mf.mtype.map((t) => t ? t.emit() : "_").join(", ") : "_"} => ${mf.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttmf.map((cc) => fmt.indent("    " + cc));
@@ -2610,12 +2610,12 @@ class MatchStatement extends Statement {
 class DispatchPatternStatement extends Statement {
     readonly sval: Expression[];
     readonly bindername: string[];
-    readonly dispatchflow: {kidx: Expression[] | undefined, value: BlockStatement}[];
+    readonly dispatchflow: {kidx: (Expression | undefined)[], value: BlockStatement}[];
     
     mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
     
-    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], dispatchflow: {kidx: Expression[] | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], dispatchflow: {kidx: (Expression | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.DispatchPatternStatement, sinfo);
         this.sval = sval;
         this.bindername = bindername;
@@ -2625,7 +2625,7 @@ class DispatchPatternStatement extends Statement {
     emit(fmt: CodeFormatter): string {
         const dheader = `dispatch(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttdf = this.dispatchflow.map((df) => `${df.kidx ? df.kidx.map((v) => v.emit(true, fmt)).join(", ") : "_"} => ${df.value.emit(fmt)}`);
+        const ttdf = this.dispatchflow.map((df) => `${df.kidx.length > 0 ? df.kidx.map((v) => v ? v.emit(true, fmt) : "_").join(", ") : "_"} => ${df.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttdf.map((cc) => fmt.indent("    " + cc));

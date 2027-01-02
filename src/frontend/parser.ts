@@ -2870,54 +2870,65 @@ class Parser {
         }
     }
 
-    private parseMatchTypeGuard(): [boolean, TypeSignature[] | undefined] {
-        if (this.testAndConsumeTokenIf(KW_under)) {
-            return [true, undefined];
+    private parseMatchTypeGuard(): [boolean, (TypeSignature | undefined)[]] {
+        let tsigs: (TypeSignature | undefined)[] = [];
+        if(this.testAndConsumeTokenIf(KW_under)) {
+            tsigs.push(undefined);
         }
         else {
-            const tsigs = [this.parseStdTypeSignature()];
-            while(this.testToken(SYM_coma)) {
+            tsigs.push(this.parseStdTypeSignature());
+        }
+
+        while(this.testAndConsumeTokenIf(SYM_coma)) {
+            if(this.testAndConsumeTokenIf(KW_under)) {
+                tsigs.push(undefined);
+            }
+            else {
                 tsigs.push(this.parseStdTypeSignature());
             }
-
-            return [!(tsigs.some((tsig) => tsig instanceof ErrorTypeSignature)), tsigs];
         }
+
+        return [!(tsigs.some((tsig) => (tsig !== undefined) && (tsig instanceof ErrorTypeSignature))), tsigs];
     }
 
-    private parseSwitchLiteralGuard(sinfo: SourceInfo): [boolean, Expression[] | undefined] {
-        if (this.testAndConsumeTokenIf(KW_under)) {
-            return [true, undefined];
+    private parseSwitchLiteralGuard(sinfo: SourceInfo): [boolean, (Expression | undefined)[]] {
+        const exps = this.parseListOf<Expression | undefined>("switch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => {
+            if(this.testAndConsumeTokenIf(KW_under)) {
+                return undefined;
+            }
+            else {
+                return this.parseExpression()
+            }
+        });
+    
+        if(exps.some((exp) => (exp !== undefined) && !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression) && !(exp instanceof AccessEnumExpression))) {
+            this.recordErrorGeneral(sinfo, "Expected literal expression");
+            return [false, exps];
+        }
+
+        return [true, exps];
+    }
+
+    private parseDispatchGuard(sinfo: SourceInfo): [boolean, (Expression | undefined)[] | string] {
+        if(this.testAndConsumeTokenIf(TokenStrings.AtDexNumber)) {
+            return [true, this.consumeTokenAndGetValue()];
         }
         else {
-            const exps = this.parseListOf<Expression>("switch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
+            const exps = this.parseListOf<Expression | undefined>("dispatch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => {
+                if(this.testAndConsumeTokenIf(KW_under)) {
+                    return undefined;
+                }
+                else {
+                    return this.parseExpression();
+                }
+            });
     
-            if(exps.some((exp) => !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression) && !(exp instanceof AccessEnumExpression))) {
-                this.recordErrorGeneral(sinfo, "Expected literal expression");
+            if(exps.some((exp) => (exp !== undefined) && !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression))) {
+                this.recordErrorGeneral(sinfo, "Expected literal expression or binder variable");
                 return [false, exps];
             }
 
             return [true, exps];
-        }
-    }
-
-    private parseDispatchGuard(sinfo: SourceInfo): [boolean, Expression[] | string | undefined] {
-        if (this.testAndConsumeTokenIf(KW_under)) {
-            return [true, undefined];
-        }
-        else {
-            if(this.testAndConsumeTokenIf(TokenStrings.AtDexNumber)) {
-                return [true, this.consumeTokenAndGetValue()];
-            }
-            else {
-                const exps = this.parseListOf<Expression>("dispatch literal guard", SYM_lparen, SYM_rparen, SYM_coma, () => this.parseExpression());
-    
-                if(exps.some((exp) => !exp.isLiteralExpression() && !(exp instanceof AccessNamespaceConstantExpression) && !(exp instanceof AccessStaticFieldExpression))) {
-                    this.recordErrorGeneral(sinfo, "Expected literal expression or binder variable");
-                    return [false, exps];
-                }
-
-                return [true, exps];
-            }
         }
     }
 
@@ -5426,7 +5437,7 @@ class Parser {
             this.recordErrorGeneral(sinfo, "Switch statement must have at least one dispatch value");
         }
 
-        let entries: { lval: Expression[] | undefined, value: BlockStatement }[] = [];
+        let entries: { lval: (Expression | undefined)[], value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "switch statement options");
         
         const [_, swlit] = this.parseSwitchLiteralGuard(sinfo);
@@ -5494,7 +5505,7 @@ class Parser {
             this.recordErrorGeneral(sinfo, "Match statement must have at least one dispatch value");
         }
 
-        let entries: { mtype: TypeSignature[] | undefined, value: BlockStatement }[] = [];
+        let entries: { mtype: (TypeSignature | undefined)[], value: BlockStatement }[] = [];
         this.ensureAndConsumeTokenAlways(SYM_lbrace, "match statement options");
 
         const [_, mtype] = this.parseMatchTypeGuard();
@@ -5535,7 +5546,7 @@ class Parser {
         this.ensureAndConsumeTokenIf(SYM_bigarrow, "dispatch statement entry");
         const dvalue = this.parseScopedBlockStatement();
 
-        if(dtype === undefined || typeof(dtype) === "string") {
+        if(typeof(dtype) === "string") {
             let entries: { kidx: string | undefined, value: BlockStatement }[] = [];
             entries.push({ kidx: dtype !== undefined ? dtype[0] : undefined, value: dvalue });
 
@@ -5571,7 +5582,7 @@ class Parser {
             return new DispatchTaskStatement(sinfo, dguard[0][1], dguard[0][0], entries);
         }
         else {
-            let entries: { kidx: Expression[] | undefined, value: BlockStatement }[] = [];
+            let entries: { kidx: (Expression | undefined)[], value: BlockStatement }[] = [];
             entries.push({ kidx: dtype, value: dvalue });
 
             if(dguard.length === 0) {
@@ -5584,16 +5595,13 @@ class Parser {
                     break;
                 }
 
-                let dd: Expression[] | undefined;
-                if(dtypex === undefined) {
-                    dd = undefined;
-                }
-                else if(typeof(dtypex) !== "string") {
+                let dd: (Expression | undefined)[];
+                if(typeof(dtypex) !== "string") {
                     dd = dtypex;
                 }
                 else {
                     this.recordErrorGeneral(this.peekToken().getSourceInfo(), "Mixed dispatch type guard styles in dispatch statement");
-                    dd = undefined;
+                    dd = [];
                 }
 
                 this.ensureAndConsumeTokenIf(SYM_bigarrow, "dispatch statement entry");
