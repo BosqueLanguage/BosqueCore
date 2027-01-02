@@ -1,7 +1,7 @@
 
 import { SourceInfo } from "../../frontend/build_decls.js";
 import { DashResultTypeSignature, EListTypeSignature, FormatPathTypeSignature, FormatStringTypeSignature, FullyQualifiedNamespace, LambdaParameterSignature, LambdaTypeSignature, NominalTypeSignature, RecursiveAnnotation, TemplateNameMapper, TemplateTypeSignature, TypeSignature, VoidTypeSignature } from "../../frontend/type.js";
-import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, APIInvokeExpression, ArgumentList, BaseRValueExpression, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ChkLogicBaseExpression, ChkLogicExpression, ChkLogicExpressionTag, ChkLogicImpliesExpression, ConditionalValueExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringTextComponent, HoleBodyImplementation, HoleStatement, IfElifElseStatement, IfElseStatement, IfStatement, InterpolateFormatExpression, ITest, ITestBinderGuard, ITestFail, ITestGuard, ITestGuardSet, ITestNone, ITestOk, ITestSimpleGuard, ITestSome, ITestType, ITestTypeGuard, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypedCStringExpression, LiteralTypeDeclValueExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PostfixSliceOperator, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, RValueExpression, RValueExpressionTag, SelfUpdateStatement, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, StdArgumentValue, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VarUpdateStatement, VoidRefCallStatement } from "../../frontend/body.js";
+import { AbortStatement, AbstractBodyImplementation, AccessEnumExpression, AccessEnvValueExpression, AccessNamespaceConstantExpression, AccessStaticFieldExpression, AccessVariableExpression, AgentInvokeExpression, APIInvokeExpression, ArgumentList, BaseRValueExpression, BinAddExpression, BinDivExpression, BinKeyEqExpression, BinKeyNeqExpression, BinMultExpression, BinSubExpression, BlockStatement, BodyImplementation, BuiltinBodyImplementation, CallNamespaceFunctionExpression, CallRefInvokeExpression, CallRefSelfExpression, CallRefThisExpression, CallRefVariableExpression, CallTaskActionExpression, CallTypeFunctionExpression, ChkLogicBaseExpression, ChkLogicExpression, ChkLogicExpressionTag, ChkLogicImpliesExpression, ConditionalValueExpression, ConstructorEListExpression, ConstructorLambdaExpression, ConstructorPrimaryExpression, DebugStatement, DispatchPatternStatement, DispatchTaskStatement, EmptyStatement, Expression, ExpressionBodyImplementation, ExpressionTag, FormatStringArgComponent, FormatStringTextComponent, HoleBodyImplementation, HoleStatement, IfElifElseStatement, IfElseStatement, IfStatement, InterpolateFormatExpression, ITest, ITestBinderGuard, ITestFail, ITestGuard, ITestGuardSet, ITestNone, ITestOk, ITestSimpleGuard, ITestSome, ITestType, ITestTypeGuard, KeyCompareEqExpression, KeyCompareLessExpression, LambdaInvokeExpression, LiteralCStringExpression, LiteralFormatCStringExpression, LiteralFormatStringExpression, LiteralRegexExpression, LiteralSimpleExpression, LiteralStringExpression, LiteralTypedCStringExpression, LiteralTypeDeclValueExpression, LiteralTypedFormatCStringExpression, LiteralTypedFormatStringExpression, LiteralTypedStringExpression, LogicAndExpression, LogicOrExpression, MapEntryConstructorExpression, MatchStatement, NumericEqExpression, NumericGreaterEqExpression, NumericGreaterExpression, NumericLessEqExpression, NumericLessExpression, NumericNeqExpression, PassingArgumentValue, PositionalArgumentValue, PostfixAccessFromIndex, PostfixAccessFromName, PostfixAsConvert, PostfixAssignFields, PostfixInvoke, PostfixIsTest, PostfixOp, PostfixOpTag, PostfixProjectFromNames, PostfixSliceOperator, PrefixNegateOrPlusOpExpression, PrefixNotOpExpression, ReturnMultiStatement, ReturnSingleStatement, ReturnVoidStatement, RValueExpression, RValueExpressionTag, SelfUpdateStatement, ShortCircuitAssignRHSExpression, SpecialConstructorExpression, StandardBodyImplementation, Statement, StatementTag, StdArgumentValue, SwitchStatement, TaskAccessInfoExpression, TaskAllExpression, TaskCheckAndHandleTerminationStatement, TaskDashExpression, TaskMultiExpression, TaskRaceExpression, TaskRunExpression, TaskStatusStatement, TaskYieldStatement, ThisUpdateStatement, UpdateStatement, VariableAssignmentStatement, VariableDeclarationStatement, VariableInitializationStatement, VariableMultiAssignmentStatement, VariableMultiDeclarationStatement, VariableMultiInitializationStatement, VarUpdateStatement, VoidRefCallStatement } from "../../frontend/body.js";
 import { AbstractCollectionTypeDecl, AbstractConceptTypeDecl, AbstractEntityTypeDecl, AbstractNominalTypeDecl, AdditionalTypeDeclTag, AgentDecl, APIDecl, APIDeniedTypeDecl, APIErrorTypeDecl, APIDroppedTypeDecl, APIRejectedTypeDecl, APIResultTypeDecl, APISuccessTypeDecl, Assembly, ConceptTypeDecl, ConstMemberDecl, ConstructableTypeDecl, DatatypeMemberEntityTypeDecl, DatatypeTypeDecl, DeclarationAttibute, EntityTypeDecl, EnumTypeDecl, EnvironmentVariableInformation, EventListTypeDecl, FailTypeDecl, InvariantDecl, InvokeParameterDecl, ListTypeDecl, MapEntryTypeDecl, MapTypeDecl, MemberFieldDecl, MethodDecl, NamespaceConstDecl, NamespaceDeclaration, NamespaceFunctionDecl, OkTypeDecl, OptionTypeDecl, PostConditionDecl, PreConditionDecl, PrimitiveEntityTypeDecl, QueueTypeDecl, ResourceInformation, ResultTypeDecl, SetTypeDecl, SomeTypeDecl, StackTypeDecl, TaskActionDecl, TaskConfiguration, TaskDecl, TestAssociation, TypedeclTypeDecl, TypeFunctionDecl, ValidateDecl } from "../../frontend/assembly.js";
 
 import { IRDashResultTypeSignature, IREListTypeSignature, IRFormatCStringTypeSignature, IRFormatPathFragmentTypeSignature, IRFormatPathGlobTypeSignature, IRFormatPathTypeSignature, IRFormatStringTypeSignature, IRFormatTypeSignature, IRLambdaParameterPackTypeSignature, IRNominalTypeSignature, IRTypeSignature, IRVoidTypeSignature } from "../irdefs/irtype.js";
@@ -3409,18 +3409,18 @@ class ASMToIRConverter {
 
         if(exp.bbinds.length === 0) {
             if(ASMToIRConverter.isLiteralTrueExpression(renv[0])) {
-                return this.makeExpressionSimple(this.flattenExpression(exp.trueValue), this.tproc(exp.trueValue.getType()));
+                return this.makeExpressionSimple(this.flattenBaseRValueExpression(exp.trueValue), this.tproc(exp.trueValue.getType()));
             }
             else if(ASMToIRConverter.isLiteralFalseExpression(renv[0])) {
-                return this.makeExpressionSimple(this.flattenExpression(exp.falseValue), this.tproc(exp.falseValue.getType()));
+                return this.makeExpressionSimple(this.flattenBaseRValueExpression(exp.falseValue), this.tproc(exp.falseValue.getType()));
             }
             else {
                 this.pushStatementBlock();
-                const texp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(this.flattenExpression(exp.trueValue), this.tproc(exp.trueValue.getType())), this.tproc(exp.trueValue.getType()), exp.rtype as TypeSignature);
+                const texp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(this.flattenBaseRValueExpression(exp.trueValue), this.tproc(exp.trueValue.getType())), this.tproc(exp.trueValue.getType()), exp.rtype as TypeSignature);
                 const fstmts = this.popStatementBlock();
 
                 this.pushStatementBlock();
-                const fexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(this.flattenExpression(exp.falseValue), this.tproc(exp.falseValue.getType())), this.tproc(exp.falseValue.getType()), exp.rtype as TypeSignature);
+                const fexp = this.makeCoercionExplicitAsNeeded(this.makeExpressionSimple(this.flattenBaseRValueExpression(exp.falseValue), this.tproc(exp.falseValue.getType())), this.tproc(exp.falseValue.getType()), exp.rtype as TypeSignature);
                 const tstmts = this.popStatementBlock();
 
                 if(tstmts.length === 0 && fstmts.length === 0) {
@@ -3439,6 +3439,10 @@ class ASMToIRConverter {
         else {
             assert(false, "Not implemented -- ConditionalValueExpression with binders");
         }
+    }
+
+    private flattenShortCircuitAssignRHSExpression(exp: ShortCircuitAssignRHSExpression): IRExpression {
+        assert(false, "Not implemented -- ShortCircuitAssignRHSExpression");
     }
 
     private flattenBaseRValueExpression(exp: Expression): IRExpression {
@@ -3490,14 +3494,11 @@ class ASMToIRConverter {
         if(ttag === RValueExpressionTag.BaseExpression) {
             return this.flattenBaseRValueExpression((exp as BaseRValueExpression).exp);
         }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionFail) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSFailExpression");
-        }
-        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn) {
-            assert(false, "Not Implemented -- checkShortCircuitAssignRHSReturnExpression");
-        }
         else if(ttag === RValueExpressionTag.ConditionalValueExpression) {
             return this.flattenConditionalValueExpression(exp as ConditionalValueExpression);
+        }
+        else if(ttag === RValueExpressionTag.ShortCircuitAssignRHSExpression) {
+            return this.flattenShortCircuitAssignRHSExpression(exp as ShortCircuitAssignRHSExpression);
         }
         else {
             assert(false, "Unknown RValueExpression kind");
@@ -3593,7 +3594,7 @@ class ASMToIRConverter {
                 this.flattenBlockStatement(stmt.trueBlock);
                 const tblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock, [], [])));
+                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock)));
                 return false;
             }
         }
@@ -3622,7 +3623,7 @@ class ASMToIRConverter {
                 this.flattenBlockStatement(stmt.trueBlock);
                 const tblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock, [], [])));
+                this.pushStatement(new IRSimpleIfStatement(texp, new IRBlockStatement(tblock)));
                 return false;
             }
         }
@@ -3647,7 +3648,7 @@ class ASMToIRConverter {
                 const tfalse =this.flattenBlockStatement(stmt.falseBlock);
                 const fblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock, [], []), new IRBlockStatement(fblock, [], [])));
+                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock), new IRBlockStatement(fblock)));
                 return (ttrue || stmt.trueBlock.isterminal) && (tfalse || stmt.falseBlock.isterminal);
             }
         }
@@ -3689,7 +3690,7 @@ class ASMToIRConverter {
                 const tfalse =this.flattenBlockStatement(stmt.falseBlock);
                 const fblock = this.popStatementBlock();
 
-                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock, [], []), new IRBlockStatement(fblock, [], [])));
+                this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(tblock), new IRBlockStatement(fblock)));
                 return (ttrue || stmt.trueBlock.isterminal) && (tfalse || stmt.falseBlock.isterminal);
             }
         }
@@ -3719,7 +3720,7 @@ class ASMToIRConverter {
             const rterm = this.flattenIfElifElseStatementHelper(condflow.slice(1), elseflow);
             const fblock = this.popStatementBlock();
 
-            this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(block, [], []), new IRBlockStatement(fblock, [], [])));
+            this.pushStatement(new IRSimpleIfElseStatement(texp, new IRBlockStatement(block), new IRBlockStatement(fblock)));
             return (tblock || bb.isterminal) && rterm;
         }
     }
@@ -3777,10 +3778,10 @@ class ASMToIRConverter {
             this.flattenBlockStatement(mf.value);
             const stmts = this.popStatementBlock();
 
-            return {mtype: mtype, value: new IRBlockStatement(stmts, [], [])};
+            return {mtype: mtype, value: new IRBlockStatement(stmts)};
         });
         if(!stmt.mustExhaustive) {
-            flows.push({mtype: undefined, value: new IRBlockStatement([new IRErrorExhaustiveStatement(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), "runtime"))], [], [])});
+            flows.push({mtype: undefined, value: new IRBlockStatement([new IRErrorExhaustiveStatement(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), this.registerError(this.currentFile as string, this.convertSourceInfo(stmt.sinfo), "runtime"))])});
         }
 
         const allexact = stmt.matchflow.every((f) => {
@@ -3931,7 +3932,7 @@ class ASMToIRConverter {
         }
 
         const stmts = this.popStatementBlock();
-        this.pushStatement(new IRBlockStatement(stmts, [], []));
+        this.pushStatement(new IRBlockStatement(stmts));
     }
 
     private flattenVarUpdateStatement(stmt: VarUpdateStatement) {

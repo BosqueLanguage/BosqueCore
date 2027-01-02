@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { FullyQualifiedNamespace, AutoTypeSignature, RecursiveAnnotation, TypeSignature, LambdaTypeSignature, NominalTypeSignature } from "./type.js";
 
 import { CodeFormatter, SourceInfo } from "./build_decls.js";
-import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TaskConfiguration, TypeFunctionDecl } from "./assembly.js";
+import { AgentDecl, APIDecl, LambdaDecl, MemberFieldDecl, MethodDecl, NamespaceDeclaration, TaskActionDecl, TypeFunctionDecl } from "./assembly.js";
 
 class BinderInfo {
     readonly srcname: string; //the name in the source code
@@ -20,21 +20,19 @@ class BinderInfo {
 }
 
 class TypeTestBindInfo {
-    readonly guardidx: number;
     readonly bname: string;
 
     readonly ttrue: TypeSignature | undefined;
     readonly tfalse: TypeSignature | undefined;
 
-    constructor(guardidx: number, bname: string, ttrue: TypeSignature | undefined, tfalse: TypeSignature | undefined) {
-        this.guardidx = guardidx;
+    constructor(bname: string, ttrue: TypeSignature | undefined, tfalse: TypeSignature | undefined) {
         this.bname = bname;
         this.ttrue = ttrue;
         this.tfalse = tfalse;
     }
 
     notop(): TypeTestBindInfo {
-        return new TypeTestBindInfo(this.guardidx, this.bname, this.tfalse, this.ttrue);
+        return new TypeTestBindInfo(this.bname, this.tfalse, this.ttrue);
     }
 }
 
@@ -45,7 +43,7 @@ abstract class ITest {
         this.isnot = isnot;
     }
 
-    abstract emit(fmt: CodeFormatter): string;
+    abstract emit(): string;
 }
 
 class ITestType extends ITest {
@@ -56,7 +54,7 @@ class ITestType extends ITest {
         this.ttype = ttype;
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}<${this.ttype.emit()}>`;
     }
 }
@@ -66,7 +64,7 @@ class ITestNone extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}none`;
     }
 }
@@ -76,7 +74,7 @@ class ITestSome extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}some`;
     }
 }
@@ -86,7 +84,7 @@ class ITestOk extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}ok`;
     }
 }
@@ -96,70 +94,62 @@ class ITestFail extends ITest {
         super(isnot);
     }
 
-    emit(fmt: CodeFormatter): string {
+    emit(): string {
         return `${this.isnot ? "!" : ""}fail`;
     }
 }
 
 abstract class ITestGuard {
-    readonly exp: Expression;
-    
-    constructor(exp: Expression) {
-        this.exp = exp;
+    constructor() {
     }
 
-    abstract emit(mustparens: boolean, fmt: CodeFormatter): string;
+    abstract emitbind(expstr: string, mustparn: boolean): string;
+    abstract emitchk(): string;
 }
 
 class ITestBinderGuard extends ITestGuard {
     readonly itest: ITest;
     readonly bindinfo: BinderInfo;
 
-    constructor(exp: Expression, itest: ITest, bindinfo: BinderInfo ) {
-        super(exp);
+    constructor(itest: ITest, bindinfo: BinderInfo ) {
+        super();
         this.itest = itest;
         this.bindinfo = bindinfo;
     }
 
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        return `(${this.bindinfo.emitoptdef()}${this.exp.emit(true, fmt)})@${this.itest.emit(fmt)}`;
+    emitbind(expstr: string, mustparn: boolean): string {
+        return `(${this.bindinfo.emitoptdef()}${expstr})`;
+    }
+
+    emitchk(): string {
+        return `@${this.itest.emit()}`;
     }
 }
 
 class ITestTypeGuard extends ITestGuard {
     readonly itest: ITest;
 
-    constructor(exp: Expression, itest: ITest) {
-        super(exp);
+    constructor(itest: ITest) {
+        super();
         this.itest = itest;
     }
 
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        return `(${this.exp.emit(true, fmt)})${this.itest.emit(fmt)}`;
+    emitbind(expstr: string, mustparn: boolean): string {
+        return mustparn ? `(${expstr})` : expstr;
+    }
+    
+    emitchk(): string {
+        return this.itest.emit();
     }
 }
 
 class ITestSimpleGuard extends ITestGuard {
-    emit(mustparens: boolean, fmt: CodeFormatter): string {
-        let ee = this.exp.emit(true, fmt);
-        return mustparens ? `(${ee})` : ee;
-    }
-}
-
-class ITestGuardSet {
-    readonly guards: ITestGuard[];
-
-    constructor(guards: ITestGuard[]) {
-        this.guards = guards;
+    emitbind(expstr: string, mustparn: boolean): string {
+        return mustparn ? `(${expstr})` : expstr;
     }
 
-    emit(fmt: CodeFormatter): string {
-        if(this.guards.length === 1) {
-            return this.guards[0].emit(true, fmt);
-        }
-        else {
-            return this.guards.map((g) => g.emit(false, fmt)).join(" && ");
-        }
+    emitchk(): string {
+        return "";
     }
 }
 
@@ -1322,7 +1312,7 @@ class PostfixIsTest extends PostfixOperation {
     }
 
     emit(fmt: CodeFormatter): string {
-        return ".?" + this.ttest.emit(fmt);
+        return ".?" + this.ttest.emit();
     }
 }
 
@@ -1336,7 +1326,7 @@ class PostfixAsConvert extends PostfixOperation {
     }
 
     emit(fmt: CodeFormatter): string {
-        return ".@" + this.ttest.emit(fmt);
+        return ".@" + this.ttest.emit();
     }
 }
 
@@ -1795,9 +1785,9 @@ class EmptyEnvironmentExpression extends EnvironmentGenerationExpression {
 }
 
 class InitializeEnvironmentExpression extends EnvironmentGenerationExpression {
-    readonly args: {envkey: string, value: RValueExpression}[];
+    readonly args: {envkey: string, value: Expression}[];
 
-    constructor(sinfo: SourceInfo, args: {envkey: string, value: RValueExpression}[]) {
+    constructor(sinfo: SourceInfo, args: {envkey: string, value: Expression}[]) {
         super(EnvironmentGenerationExpressionTag.InitializeEnvironmentExpression, sinfo);
         this.args = args;
     }
@@ -1822,48 +1812,34 @@ abstract class TaskInvokeExpression extends Expression {
     constructor(tag: ExpressionTag, sinfo: SourceInfo) {
         super(tag, sinfo);
     }
-
-    static emitconfigs(configs: TaskConfiguration, fmt: CodeFormatter): string {
-        const ccf = configs.emit();
-        
-        if(ccf === undefined) {
-            return "";
-        }
-        else {
-            return `[${ccf}]`;
-        }
-    }
 }
 
 class TaskRunExpression extends TaskInvokeExpression {
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression[];
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, task: TypeSignature, args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, task: TypeSignature, args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRunExpression, sinfo);
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `Task::run<${this.task.emit()}${configs}>(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `Task::run<${this.task.emit()}>(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
 class TaskMultiExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskMultiExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1871,10 +1847,7 @@ class TaskMultiExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1890,34 +1863,31 @@ class TaskMultiExpression extends TaskInvokeExpression {
 class TaskAllExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskAllExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::all<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::all<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
 class TaskDashExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskDashExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1925,10 +1895,7 @@ class TaskDashExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1943,10 +1910,10 @@ class TaskDashExpression extends TaskInvokeExpression {
 
 class TaskDashAnyExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
-    readonly tasks: [TypeSignature, TaskConfiguration][];
+    readonly tasks: TypeSignature[];
     readonly args: [Expression[], EnvironmentGenerationExpression][];
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: [TypeSignature, TaskConfiguration][], args: [Expression[], EnvironmentGenerationExpression][]) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", tasks: TypeSignature[], args: [Expression[], EnvironmentGenerationExpression][]) {
         super(ExpressionTag.TaskDashAnyExpression, sinfo);
         this.execmode = execmode;
         this.tasks = tasks;
@@ -1954,10 +1921,7 @@ class TaskDashAnyExpression extends TaskInvokeExpression {
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const taskstrs = this.tasks.map((tt) => {
-            const configs = TaskInvokeExpression.emitconfigs(tt[1], fmt);
-            return `${tt[0].emit()}${configs}`;
-        });
+        const taskstrs = this.tasks.map((tt) => tt.emit());
 
         const argl = this.args.map((arg) => {
             const envexp = arg[1].emit(fmt);
@@ -1973,50 +1937,44 @@ class TaskDashAnyExpression extends TaskInvokeExpression {
 class TaskRaceExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRaceExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::race<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::race<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
 class TaskRaceAnyExpression extends TaskInvokeExpression {
     readonly execmode: "parallel" | "sequential" | "std";
     readonly task: TypeSignature;
-    readonly configs: TaskConfiguration;
     readonly args: Expression;
     readonly envexp: EnvironmentGenerationExpression;
 
-    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, execmode: "parallel" | "sequential" | "std", task: TypeSignature, args: Expression, envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.TaskRaceAnyExpression, sinfo);
         this.execmode = execmode;
         this.task = task;
-        this.configs = configs;
         this.args = args;
         this.envexp = envexp;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.emit(true, fmt);
 
-        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::raceAny<${this.task.emit()}${configs}>(${envexp}, ${argl})`;
+        return `${this.execmode !== "std" ? `${this.execmode} ` : ""}Task::raceAny<${this.task.emit()}>(${envexp}, ${argl})`;
     }
 }
 
@@ -2025,30 +1983,27 @@ class APIInvokeExpression extends Expression {
     readonly api: string;
     readonly terms: TypeSignature[];
     readonly args: Expression[];
-    readonly configs: TaskConfiguration;
     readonly envexp: EnvironmentGenerationExpression;
 
     monoinvid: number | undefined = undefined;
     resolvedAPI: APIDecl | undefined = undefined;
     
-    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, api: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, api: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.APIInvokeExpression, sinfo);
         this.ns = ns;
         this.api = api;
         this.terms = terms;
         this.args = args;
         this.envexp = envexp;
-        this.configs = configs;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
         const nsstr = this.ns.emit() + "::";
         const termstr = this.terms.length > 0 ? `<${this.terms.map((t) => t.emit()).join(", ")}>` : "";
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `api ${nsstr}${this.api}${configs}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `api ${nsstr}${this.api}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
@@ -2057,180 +2012,180 @@ class AgentInvokeExpression extends Expression {
     readonly agent: string;
     readonly terms: TypeSignature[];
     readonly args: Expression[];
-    readonly configs: TaskConfiguration;
     readonly envexp: EnvironmentGenerationExpression;
 
     monoinvid: number | undefined = undefined;
     resolvedAgent: AgentDecl | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, agent: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression, configs: TaskConfiguration) {
+    constructor(sinfo: SourceInfo, ns: FullyQualifiedNamespace, agent: string, terms: TypeSignature[], args: Expression[], envexp: EnvironmentGenerationExpression) {
         super(ExpressionTag.AgentInvokeExpression, sinfo);
         this.ns = ns;
         this.agent = agent;
         this.terms = terms;
         this.args = args;
         this.envexp = envexp;
-        this.configs = configs;
+        // this.configs = configs;
     }
 
     emit(toplevel: boolean, fmt: CodeFormatter): string {
         const nsstr = this.ns.emit() + "::";
         const termstr = this.terms.length > 0 ? `<${this.terms.map((t) => t.emit()).join(", ")}>` : "";
-        const configs = TaskInvokeExpression.emitconfigs(this.configs, fmt);
         const envexp = this.envexp.emit(fmt);
         const argl = this.args.map((arg) => arg.emit(true, fmt)).join(", ");
 
-        return `agent ${nsstr}${this.agent}${configs}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
+        return `agent ${nsstr}${this.agent}${termstr}(${envexp}${argl !== "" ? (", " + argl) : ""})`;
     }
 }
 
-enum ChkLogicExpressionTag {
-    ChkLogicImpliesExpression = "ChkLogicImpliesExpression",
-    ChkLogicBaseExpression = "ChkLogicBaseExpression"
+enum TopLevelExpressionTag {
+    TopLevelConditionalExpression = "TopLevelConditionalExpression",
+    TopLevelAndExpression = "TopLevelAndExpression",
+    TopLevelImpliesExpression = "TopLevelImpliesExpression",
+    TopLevelBaseExpression = "TopLevelBaseExpression"
 }
 
-abstract class ChkLogicExpression {
-    readonly tag: ChkLogicExpressionTag;
+abstract class TopLevelExpression {
+    readonly tag: TopLevelExpressionTag;
+    readonly sinfo: SourceInfo;
 
-    constructor(tag: ChkLogicExpressionTag) {
+    readonly bexp: Expression;
+
+    constructor(tag: TopLevelExpressionTag, sinfo: SourceInfo, bexp: Expression) {
         this.tag = tag;
+        this.sinfo = sinfo;
+        this.bexp = bexp;
     }
 
     abstract emit(fmt: CodeFormatter): string;
 }
 
-class ChkLogicImpliesExpression extends ChkLogicExpression {
-    readonly sinfo: SourceInfo;
+abstract class TopLevelComboExpression extends TopLevelExpression {
+    readonly itguard: ITestGuard;
+    bbind: TypeTestBindInfo | undefined = undefined;
 
-    readonly lhs: ITestGuardSet;
+    constructor(tag: TopLevelExpressionTag, sinfo: SourceInfo, bexp: Expression, itguard: ITestGuard) {
+        super(tag, sinfo, bexp);
+        this.itguard = itguard;
+    }
+
+    emitprefix(fmt: CodeFormatter): string {
+        const teststr = this.bexp.emit(true, fmt);
+        if(this.itguard instanceof ITestSimpleGuard) {
+            return this.itguard.emitbind(teststr, false);
+        }
+        else {
+            return this.itguard.emitbind(teststr, true) + this.itguard.emitchk();
+        }
+    }
+}
+
+class TopLevelConditionalExpression extends TopLevelComboExpression {
+    readonly trueexp: Expression;
+    readonly falseexp: Expression;
+
+    rtype: TypeSignature | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, itguard: ITestGuard, trueexp: Expression, falseexp: Expression) {
+        super(TopLevelExpressionTag.TopLevelConditionalExpression, sinfo, testexp, itguard);
+
+        this.trueexp = trueexp;
+        this.falseexp = falseexp;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        const prefix = this.emitprefix(fmt);
+        return `${prefix} ?? ${this.trueexp.emit(true, fmt)} : ${this.falseexp.emit(true, fmt)}`;
+    }
+}
+
+class TopLevelAndExpression extends TopLevelComboExpression {
+    readonly andvalue: Expression
+
+    constructor(sinfo: SourceInfo, guardvalue: Expression, itguard: ITestGuard, andvalue: Expression) {
+        super(TopLevelExpressionTag.TopLevelAndExpression, sinfo, guardvalue, itguard);
+        this.andvalue = andvalue;
+    }
+    
+    emit(fmt: CodeFormatter): string {
+        const prefix = this.emitprefix(fmt);
+        return `${prefix} ?& ${this.andvalue.emit(true, fmt)}`;
+    }
+}
+
+class TopLevelImpliesExpression extends TopLevelComboExpression {
     readonly rhs: Expression;
 
-    bbinds: TypeTestBindInfo[] = [];
-
-    constructor(sinfo: SourceInfo, lhs: ITestGuardSet, rhs: Expression) {
-        super(ChkLogicExpressionTag.ChkLogicImpliesExpression);
-
-        this.sinfo = sinfo;
-        this.lhs = lhs;
+    constructor(sinfo: SourceInfo, lhs: Expression, itguard: ITestGuard, rhs: Expression) {
+        super(TopLevelExpressionTag.TopLevelImpliesExpression, sinfo, lhs, itguard);
         this.rhs = rhs;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.lhs.emit(fmt)} ==> ${this.rhs.emit(true, fmt)}`;
+        const prefix = this.emitprefix(fmt);
+        return `${prefix} ==> ${this.rhs.emit(true, fmt)}`;
     }
 }
 
-class ChkLogicBaseExpression extends ChkLogicExpression {
-    readonly exp: Expression;
-    
-    constructor(exp: Expression) {
-        super(ChkLogicExpressionTag.ChkLogicBaseExpression);
-
-        this.exp = exp;
+class TopLevelBaseExpression extends TopLevelExpression {
+    constructor(sinfo: SourceInfo, bexp: Expression) {
+        super(TopLevelExpressionTag.TopLevelBaseExpression, sinfo, bexp);
     }
 
     emit(fmt: CodeFormatter): string {
-        return this.exp.emit(true, fmt);
+        return this.bexp.emit(true, fmt);
     }
 }
 
-enum RValueExpressionTag {
-    ConditionalValueExpression = "ConditionalValueExpression",
-    ShortCircuitAssignRHSExpressionFail = "ShortCircuitAssignRHSExpressionFail",
-    ShortCircuitAssignRHSExpressionReturn = "ShortCircuitAssignRHSExpressionReturn",
-    BaseExpression = "BaseExpression"
-}
-
-abstract class RValueExpression {
-    readonly tag: RValueExpressionTag;
-    
-    rtype: TypeSignature | undefined = undefined;
-
-    constructor(tag: RValueExpressionTag) {
-        this.tag = tag;
-    }
-
-    abstract emit(toplevel: boolean, fmt: CodeFormatter): string;
-}
-
-class ConditionalValueExpression extends RValueExpression {
+class AssignShortCircuitExpression {
     readonly sinfo: SourceInfo;
 
-    readonly guardset: ITestGuardSet;
-
-    readonly trueValue: Expression
-    readonly falseValue: Expression;
-
-    bbinds: TypeTestBindInfo[] = [];
-
-    constructor(sinfo: SourceInfo, guardset: ITestGuardSet, trueValue: Expression, falseValue: Expression) {
-        super(RValueExpressionTag.ConditionalValueExpression);
-
-        this.sinfo = sinfo;
-
-        this.guardset = guardset;
-
-        this.trueValue = trueValue;
-        this.falseValue = falseValue;
-    }
-
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        const ttest = this.guardset.emit(fmt);
-        return `${ttest} ?? ${this.trueValue.emit(true, fmt)} : ${this.falseValue.emit(true, fmt)}`;
-    }
-}
-
-abstract class ShortCircuitAssignRHSITestExpression extends RValueExpression {
-    readonly exp: Expression; //Can be a RHS expression too
-    readonly itest: ITest;
-
-    constructor(tag: RValueExpressionTag, exp: Expression, itest: ITest) {
-        super(tag);
-
-        this.exp = exp;
-        this.itest = itest;
-    }
-}
-
-class ShortCircuitAssignRHSExpressionFail extends ShortCircuitAssignRHSITestExpression {
-    constructor(exp: Expression, itest: ITest) {
-        super(RValueExpressionTag.ShortCircuitAssignRHSExpressionFail, exp, itest);
-    }
-
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        return `${this.exp.emit(true, fmt)} @@ ${this.itest.emit(fmt)}`;
-    }
-}
-
-class ShortCircuitAssignRHSExpressionReturn extends ShortCircuitAssignRHSITestExpression {
+    readonly exp: Expression;
+    readonly itguard: ITestGuard;
+    readonly isdefault: boolean;
     readonly failexp: Expression | undefined;
 
-    constructor(exp: Expression, itest: ITest, failexp: Expression | undefined) {
-        super(RValueExpressionTag.ShortCircuitAssignRHSExpressionReturn, exp, itest);
+    bbind: TypeTestBindInfo | undefined = undefined;
+    rtype: TypeSignature | undefined = undefined;
+
+    constructor(guardvalue: Expression, itguard: ITestGuard, isdefault: boolean, failexp: Expression | undefined) {
+        this.sinfo = guardvalue.sinfo;
+        this.exp = guardvalue;
+        this.itguard = itguard;
+        this.isdefault = isdefault;
         this.failexp = failexp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
+    emit(fmt: CodeFormatter): string {
+        const ttest = this.exp.emit(true, fmt);
         if(this.failexp === undefined) {
-            return `${this.exp.emit(true, fmt)} ?@ ${this.itest.emit(fmt)}`;
+            return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()}`;
         }
         else {
-            return `${this.exp.emit(true, fmt)} ?@ ${this.itest.emit(fmt)} : ${this.failexp.emit(true, fmt)}`;
+            return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()} ${this.isdefault ? "=>" : ":"} ${this.failexp.emit(true, fmt)}`;
         }
     }
 }
 
-class BaseRValueExpression extends RValueExpression {
+class ReturnDefaultExpression {
+    readonly sinfo: SourceInfo;
+
     readonly exp: Expression;
+    readonly itguard: ITestGuard;
+    readonly defaultexp: Expression;
 
-    constructor(exp: Expression) {
-        super(RValueExpressionTag.BaseExpression);
+    bbind: TypeTestBindInfo | undefined = undefined;
+    rtype: TypeSignature | undefined = undefined;
 
-        this.exp = exp;
+    constructor(guardvalue: Expression, itguard: ITestGuard, defaultexp: Expression) {
+        this.sinfo = guardvalue.sinfo;
+        this.exp = guardvalue;
+        this.itguard = itguard;
+        this.defaultexp = defaultexp;
     }
 
-    emit(toplevel: boolean, fmt: CodeFormatter): string {
-        return this.exp.emit(true, fmt);
+    emit(fmt: CodeFormatter): string {
+        const ttest = this.exp.emit(true, fmt);
+        return `${this.itguard.emitbind(ttest, false)} ?*${this.itguard.emitchk()} => ${this.defaultexp.emit(true, fmt)}`;
     }
 }
 
@@ -2251,8 +2206,10 @@ enum StatementTag {
     ReturnSingleStatement = "ReturnSingleStatement",
     ReturnMultiStatement = "ReturnMultiStatement",
 
-    IfStatement = "IfStatement",
-    IfElseStatement = "IfElseStatement",
+    IfTestStatement = "IfTestStatement",
+    IfGuardStatement = "IfGuardStatement",
+    IfElseTestStatement = "IfElseTestStatement",
+    IfElseGuardStatement = "IfElseGuardStatement",
     IfElifElseStatement = "IfElifElseStatement",
     SwitchStatement = "SwitchStatement",
     MatchStatement = "MatchStatement",
@@ -2342,9 +2299,9 @@ class VariableInitializationStatement extends Statement {
     readonly name: string;
     readonly vtype: TypeSignature; //maybe Auto
     actualtype: TypeSignature | undefined = undefined;
-    readonly exp: RValueExpression;
+    readonly exp: TopLevelExpression | AssignShortCircuitExpression;
 
-    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: RValueExpression) {
+    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", name: string, vtype: TypeSignature, exp: TopLevelExpression | AssignShortCircuitExpression) {
         super(StatementTag.VariableInitializationStatement, sinfo);
         this.vkind = vkind;
         this.name = name;
@@ -2355,7 +2312,7 @@ class VariableInitializationStatement extends Statement {
     emit(fmt: CodeFormatter): string {
         const tt = this.vtype instanceof AutoTypeSignature ? "" : `: ${this.vtype.emit()}`;
 
-        return `${this.vkind} ${this.name}${tt} = ${this.exp.emit(true, fmt)};`;
+        return `${this.vkind} ${this.name}${tt} = ${this.exp.emit(fmt)};`;
     }
 }
 
@@ -2363,9 +2320,9 @@ class VariableMultiInitializationStatement extends Statement {
     readonly vkind: "var" | "ref" | "let";
     readonly decls: {name: string, vtype: TypeSignature}[]; //maybe Auto
     actualtypes: TypeSignature[] = [];
-    readonly exp: RValueExpression | Expression[]; //could be a single expression of type EList or multiple expressions
+    readonly exp: TopLevelExpression | AssignShortCircuitExpression | Expression[]; //could be a single expression of type EList or multiple expressions
 
-    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", decls: {name: string, vtype: TypeSignature}[], exp: RValueExpression | Expression[]) {
+    constructor(sinfo: SourceInfo, vkind: "var" | "ref" | "let", decls: {name: string, vtype: TypeSignature}[], exp: TopLevelExpression | AssignShortCircuitExpression | Expression[]) {
         super(StatementTag.VariableMultiInitializationStatement, sinfo);
         this.vkind = vkind;
         this.decls = decls;
@@ -2374,7 +2331,7 @@ class VariableMultiInitializationStatement extends Statement {
 
     emit(fmt: CodeFormatter): string {
         const ttdecls = this.decls.map((dd) => dd.name + (dd.vtype instanceof AutoTypeSignature ? "" : `: ${dd.vtype.emit()}`));
-        const ttexp = Array.isArray(this.exp) ? this.exp.map((ee) => ee.emit(true, fmt)).join(", ") : this.exp.emit(true, fmt);
+        const ttexp = Array.isArray(this.exp) ? this.exp.map((ee) => ee.emit(true, fmt)).join(", ") : this.exp.emit(fmt);
 
         return `${this.vkind} ${ttdecls.join(", ")} = ${ttexp};`;
     }
@@ -2383,25 +2340,25 @@ class VariableMultiInitializationStatement extends Statement {
 class VariableAssignmentStatement extends Statement {
     readonly name: string;
     vtype: TypeSignature | undefined = undefined;
-    readonly exp: RValueExpression;
+    readonly exp: TopLevelExpression | AssignShortCircuitExpression;
 
-    constructor(sinfo: SourceInfo, name: string, exp: RValueExpression) {
+    constructor(sinfo: SourceInfo, name: string, exp: TopLevelExpression | AssignShortCircuitExpression) {
         super(StatementTag.VariableAssignmentStatement, sinfo);
         this.name = name;
         this.exp = exp;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `${this.name} = ${this.exp.emit(true, fmt)};`;
+        return `${this.name} = ${this.exp.emit(fmt)};`;
     }
 }
 
 class VariableMultiAssignmentStatement extends Statement {
     readonly names: string[];
     vtypes: TypeSignature[] = [];
-    readonly exp: RValueExpression | Expression[]; //could be a single expression of type EList or multiple expressions
+    readonly exp: TopLevelExpression | AssignShortCircuitExpression | Expression[]; //could be a single expression of type EList or multiple expressions
 
-    constructor(sinfo: SourceInfo, names: string[], exp: RValueExpression | Expression[]) {
+    constructor(sinfo: SourceInfo, names: string[], exp: TopLevelExpression | AssignShortCircuitExpression | Expression[]) {
         super(StatementTag.VariableMultiAssignmentStatement, sinfo);
         this.names = names;
         this.exp = exp;
@@ -2409,7 +2366,7 @@ class VariableMultiAssignmentStatement extends Statement {
 
     emit(fmt: CodeFormatter): string {
         const ttname = this.names.join(", ");
-        const ttexp = Array.isArray(this.exp) ? this.exp.map((ee) => ee.emit(true, fmt)).join(", ") : this.exp.emit(true, fmt);
+        const ttexp = Array.isArray(this.exp) ? this.exp.map((ee) => ee.emit(true, fmt)).join(", ") : this.exp.emit(fmt);
 
         return `${ttname} = ${ttexp};`;
     }
@@ -2426,16 +2383,16 @@ class ReturnVoidStatement extends Statement {
 }
 
 class ReturnSingleStatement extends Statement {
-    readonly value: RValueExpression;
+    readonly value: TopLevelExpression | ReturnDefaultExpression;
     rtype: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, value: RValueExpression) {
+    constructor(sinfo: SourceInfo, value: TopLevelExpression | ReturnDefaultExpression) {
         super(StatementTag.ReturnSingleStatement, sinfo);
         this.value = value;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `return ${this.value.emit(true, fmt)};`;
+        return `return ${this.value.emit(fmt)};`;
     }
 }
 
@@ -2454,32 +2411,50 @@ class ReturnMultiStatement extends Statement {
     }
 }
 
-class IfStatement extends Statement {
-    readonly cond: ITestGuardSet;
+class IfTestStatement extends Statement {
+    readonly cond: TopLevelExpression;
     readonly trueBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
-
-    constructor(sinfo: SourceInfo, cond: ITestGuardSet, trueBlock: BlockStatement) {
-        super(StatementTag.IfStatement, sinfo);
+    constructor(sinfo: SourceInfo, cond: TopLevelExpression, trueBlock: BlockStatement) {
+        super(StatementTag.IfTestStatement, sinfo);
         this.cond = cond;
         this.trueBlock = trueBlock;
     }
 
     emit(fmt: CodeFormatter): string {    
-        return `if ${this.cond.emit(fmt)} ${this.trueBlock.emit(fmt)}`;
+        return `if(${this.cond.emit(fmt)}) ${this.trueBlock.emit(fmt)}`;
     }
 }
 
-class IfElseStatement extends Statement {
-    readonly cond: ITestGuardSet;
+class IfGuardStatement extends Statement {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+    readonly trueBlock: BlockStatement;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement) {
+        super(StatementTag.IfGuardStatement, sinfo);
+        this.testexp = testexp;
+        this.cond = cond;
+        this.trueBlock = trueBlock;
+    }
+
+    emit(fmt: CodeFormatter): string {    
+        const expstr = this.testexp.emit(true, fmt);
+        return `if${this.cond.emitbind(expstr, true)}${this.cond.emitchk()} ${this.trueBlock.emit(fmt)}`;
+    }
+}
+
+class IfElseTestStatement extends Statement {
+    readonly cond: TopLevelExpression;
     readonly trueBlock: BlockStatement;
     readonly falseBlock: BlockStatement;
 
-    bbinds: TypeTestBindInfo[] = [];
+    bbind: TypeTestBindInfo | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, cond: ITestGuardSet, trueBlock: BlockStatement, falseBlock: BlockStatement) {
-        super(StatementTag.IfElseStatement, sinfo);
+    constructor(sinfo: SourceInfo, cond: TopLevelExpression, trueBlock: BlockStatement, falseBlock: BlockStatement) {
+        super(StatementTag.IfElseTestStatement, sinfo);
         this.cond = cond;
         this.trueBlock = trueBlock;
         this.falseBlock = falseBlock;
@@ -2493,18 +2468,86 @@ class IfElseStatement extends Statement {
     }
 }
 
+class IfElseGuardStatement extends Statement {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+    readonly trueBlock: BlockStatement;
+    readonly falseBlock: BlockStatement;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(sinfo: SourceInfo, testexp: Expression, cond: ITestGuard, trueBlock: BlockStatement, falseBlock: BlockStatement) {
+        super(StatementTag.IfElseGuardStatement, sinfo);
+        this.testexp = testexp;
+        this.cond = cond;
+        this.trueBlock = trueBlock;
+        this.falseBlock = falseBlock;
+    }
+
+    emit(fmt: CodeFormatter): string {
+        const expstr = this.testexp.emit(true, fmt);
+        const ttif = this.trueBlock.emit(fmt);
+        const ttelse = this.falseBlock.emit(fmt);
+        return [`if${this.cond.emitbind(expstr, true)}${this.cond.emitchk()} ${ttif}`, `else ${ttelse}`].join("\n");
+    }
+}
+
+enum IfElifConditionTag {
+    Test = "Test",
+    Guard = "Guard"
+}
+
+abstract class IfElifCondition {
+    readonly tag: IfElifConditionTag;
+
+    constructor(tag: IfElifConditionTag) {
+        this.tag = tag;
+    }
+
+    abstract emit(fmt: CodeFormatter): string;
+}
+
+class IfElifTestCondition extends IfElifCondition {
+    readonly testexp: TopLevelExpression;
+
+    constructor(testexp: TopLevelExpression) {
+        super(IfElifConditionTag.Test);
+        this.testexp = testexp;
+    }
+    emit(fmt: CodeFormatter): string {
+        return this.testexp.emit(fmt);
+    }
+}
+
+class IfElifGuardCondition extends IfElifCondition {
+    readonly testexp: Expression;
+    readonly cond: ITestGuard;
+
+    bbind: TypeTestBindInfo | undefined = undefined;
+
+    constructor(testexp: Expression, cond: ITestGuard) {
+        super(IfElifConditionTag.Guard);
+        this.testexp = testexp;
+        this.cond = cond;
+    }
+    emit(fmt: CodeFormatter): string {
+        const expstr = this.testexp.emit(true, fmt);
+        return `${this.cond.emitbind(expstr, true)}${this.cond.emitchk()}`;
+    }
+}
+
 class IfElifElseStatement extends Statement {
-    readonly condflow: {cond: Expression, block: BlockStatement}[];
+    readonly condflow: {test: IfElifCondition, block: BlockStatement}[];
     readonly elseflow: BlockStatement;
 
-    constructor(sinfo: SourceInfo, condflow: {cond: Expression, block: BlockStatement}[], elseflow: BlockStatement) {
+    constructor(sinfo: SourceInfo, condflow: {test: IfElifCondition, block: BlockStatement}[], elseflow: BlockStatement) {
         super(StatementTag.IfElifElseStatement, sinfo);
         this.condflow = condflow;
         this.elseflow = elseflow;
     }
 
     emit(fmt: CodeFormatter): string {
-        const ttcond = this.condflow.map((cf) => `(${cf.cond.emit(true, fmt)}) ${cf.block.emit(fmt)}`);
+        const ttcond = this.condflow.map((cf) => `(${cf.test.emit(fmt)}) ${cf.block.emit(fmt)}`);
         const ttelse = this.elseflow.emit(fmt);
 
         const iif = `if${ttcond[0]}`;
@@ -2515,22 +2558,22 @@ class IfElifElseStatement extends Statement {
 }
 
 class SwitchStatement extends Statement {
-    readonly sval: Expression;
-    readonly switchflow: {lval: Expression | undefined, value: BlockStatement}[];
+    readonly sval: Expression[];
+    readonly switchflow: {lval: (Expression | undefined)[], value: BlockStatement}[];
 
     mustExhaustive: boolean = false;
     optypes: TypeSignature[] = [];
 
-    constructor(sinfo: SourceInfo, sval: Expression, flow: {lval: Expression | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], flow: {lval: (Expression | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.SwitchStatement, sinfo);
         this.sval = sval;
         this.switchflow = flow;
     }
 
     emit(fmt: CodeFormatter): string {
-        const mheader = `switch(${this.sval.emit(true, fmt)})`;
+        const mheader = `switch(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttmf = this.switchflow.map((sf) => `${sf.lval ? sf.lval.emit(true, fmt) : "_"} => ${sf.value.emit(fmt)}`);
+        const ttmf = this.switchflow.map((sf) => `${sf.lval.length > 0 ? sf.lval.map((v) => v ? v.emit(true, fmt) : "_").join(", ") : "_"} => ${sf.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttmf.map((cc) => fmt.indent("    " + cc));
@@ -2539,14 +2582,14 @@ class SwitchStatement extends Statement {
 }
 
 class MatchStatement extends Statement {
-    readonly sval: Expression;
-    readonly bindervar: string;
-    readonly matchflow: {mtype: TypeSignature | undefined, value: BlockStatement}[];
+    readonly sval: Expression[];
+    readonly bindervar: string[];
+    readonly matchflow: {mtype: (TypeSignature | undefined)[], value: BlockStatement}[];
 
     mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
 
-    constructor(sinfo: SourceInfo, sval: Expression, bindername: string, flow: {mtype: TypeSignature | undefined, value: BlockStatement}[]) {
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], flow: {mtype: (TypeSignature | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.MatchStatement, sinfo);
         this.sval = sval;
         this.bindervar = bindername;
@@ -2554,9 +2597,9 @@ class MatchStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {
-        const mheader = `match(${this.sval.emit(true, fmt)})`;
+        const mheader = `match(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttmf = this.matchflow.map((mf) => `${mf.mtype ? mf.mtype.emit() : "_"} => ${mf.value.emit(fmt)}`);
+        const ttmf = this.matchflow.map((mf) => `${mf.mtype.length > 0 ? mf.mtype.map((t) => t ? t.emit() : "_").join(", ") : "_"} => ${mf.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttmf.map((cc) => fmt.indent("    " + cc));
@@ -2565,14 +2608,14 @@ class MatchStatement extends Statement {
 }
 
 class DispatchPatternStatement extends Statement {
-    readonly sval: Expression;
-    readonly bindername: string;
-    readonly dispatchflow: {kidx: Expression | undefined, value: BlockStatement}[];
-    //always must exhaustive
-
+    readonly sval: Expression[];
+    readonly bindername: string[];
+    readonly dispatchflow: {kidx: (Expression | undefined)[], value: BlockStatement}[];
+    
+    mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
-
-    constructor(sinfo: SourceInfo, sval: Expression, bindername: string, dispatchflow: {kidx: Expression | undefined, value: BlockStatement}[]) {
+    
+    constructor(sinfo: SourceInfo, sval: Expression[], bindername: string[], dispatchflow: {kidx: (Expression | undefined)[], value: BlockStatement}[]) {
         super(StatementTag.DispatchPatternStatement, sinfo);
         this.sval = sval;
         this.bindername = bindername;
@@ -2580,9 +2623,9 @@ class DispatchPatternStatement extends Statement {
     }
 
     emit(fmt: CodeFormatter): string {
-        const dheader = `dispatch(${this.sval.emit(true, fmt)})`;
+        const dheader = `dispatch(${this.sval.map((v) => v.emit(true, fmt)).join(", ")})`;
         fmt.indentPush();
-        const ttdf = this.dispatchflow.map((df) => `${df.kidx ? df.kidx.emit(true, fmt) : "_"} => ${df.value.emit(fmt)}`);
+        const ttdf = this.dispatchflow.map((df) => `${df.kidx.length > 0 ? df.kidx.map((v) => v ? v.emit(true, fmt) : "_").join(", ") : "_"} => ${df.value.emit(fmt)}`);
         fmt.indentPop();
 
         const iir = ttdf.map((cc) => fmt.indent("    " + cc));
@@ -2594,8 +2637,8 @@ class DispatchTaskStatement extends Statement {
     readonly sval: Expression;
     readonly bindername: string;
     readonly dispatchflow: {kidx: string | undefined, value: BlockStatement}[];
-    //always must exhaustive
-
+    
+    mustExhaustive: boolean = false;
     implicitFinalType: TypeSignature | undefined = undefined;
 
     constructor(sinfo: SourceInfo, sval: Expression, bindername: string, dispatchflow: {kidx: string | undefined, value: BlockStatement}[]) {
@@ -2706,9 +2749,9 @@ class HoleStatement extends Statement {
     readonly samplesfile: Expression | undefined;
     
     readonly nvars: {name: string, tsig: TypeSignature}[];
-    readonly ensures: ChkLogicExpression[];
+    readonly ensures: TopLevelExpression[];
     
-    constructor(sinfo: SourceInfo, hname: string | undefined, captures: string[], doccomment: string | undefined, samplesfile: Expression | undefined, nvars: {name: string, tsig: TypeSignature}[], ensures: ChkLogicExpression[]) {
+    constructor(sinfo: SourceInfo, hname: string | undefined, captures: string[], doccomment: string | undefined, samplesfile: Expression | undefined, nvars: {name: string, tsig: TypeSignature}[], ensures: TopLevelExpression[]) {
         super(StatementTag.HoleStatement, sinfo);
         this.hname = hname;
         this.captures = captures;
@@ -2763,15 +2806,15 @@ class TaskCheckAndHandleTerminationStatement extends Statement {
 }
 
 class TaskYieldStatement extends Statement {
-    readonly res: RValueExpression;
+    readonly res: TopLevelExpression | ReturnDefaultExpression;
 
-    constructor(sinfo: SourceInfo, res: RValueExpression) {
+    constructor(sinfo: SourceInfo, res: TopLevelExpression | ReturnDefaultExpression) {
         super(StatementTag.TaskYieldStatement, sinfo);
         this.res = res;
     }
 
     emit(fmt: CodeFormatter): string {
-        return `yield ${this.res.emit(true, fmt)};`;
+        return `yield ${this.res.emit(fmt)};`;
     }
 }
 
@@ -2912,7 +2955,7 @@ class StandardBodyImplementation extends BodyImplementation {
                 return ss;
             }
             else {
-                if(stmt.tag === StatementTag.IfElseStatement || stmt.tag === StatementTag.SwitchStatement || stmt.tag === StatementTag.MatchStatement || stmt.tag === StatementTag.BlockStatement) {
+                if(stmt.tag === StatementTag.IfTestStatement || stmt.tag === StatementTag.IfGuardStatement || stmt.tag === StatementTag.IfElseTestStatement || stmt.tag === StatementTag.IfElseGuardStatement || stmt.tag === StatementTag.IfElifElseStatement || stmt.tag === StatementTag.SwitchStatement || stmt.tag === StatementTag.MatchStatement || stmt.tag === StatementTag.DispatchPatternStatement || stmt.tag === StatementTag.BlockStatement) {
                     return ss + "\n";
                 }
                 else {
@@ -2929,7 +2972,7 @@ class StandardBodyImplementation extends BodyImplementation {
 export {
     RecursiveAnnotation,
     BinderInfo, TypeTestBindInfo, ITest, ITestType, ITestNone, ITestSome, ITestOk, ITestFail,
-    ITestGuard, ITestBinderGuard, ITestTypeGuard, ITestSimpleGuard, ITestGuardSet,
+    ITestGuard, ITestBinderGuard, ITestTypeGuard, ITestSimpleGuard,
     FormatStringComponent, FormatStringTextComponent, FormatStringArgComponent,
     AbstractArgumentValue, SkipArgumentValue, StdArgumentValue, PositionalArgumentValue, NamedArgumentValue, PassingArgumentValue, ArgumentList,
     ExpressionTag, Expression, ErrorExpression,
@@ -2963,15 +3006,17 @@ export {
     LogicExpression, LogicAndExpression, LogicOrExpression,
     HoleExpression,
     MapEntryConstructorExpression,
-    ChkLogicExpressionTag, ChkLogicExpression, ChkLogicImpliesExpression, ChkLogicBaseExpression,
-    RValueExpressionTag, RValueExpression, ConditionalValueExpression, ShortCircuitAssignRHSITestExpression, ShortCircuitAssignRHSExpressionFail, ShortCircuitAssignRHSExpressionReturn, BaseRValueExpression,
+    TopLevelExpressionTag, TopLevelExpression, TopLevelComboExpression,
+    TopLevelConditionalExpression, TopLevelAndExpression, TopLevelImpliesExpression, TopLevelBaseExpression,
+    AssignShortCircuitExpression, ReturnDefaultExpression,
     EnvironmentGenerationExpressionTag, EnvironmentGenerationExpression, ErrorEnvironmentExpression, EmptyEnvironmentExpression, InitializeEnvironmentExpression, CurrentEnvironmentExpression,
     TaskRunExpression, TaskMultiExpression, TaskDashExpression, TaskDashAnyExpression, TaskAllExpression, TaskRaceExpression, TaskRaceAnyExpression,
     APIInvokeExpression, AgentInvokeExpression,
     StatementTag, Statement, ErrorStatement, EmptyStatement,
     VariableDeclarationStatement, VariableMultiDeclarationStatement, VariableInitializationStatement, VariableMultiInitializationStatement, VariableAssignmentStatement, VariableMultiAssignmentStatement,
     ReturnVoidStatement, ReturnSingleStatement, ReturnMultiStatement,
-    IfStatement, IfElseStatement, IfElifElseStatement, 
+    IfTestStatement, IfGuardStatement, IfElseTestStatement, IfElseGuardStatement, 
+    IfElifConditionTag, IfElifCondition, IfElifTestCondition, IfElifGuardCondition, IfElifElseStatement, 
     SwitchStatement, MatchStatement, DispatchPatternStatement, DispatchTaskStatement,
     AbortStatement, DebugStatement,
     VoidRefCallStatement, UpdateStatement, VarUpdateStatement, ThisUpdateStatement, SelfUpdateStatement,

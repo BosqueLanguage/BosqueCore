@@ -263,7 +263,7 @@ class TypeResultWRefVarInfoResult {
         return [hasconflicts, nstate];
     }
 
-
+    //TODO: I don't think aenv actually is needed here -- we should always be able to just use the original env?
     extendEnvironmentWithVarAssignments(env: TypeEnvironment): [TypeEnvironment, TypeEnvironment, TypeEnvironment] {
         let aenv = env;
         let tenv = env;

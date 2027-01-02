@@ -1,6 +1,6 @@
 
 import { FullyQualifiedNamespace, TypeSignature, LambdaTypeSignature, RecursiveAnnotation, TemplateTypeSignature, VoidTypeSignature, LambdaParameterSignature, AutoTypeSignature, NominalTypeSignature, TemplateNameMapper } from "./type.js";
-import { Expression, BodyImplementation, ExpressionTag, AccessNamespaceConstantExpression, LiteralRegexExpression, ChkLogicExpression, AccessStaticFieldExpression } from "./body.js";
+import { Expression, BodyImplementation, ExpressionTag, AccessNamespaceConstantExpression, LiteralRegexExpression, AccessStaticFieldExpression, TopLevelExpression, TopLevelBaseExpression } from "./body.js";
 
 import { BuildLevel, CodeFileInfo, CodeFormatter, SourceInfo } from "./build_decls.js";
 
@@ -120,32 +120,6 @@ class InvokeTemplateTypeRestriction {
     }
 }
 
-class TaskConfiguration {
-    timeout: number | undefined;
-    retry: {delay: number, tries: number} | undefined;
-    priority: "immediate" | "fast" | "normal" | "longrunning" | "background" | "optional" | undefined;
-
-    constructor(timeout: number | undefined, retry: {delay: number, tries: number} | undefined, priority: "immediate" | "fast" | "normal" | "longrunning" | "background" | "optional" | undefined) {
-        this.timeout = timeout;
-        this.retry = retry;
-        this.priority = priority;
-    }
-
-    emit(): string | undefined {
-        if(this.priority === undefined && this.retry === undefined && this.timeout === undefined) {
-            return undefined;
-        }
-
-        const cs = [
-            this.timeout !== undefined ? `timeout=${this.timeout}ms` : undefined,
-            this.retry !== undefined ? `retry=(${this.retry.tries}@${this.retry.delay}ms)` : undefined,
-            this.priority !== undefined ? `priority=${this.priority}` : undefined
-        ].filter((c) => c !== undefined) as string[];
-
-        return cs.join(", ");
-    }
-}
-
 abstract class AbstractDecl {
     readonly file: string;
     readonly sinfo: SourceInfo;
@@ -175,9 +149,9 @@ class PreConditionDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
     readonly issoft: boolean;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -195,9 +169,9 @@ class PostConditionDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
     readonly issoft: boolean;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, tag: string | undefined, ii: number, level: BuildLevel, issoft: boolean, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -214,9 +188,9 @@ class PostConditionDecl extends ConditionDecl {
 class InvariantDecl extends ConditionDecl {
     readonly ii: number;
     readonly level: BuildLevel;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, level: BuildLevel, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, level: BuildLevel, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -231,9 +205,9 @@ class InvariantDecl extends ConditionDecl {
 
 class ValidateDecl extends ConditionDecl {
     readonly ii: number;
-    readonly exp: ChkLogicExpression;
+    readonly exp: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, exp: ChkLogicExpression) {
+    constructor(file: string, sinfo: SourceInfo, ii: number, tag: string | undefined, exp: TopLevelExpression) {
         super(file, sinfo, tag);
 
         this.ii = ii;
@@ -525,9 +499,9 @@ class TaskActionDecl extends ExplicitInvokeDecl {
 
 class ConstMemberDecl extends AbstractCoreDecl {
     readonly declaredType: TypeSignature;
-    readonly value: Expression;
+    readonly value: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: Expression) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: TopLevelExpression) {
         super(file, sinfo, attributes, name);
 
         this.declaredType = dtype;
@@ -535,7 +509,7 @@ class ConstMemberDecl extends AbstractCoreDecl {
     }
 
     emit(fmt: CodeFormatter): string {
-        return fmt.indent(`${this.emitAttributes()}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(true, fmt)};`);
+        return fmt.indent(`${this.emitAttributes()}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(fmt)};`);
     }
 }
 
@@ -1232,8 +1206,6 @@ class APIDecl extends AbstractCoreDecl {
     readonly preconditions: PreConditionDecl[];
     readonly postconditions: PostConditionDecl[];
 
-    readonly configs: TaskConfiguration;
-
     readonly statusinfo: TypeSignature[];
     readonly envreqs: EnvironmentVariableInformation[];
     readonly resourcereqs: ResourceInformation;
@@ -1242,7 +1214,7 @@ class APIDecl extends AbstractCoreDecl {
 
     resolvename: string | undefined = undefined;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], configs: TaskConfiguration, statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
         super(file, sinfo, attributes, name);
 
         this.terms = terms;
@@ -1252,8 +1224,6 @@ class APIDecl extends AbstractCoreDecl {
 
         this.preconditions = preconds;
         this.postconditions = postconds
-
-        this.configs = configs;
 
         this.statusinfo = statusinfo;
         this.envreqs = envreqs;
@@ -1275,11 +1245,6 @@ class APIDecl extends AbstractCoreDecl {
             postc = this.postconditions.map((pc) => fmt.indent(pc.emit(fmt)));
         }
 
-        let configs: string[] = [];
-        if(this.configs.priority !== undefined || this.configs.retry !== undefined || this.configs.timeout !== undefined) {
-            configs = [fmt.indent(`configs { ${this.configs.emit()} }`)];
-        }
-
         let status: string[] = [];
         if(this.statusinfo.length !== 0) {
             status = [fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)];
@@ -1298,11 +1263,11 @@ class APIDecl extends AbstractCoreDecl {
         }
 
         fmt.indentPop();
-        if(prec.length === 0 && postc.length === 0 && configs.length === 0 && status.length === 0 && evs.length === 0) {
+        if(prec.length === 0 && postc.length === 0 && status.length === 0 && evs.length === 0) {
             return undefined;
         }
         else {
-            return [...prec, ...postc, ...configs, ...status, ...evs, ...resources].join("\n");
+            return [...prec, ...postc, ...status, ...evs, ...resources].join("\n");
         }
     }
 
@@ -1328,8 +1293,6 @@ class AgentDecl extends AbstractCoreDecl {
     readonly preconditions: PreConditionDecl[];
     readonly postconditions: PostConditionDecl[];
 
-    readonly configs: TaskConfiguration;
-
     readonly statusinfo: TypeSignature[];
     readonly envreqs: EnvironmentVariableInformation[];
     readonly resourcereqs: ResourceInformation;
@@ -1338,7 +1301,7 @@ class AgentDecl extends AbstractCoreDecl {
 
     resolvename: string | undefined = undefined;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], configs: TaskConfiguration, statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, terms: InvokeTemplateTermDecl[], params: InvokeParameterDecl[], resultType: TypeSignature, eventType: TypeSignature | undefined, preconds: PreConditionDecl[], postconds: PostConditionDecl[], statusinfo: TypeSignature[], envreqs: EnvironmentVariableInformation[], resourcereqs: ResourceInformation, body: BodyImplementation) {
         super(file, sinfo, attributes, name);
 
         this.terms = terms;
@@ -1348,8 +1311,6 @@ class AgentDecl extends AbstractCoreDecl {
 
         this.preconditions = preconds;
         this.postconditions = postconds
-
-        this.configs = configs;
 
         this.statusinfo = statusinfo;
         this.envreqs = envreqs;
@@ -1371,11 +1332,6 @@ class AgentDecl extends AbstractCoreDecl {
             postc = this.postconditions.map((pc) => fmt.indent(pc.emit(fmt)));
         }
 
-        let configs: string[] = [];
-        if(this.configs.priority !== undefined || this.configs.retry !== undefined || this.configs.timeout !== undefined) {
-            configs = [fmt.indent(`configs { ${this.configs.emit()} }`)];
-        }
-
         let status: string[] = [];
         if(this.statusinfo.length !== 0) {
             status = [fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)];
@@ -1394,11 +1350,11 @@ class AgentDecl extends AbstractCoreDecl {
         }
 
         fmt.indentPop();
-        if(prec.length === 0 && postc.length === 0 && configs.length === 0 && status.length === 0 && evs.length === 0) {
+        if(prec.length === 0 && postc.length === 0 && status.length === 0 && evs.length === 0) {
             return undefined;
         }
         else {
-            return [...prec, ...postc, ...configs, ...status, ...evs, ...resources].join("\n");
+            return [...prec, ...postc, ...status, ...evs, ...resources].join("\n");
         }
     }
 
@@ -1417,8 +1373,6 @@ class AgentDecl extends AbstractCoreDecl {
 class TaskDecl extends AbstractNominalTypeDecl {
     readonly fields: MemberFieldDecl[] = [];
     readonly actions: TaskActionDecl[] = [];
-
-    readonly configs: TaskConfiguration = new TaskConfiguration(undefined, undefined, undefined);
 
     readonly statusinfo: TypeSignature[] = [];
     readonly envreqs: EnvironmentVariableInformation[] = [];
@@ -1439,11 +1393,6 @@ class TaskDecl extends AbstractNominalTypeDecl {
 
         fmt.indentPush();
         const mg: string[][] = [];
-        
-        const confstr = this.configs.emit();
-        if(confstr !== undefined) {
-            mg.push([fmt.indent(`configs { ${confstr} }`)]);
-        }
 
         if(this.statusinfo.length !== 0) {
             mg.push([fmt.indent(`status ${this.statusinfo.map((so) => so.emit()).join(" | ")};`)]);
@@ -1488,9 +1437,9 @@ class TaskDecl extends AbstractNominalTypeDecl {
 
 class NamespaceConstDecl extends AbstractCoreDecl {
     readonly declaredType: TypeSignature;
-    readonly value: Expression;
+    readonly value: TopLevelExpression;
 
-    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: Expression) {
+    constructor(file: string, sinfo: SourceInfo, attributes: DeclarationAttibute[], name: string, dtype: TypeSignature, value: TopLevelExpression) {
         super(file, sinfo, attributes, name);
 
         this.declaredType = dtype;
@@ -1499,7 +1448,7 @@ class NamespaceConstDecl extends AbstractCoreDecl {
 
     emit(fmt: CodeFormatter): string {
         const attr = this.attributes.length !== 0 ? this.attributes.map((a) => a.emit()).join(" ") + " " : "";
-        return `${attr}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(true, fmt)};`;
+        return `${attr}const ${this.name}: ${this.declaredType.emit()} = ${this.value.emit(fmt)};`;
     }
 }
 
@@ -1751,16 +1700,17 @@ class Assembly {
         }
         else {
             const nsconst = this.resolveNamespaceConstant(exp.ns, exp.name);
-            if(nsconst === undefined) {
+            if(nsconst === undefined || !(nsconst.value instanceof TopLevelBaseExpression)) {
                 return [undefined, inns];
             }
 
+            const cvexp = (nsconst.value as TopLevelBaseExpression).bexp;
             const nnins = exp.ns.emit();
-            if(nsconst.value instanceof LiteralRegexExpression) {
-                return [nsconst.value.value, nnins];
+            if(cvexp instanceof LiteralRegexExpression) {
+                return [cvexp.value, nnins];
             }
-            else if(nsconst.value instanceof AccessNamespaceConstantExpression) {
-                return this.resolveConstantRegexExpressionValue(nsconst.value, nnins);
+            else if(cvexp instanceof AccessNamespaceConstantExpression) {
+                return this.resolveConstantRegexExpressionValue(cvexp, nnins);
             }
             else {
                 return [undefined, inns];
@@ -1772,11 +1722,12 @@ class Assembly {
         if(exp.tag === ExpressionTag.AccessNamespaceConstantExpression) {
             const cexp = exp as AccessNamespaceConstantExpression;
             const nsconst = this.resolveNamespaceConstant(cexp.ns, cexp.name);
-            if(nsconst === undefined) {
+            if(nsconst === undefined || !(nsconst.value instanceof TopLevelBaseExpression)) {
                 return undefined;
             }
 
-            return this.resolveValidatorLiteral(nsconst.value);
+            const cvexp = (nsconst.value as TopLevelBaseExpression).bexp;
+            return this.resolveValidatorLiteral(cvexp);
         }
         else {
             if(exp.tag === ExpressionTag.LiteralUnicodeRegexExpression || exp.tag === ExpressionTag.LiteralCRegexExpression || exp.tag === ExpressionTag.LiteralGlobExpression) {
@@ -1907,20 +1858,27 @@ class Assembly {
         return nsdecl.agents.find((c) => c.name === name);
     }
 
-    tryReduceConstantExpressionToRE(exp: Expression): LiteralRegexExpression | undefined {
-        if(exp instanceof LiteralRegexExpression) {
-            return exp;
-        }
-        else if (exp instanceof AccessNamespaceConstantExpression) {
-            const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
-            if(nsresl === undefined) {
-                return undefined;
-            }
-
-            return this.tryReduceConstantExpressionToRE(nsresl.value);
+    tryReduceConstantExpressionToRE(texp: TopLevelExpression): LiteralRegexExpression | undefined {
+        if(!(texp instanceof TopLevelBaseExpression)) {
+            return undefined;
         }
         else {
-            return undefined;
+            const exp = texp.bexp;
+
+            if(exp instanceof LiteralRegexExpression) {
+                return exp;
+            }
+            else if (exp instanceof AccessNamespaceConstantExpression) {
+                const nsresl = this.resolveNamespaceConstant(exp.ns, exp.name);
+                if(nsresl === undefined) {
+                    return undefined;
+                }
+
+                return this.tryReduceConstantExpressionToRE(nsresl.value);
+            }
+            else {
+                return undefined;
+            }
         }
     }
 
@@ -1942,7 +1900,7 @@ class Assembly {
         return [{nsinfo: nsinfo, reinfos: reinfos}, ...subnsinfo].filter((nsi) => nsi.reinfos.length !== 0);
     }
 
-    tryReduceConstantExpression(exp: Expression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
+    tryReduceSimpleConstantExpression(exp: Expression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
         if(exp.isLiteralExpression()) {
             return exp;
         }
@@ -1968,14 +1926,22 @@ class Assembly {
             return undefined;
         }
     }
+
+    tryReduceConstantExpression(texp: TopLevelExpression, currentBinds: TemplateNameMapper | undefined): Expression | undefined {
+        if(!(texp instanceof TopLevelBaseExpression)) {
+            return undefined;
+        }
+        else {
+            return this.tryReduceSimpleConstantExpression(texp.bexp, currentBinds);
+        }
+    }
 }
 
 export {
     MIN_SAFE_INT, MAX_SAFE_INT, MAX_SAFE_NAT, MIN_SAFE_CHK_INT, MAX_SAFE_CHK_INT, MAX_SAFE_CHK_NAT,
     WELL_KNOWN_RETURN_VAR_NAME, WELL_KNOWN_EVENTS_VAR_NAME, WELL_KNOWN_RESULT_EVENT_NAME,
     TemplateTermDeclExtraTag, AllTemplateTermDeclExtraTags,
-    TemplateTermDecl, TypeTemplateTermDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestrictionClause, InvokeTemplateTypeRestriction, 
-    TaskConfiguration,
+    TemplateTermDecl, TypeTemplateTermDecl, InvokeTemplateTermDecl, InvokeTemplateTypeRestrictionClause, InvokeTemplateTypeRestriction,
     AbstractDecl, 
     ConditionDecl, PreConditionDecl, PostConditionDecl, InvariantDecl, ValidateDecl,
     DeclarationAttibute, AbstractCoreDecl,

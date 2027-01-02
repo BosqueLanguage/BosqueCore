@@ -11,7 +11,6 @@ const KW_action = "action";
 const KW__debug = "_debug";
 const KW_abort = "abort";
 const KW_assert = "assert";
-const KW_configs = "configs";
 const KW_dispatch = "dispatch";
 const KW_do = "do";
 const KW_elif = "elif";
@@ -102,7 +101,6 @@ const KeywordStrings = [
     KW_agent,
     KW_as,
     KW_action,
-    KW_configs,
     KW__debug,
     KW_do,
     KW_abort,
@@ -234,12 +232,6 @@ const TermRestrictions = [
     "meldable"
 ].sort((a, b) => { return (a.length !== b.length) ? (b.length - a.length) : ((a !== b) ? (a < b ? -1 : 1) : 0); });
 
-const TaskConfigs: string[] = [
-    "timeout",
-    "retry",
-    "priority"
-];
-
 ////////////////////////////////////////////////////////////////////////////////
 //Symbols
 
@@ -260,8 +252,6 @@ const SYM_rangle = ">";
 const SYM_amp = "&";
 const SYM_bar = "|";
 const SYM_at = "@";
-const SYM_atat = "@@";
-const SYM_questionat = "?@";
 const SYM_hash = "#";
 const SYM_bang = "!";
 const SYM_colon = ":";
@@ -272,13 +262,14 @@ const SYM_eq = "=";
 const SYM_semicolon = ";";
 const SYM_question = "?";
 const SYM_questionquestion = "??";
+const SYM_questionamp = "?&";
+const SYM_questionstar = "?*";
 const SYM_dotdotdot = "...";
 const SYM_HOLE = "$?_";
 
 const SYM_positive = "+";
 const SYM_negate = "-";
 
-const SYM_ampamp = " && ";
 const SYM_bangeq = " != ";
 const SYM_bangeqeq = " !== ";
 const SYM_eqeq = " == ";
@@ -311,19 +302,18 @@ const StandardSymbols = [
     SYM_semicolon,
     SYM_question,
     SYM_questionquestion,
+    SYM_questionamp,
+    SYM_questionstar,
     SYM_dotdotdot,
     SYM_HOLE,
     
     SYM_positive,
     SYM_negate,
 
-    SYM_atat,
-    SYM_questionat,
     SYM_hash
 ].sort((a, b) => { return (a.length !== b.length) ? (b.length - a.length) : ((a !== b) ? (a < b ? -1 : 1) : 0); });
 
 const SpaceRequiredSymbols = [
-    SYM_ampamp,
     SYM_bangeq,
     SYM_bangeqeq,
     SYM_eqeq,
@@ -382,7 +372,6 @@ export {
     SpecialStringFormatTypes, SpecialPathFormatTypes, SpecialDashResultType, SpecialNominalTypes,
 
     SpecialTaskActionNames,
-    TaskConfigs,
 
     KW_recursive_q,
     KW_recursive,
@@ -391,7 +380,6 @@ export {
     KW_agent,
     KW_as,
     KW_action,
-    KW_configs,
     KW__debug,
     KW_do,
     KW_abort,
@@ -422,7 +410,7 @@ export {
     KW_slice,
     KW_of,
     KW_ok,
-    // KW_operator, //TODO: reserved for future use
+    KW_operator, //TODO: reserved for future use
     KW_parallel,
     KW_sequential,
     KW_pred,
@@ -451,7 +439,7 @@ export {
     KW_var,
     KW_when,
     KW_yield,
-    // KW_continue, //TODO: reserved for future use
+    KW_continue, //TODO: reserved for future use
     KW_under,
     KW_event,
     KW_resource,
@@ -482,8 +470,6 @@ export {
     SYM_amp,
     SYM_bar,
     SYM_at,
-    SYM_atat,
-    SYM_questionat,
     SYM_hash,
     SYM_bang,
     SYM_colon,
@@ -494,13 +480,14 @@ export {
     SYM_semicolon,
     SYM_question,
     SYM_questionquestion,
+    SYM_questionamp,
+    SYM_questionstar,
     SYM_dotdotdot,
     SYM_HOLE,
     
     SYM_positive,
     SYM_negate,
 
-    SYM_ampamp,
     SYM_bangeq,
     SYM_bangeqeq,
     SYM_eqeq,

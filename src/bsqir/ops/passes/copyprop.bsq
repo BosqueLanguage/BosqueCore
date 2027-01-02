@@ -6,24 +6,62 @@ entity CopyPropagationPass {
     field localremap: Map<Assembly::VarIdentifier, Assembly::ImmediateExpression> = Map<Assembly::VarIdentifier, Assembly::ImmediateExpression>{};
     field tempremap: Map<Nat, Assembly::ImmediateExpression> = Map<Nat, Assembly::ImmediateExpression>{};
 
-    field scopestack: List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)> = List<(|Set<Assembly::VarIdentifier>, Set<Nat>|)>{};
-    field currentlocalscope: Set<Assembly::VarIdentifier> = Set<Assembly::VarIdentifier>{};
-    field currenttempscope: Set<Nat> = Set<Nat>{};
-
-    function getIdentifierName(e: Assembly::Expression): Option<CString> {
+    function getIdentifierOption(e: Assembly::ImmediateExpression): Option<Assembly::Identifier> {
         match(e) {
             Assembly::AccessParameterVariableExpression => { return some($e.pname.value); }
+            _ => { return none; }
+        }
+    }
+
+    function getVarIdentifierOption(e: Assembly::ImmediateExpression): Option<Assembly::VarIdentifier> {
+        match(e) {
             Assembly::AccessLocalVariableExpression => { return some($e.vname.value); }
             Assembly::AccessCapturedVariableExpression => { return some($e.vname.value); }
             _ => { return none; }
         }
     }
 
-    function getTempId(e: Assembly::Expression): Option<Nat> {
+    function getTempIdOption(e: Assembly::ImmediateExpression): Option<Nat> {
         match(e) {
             Assembly::AccessTempVariableExpression => { return some($e.tvid); }
             _ => { return none; }
         }
+    }
+
+    ref method updatePropagationInfoFromUseMod(...uminfos: List<Assembly::UseDefInfo>) {
+        let allmodifiedparams = uminfos.unionmap<Assembly::Identifier>(fn(umi) => umi.modifiedparams);
+        let allmodifiedlocals = uminfos.unionmap<Assembly::VarIdentifier>(fn(umi) => umi.modifiedlocals);
+
+        let nparamremap = this.paramremap.difference(allmodifiedparams).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+        
+        let ncapturedremap = this.capturedremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+
+        let nlocalremap = this.localremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+        
+        let ntempremap = this.tempremap.difference(allmodifiedlocals).filter(pred(kme) => {
+                let ismodparam = (CopyPropagationPass::getParamIdentifierOption(kme.value))@some ?? allmodifiedparams.contains($_) : false;
+                let ismodvar = (CopyPropagationPass::getVarIdentifierOption(kme.value))@some ?? allmodifiedlocals.contains($_) : false;
+                return !ismodparam & !ismodvar;
+            });
+
+        ref this[
+            paramremap = nparamremap,
+            capturedremap = ncapturedremap,
+            localremap = nlocalremap,
+            tempremap = ntempremap
+        ];
     }
 
     ref method addLocalToMapping(vname: Assembly::VarIdentifier, expr: Assembly::ImmediateExpression) {
@@ -37,35 +75,31 @@ entity CopyPropagationPass {
     }
 
     ref method removeLocalFromMapping(vname: Assembly::VarIdentifier) {
-        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
-        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
-        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value).clear(vname);
-        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getIdentifierName(kme.value) !== vname.value);
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname).clear(vname);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getVarIdentifierOption(kme.value) !== vname);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
 
     ref method removeTempFromMapping(tid: Nat) {
-        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid);
-        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempId(kme.value) !== tid).clear(tid);
+        let nparmremap = this.paramremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let ncapturedremap = this.capturedremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let nlocalremap = this.localremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid);
+        let tempremap = this.tempremap.filter(pred(kme) => CopyPropagationPass::getTempIdOption(kme.value) !== tid).clear(tid);
 
         ref this[paramremap = nparmremap, capturedremap = ncapturedremap, localremap = nlocalremap, tempremap = tempremap];
     }
 
     ref method addTempMappingAsNeeded(tvid: Nat, rhs: Assembly::Expression) {
-        let ncurrenttempscope = this.currenttempscope.add(tvid);
-        ref this[currenttempscope = ncurrenttempscope];
-
         if(rhs)@<Assembly::ImmediateExpression> {
             ref this.addTempToMapping(tvid, $rhs);
         }
     }
 
     ref method addLocalVarMapping(vname: Assembly::VarIdentifier) {
-        let ncurrentlocalscope = this.currentlocalscope.add(vname);
-        ref this[currentlocalscope = ncurrentlocalscope];
+        ;
     }
 
     ref method updateLocalVarMappingAsNeeded(vname: Assembly::VarIdentifier, rhs: Assembly::Expression) {
@@ -254,13 +288,39 @@ entity CopyPropagationPass {
         }
     }
 
+    ref method processBlockStatement(s: Assembly::BlockStatement): Assembly::BlockStatement {
+        let newstmts = s.statements.transduce<CopyPropagationPass, Assembly::Statement>(fn(ref e, s) => { return ref e.processStatement(s); }, ref this);
+        return s.[statements = newstmts];
+    }
+
     ref method processStatement(s: Assembly::Statement): Assembly::Statement {
         match(s) {
             Assembly::AtomicStatement => {
                 return ref this.processAtomicStatement($s);
             }
-            _ => {
-                abort; %%Not implemented for non-atomic statements yet
+            Assembly::SimpleIfStatement => {
+                let ncond = this.processSimpleExpression($s.cond);
+
+                ref tstate = this;
+                let ntblock = ref tstate.processBlockStatement($s.tblock);
+
+                ref this.updatePropagationInfoFromUseMod($s.tblock.computeUseDef());
+                return $s.[cond = ncond, tblock = ntblock];
+            }
+            Assembly::SimpleIfElseStatement => {
+                let ncond = this.processSimpleExpression($s.cond);
+
+                ref tstate = this;
+                let ntblock = ref tstate.processBlockStatement($s.tblock);
+
+                ref nstate = this;
+                let neblock = ref nstate.processBlockStatement($s.eblock);
+
+                ref this.updatePropagationInfoFromUseMod($s.tblock.computeUseDef(), $s.eblock.computeUseDef());
+                return $s.[cond = ncond, tblock = ntblock, eblock = neblock];
+            }
+            Assembly::BlockStatement => {
+                return ref this.processBlockStatement($s);
             }
         }
     }
